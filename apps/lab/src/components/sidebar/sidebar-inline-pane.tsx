@@ -12,9 +12,7 @@ export function SidebarInlinePane({ pending, onNavigate, onSignOut }: SidebarInl
       <Link href="/settings/billing" onClick={onNavigate} className={ACCOUNT_PANE_ITEM_CLASS}>
         <Coins className="size-3.5" />
         {ACCOUNT_MENU_COPY.balance}
-        <span className="ml-auto text-xs font-normal text-foreground tabular-nums lg:text-[0.6875rem]">
-          {formatUSD(balance)}
-        </span>
+        <span className="ml-auto text-[0.8125rem] font-normal text-foreground tabular-nums">{formatUSD(balance)}</span>
         <Plus className="size-3.5" />
       </Link>
       {ACCOUNT_LINKS.map((item) => (

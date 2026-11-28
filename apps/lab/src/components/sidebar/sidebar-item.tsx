@@ -23,15 +23,15 @@ export function SidebarItem({
           onClick={onNavigate}
           onPointerEnter={(event) => onHover?.(event.currentTarget)}
           className={cn(
-            "group relative flex h-9 w-full shrink-0 items-center gap-2.5 self-center overflow-hidden rounded-lg px-2.25 text-muted-foreground transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-foreground motion-reduce:transition-none",
+            "group relative flex h-9 w-full shrink-0 items-center gap-2.5 self-center overflow-hidden rounded-lg px-2.25 text-[#a8a8a8] transition-[max-width,height,background-color,color] duration-260 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-white motion-reduce:transition-none",
             expanded ? (rail ? "max-w-45" : "max-w-full") : "max-w-9",
-            active && "bg-secondary text-foreground",
+            active && "bg-secondary text-white",
           )}
         >
           <Icon className={cn("size-4.5 shrink-0", iconClassName)} strokeWidth={1.8} />
           <span
             className={cn(
-              "truncate text-sm font-medium transition-opacity duration-200 motion-reduce:transition-none lg:text-[0.6875rem]",
+              "truncate text-[0.8125rem] font-medium transition-opacity duration-200 motion-reduce:transition-none",
               expanded ? "opacity-100" : "opacity-0",
             )}
           >

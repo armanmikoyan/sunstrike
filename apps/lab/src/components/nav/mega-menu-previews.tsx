@@ -28,8 +28,8 @@ export function MegaMenuPreviews({ previews, onClose }: MegaMenuPreviewsProps) {
               />
               <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/0 to-transparent opacity-80" />
               <div className="absolute inset-x-0 bottom-0 p-2.5">
-                <p className="text-xs lg:text-[0.6875rem] font-medium text-white">{item.title}</p>
-                <p className="mt-0.5 text-xs lg:text-[0.6875rem] text-white/65">{item.model}</p>
+                <p className="text-[0.8125rem] font-medium text-white">{item.title}</p>
+                <p className="mt-0.5 text-xs text-white/65">{item.model}</p>
               </div>
               <MediaKindBadge kind={item.kind} className="absolute right-2 top-2" />
             </Link>

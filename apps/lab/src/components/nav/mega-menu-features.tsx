@@ -51,10 +51,8 @@ export function MegaMenuFeatures({ features, onClose }: MegaMenuFeaturesProps) {
               strokeWidth={1.8}
             />
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-foreground lg:text-xs">{feature.name}</span>
-              <span className="block text-xs leading-snug text-muted-foreground lg:text-[0.6875rem]">
-                {feature.description}
-              </span>
+              <span className="block text-[0.8125rem] font-medium text-foreground">{feature.name}</span>
+              <span className="block text-xs leading-snug text-muted-foreground">{feature.description}</span>
             </span>
           </Link>
         );

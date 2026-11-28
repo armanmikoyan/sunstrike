@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 import { useHoverIndicator } from "@/hooks/use-hover-indicator";
@@ -11,6 +12,8 @@ import type { NavMenuLinksProps } from "./types";
 export function NavMenuLinks({ menu }: NavMenuLinksProps) {
   const { containerRef, indicator, show } = useHoverIndicator();
   const reduceMotion = useReducedMotion();
+  const pathname = usePathname();
+  const activeKey = MEGA_MENUS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
   const move = indicator.instant ? INSTANT_TRANSITION : LAYOUT_SPRING;
 
   return (
@@ -33,10 +36,11 @@ export function NavMenuLinks({ menu }: NavMenuLinksProps) {
             y: "-50%",
           }}
           transition={reduceMotion ? INSTANT_TRANSITION : { x: move, width: move, opacity: { duration: 0.2 } }}
-          className="pointer-events-none absolute top-1/2 left-0 h-8 rounded-lg bg-secondary"
+          className="pointer-events-none absolute top-1/2 left-0 h-8 rounded-lg bg-white/5"
         />
         {MEGA_MENUS.map((item) => {
-          const active = menu.openMenu === item.key;
+          const open = menu.openMenu === item.key;
+          const selected = item.key === activeKey;
           return (
             <div
               key={item.key}
@@ -57,10 +61,12 @@ export function NavMenuLinks({ menu }: NavMenuLinksProps) {
                   menu.open(item.key);
                 }}
                 onClick={menu.close}
-                aria-expanded={active}
+                aria-expanded={open}
+                aria-current={selected ? "page" : undefined}
+                data-active={selected || undefined}
                 className={cn(
-                  "relative flex h-8 items-center rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none lg:text-[0.6875rem]",
-                  active && "text-foreground",
+                  "relative flex h-8 items-center rounded-lg px-2.5 text-[0.8125rem] leading-[1.125rem] font-medium tracking-[0.00625rem] transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-white motion-reduce:transition-none",
+                  selected || open ? "text-white" : "text-[#a8a8a8]",
                 )}
               >
                 {item.label}
