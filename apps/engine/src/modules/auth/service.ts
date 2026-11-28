@@ -1,6 +1,7 @@
 import { logger } from "@/infra/logger";
 import * as supabase from "@/infra/supabase";
 import { users } from "@/modules/users";
+import { isForeignKeyViolation, unauthorized } from "@/shared/utils";
 import type { AuthSession, AuthSubject, OAuthProvider, OAuthStart, SessionUser } from "./types";
 import { toAuthSubject, toSessionUser } from "./utils";
 
@@ -25,13 +26,22 @@ export async function ensureUser(subject: AuthSubject): Promise<SessionUser> {
   const existing = await users.getById(subject.authSubject);
 
   if (!existing) {
-    const created = await users.provision({
-      id: subject.authSubject,
-      email: subject.email,
-      avatarUrl: subject.avatarUrl,
-    });
+    try {
+      const created = await users.provision({
+        id: subject.authSubject,
+        email: subject.email,
+        avatarUrl: subject.avatarUrl,
+      });
 
-    return toSessionUser(created.id, created.email ?? undefined, created.avatarUrl);
+      return toSessionUser(created.id, created.email ?? undefined, created.avatarUrl);
+    } catch (error) {
+      // Profiles cascade with the Supabase user. An asymmetric access token
+      // still verifies locally after the account is deleted, so the failed
+      // insert is how we learn the identity no longer exists.
+      if (isForeignKeyViolation(error)) throw unauthorized();
+
+      throw error;
+    }
   }
 
   if (subject.email && existing.email !== subject.email) await users.syncEmail(existing.id, subject.email);

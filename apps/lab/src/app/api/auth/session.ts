@@ -14,6 +14,11 @@ export async function readSessionTokens(): Promise<SessionTokens> {
   };
 }
 
+/** The engine rejects an invalid access or refresh token with 400 or 401. */
+export function isRejectedToken(status: number): boolean {
+  return status === 400 || status === 401;
+}
+
 export function requestSession(accessToken: string) {
   return engineRequest<{ user: SessionUser }>(ENGINE_AUTH_PATHS.session, {
     token: accessToken,

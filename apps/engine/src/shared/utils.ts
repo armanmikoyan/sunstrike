@@ -95,6 +95,11 @@ export function toSafeInteger(value: string | number): number {
   return Number.isSafeInteger(parsed) ? parsed : 0;
 }
 
+/** Postgres `foreign_key_violation`: a referenced row does not exist. */
+export function isForeignKeyViolation(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "23503";
+}
+
 /** `?limit=` and `?cursor=` from a query string; the cursor is the id the previous page ended on. */
 export function parsePageQuery(query: unknown): ParseResult<PageQuery> {
   const { limit, cursor }: Record<string, unknown> = isRecord(query) ? query : {};

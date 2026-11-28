@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   clearSessionCookies,
+  isRejectedToken,
   readSessionTokens,
   requestRefresh,
   requestSession,
@@ -23,7 +24,7 @@ export async function GET() {
 
     if (current.ok) return NextResponse.json({ user: current.data.user });
 
-    if (current.status !== 401) return errorResponse(current);
+    if (!isRejectedToken(current.status)) return errorResponse(current);
   }
 
   if (!refreshToken) return noSession();
@@ -31,7 +32,7 @@ export async function GET() {
   const refreshed = await requestRefresh(refreshToken);
 
   if (!refreshed.ok) {
-    return refreshed.status === 401 ? noSession() : errorResponse(refreshed);
+    return isRejectedToken(refreshed.status) ? noSession() : errorResponse(refreshed);
   }
 
   return sessionResponse(refreshed.data);

@@ -4,6 +4,7 @@ import {
   conflict,
   contentTooLarge,
   httpError,
+  isForeignKeyViolation,
   isNonEmptyText,
   isoAfterSeconds,
   isOneOf,
@@ -63,6 +64,21 @@ describe("toSafeInteger", () => {
 
   it("answers 402 for payment required", () => {
     expect(paymentRequired("Top up")).toMatchObject({ status: 402, message: "Top up" });
+  });
+});
+
+describe("isForeignKeyViolation", () => {
+  it("recognises a Postgres foreign-key error", () => {
+    expect(isForeignKeyViolation(Object.assign(new Error("violates foreign key constraint"), { code: "23503" }))).toBe(
+      true,
+    );
+  });
+
+  it("ignores other errors and values", () => {
+    expect(isForeignKeyViolation(Object.assign(new Error("duplicate key"), { code: "23505" }))).toBe(false);
+    expect(isForeignKeyViolation(new Error("database unavailable"))).toBe(false);
+    expect(isForeignKeyViolation(null)).toBe(false);
+    expect(isForeignKeyViolation("23503")).toBe(false);
   });
 });
 
