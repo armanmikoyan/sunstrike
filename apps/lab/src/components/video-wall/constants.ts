@@ -9,6 +9,10 @@ export const WALL_COLUMNS = [
 /** Five columns over a wall that never shrinks below 720px (`min-w-180`). */
 export const WALL_TILE_SIZES = "(max-width: 720px) 144px, 20vw";
 
+/** A longer animation duration means slower motion. */
+export const WALL_SLOW_SECONDS = 10.9;
+export const WALL_FAST_SECONDS = 6.5;
+
 /** Wait for idle before mounting clips so posters own the first frame. */
 export const WALL_IDLE_TIMEOUT_MS = 2000;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { WALL_COLUMNS } from "./constants";
+import { wallColumnDuration } from "./utils";
 import { useWallLive } from "./hooks";
 import { VideoWallTile } from "./video-wall-tile";
 
@@ -18,7 +19,7 @@ export function VideoWall() {
               key={columnIndex}
               className="wall-column flex w-1/5 flex-col"
               style={{
-                animationDuration: `${6.5 + columnIndex * 1.1}s`,
+                animationDuration: `${wallColumnDuration(columnIndex)}s`,
               }}
             >
               {[0, 1].map((repeat) => (

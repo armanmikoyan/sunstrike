@@ -1,7 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { VideoWall } from ".";
-import { WALL_IDLE_FALLBACK_MS } from "./constants";
+import { WALL_FAST_SECONDS, WALL_IDLE_FALLBACK_MS, WALL_SLOW_SECONDS } from "./constants";
 
 describe("video wall", () => {
   beforeEach(() => {
@@ -16,6 +16,21 @@ describe("video wall", () => {
     const { container } = render(<VideoWall />);
 
     expect(container.querySelectorAll("[data-wall-tile]")).toHaveLength(30);
+  });
+
+  it("mirrors the slow and fast speeds from the edges", () => {
+    const { container } = render(<VideoWall />);
+    const durations = [...container.querySelectorAll<HTMLElement>(".wall-column")].map(
+      (column) => column.style.animationDuration,
+    );
+
+    expect(durations).toEqual([
+      `${WALL_SLOW_SECONDS}s`,
+      `${WALL_FAST_SECONDS}s`,
+      `${WALL_SLOW_SECONDS}s`,
+      `${WALL_FAST_SECONDS}s`,
+      `${WALL_SLOW_SECONDS}s`,
+    ]);
   });
 
   it("paints posters before mounting any clip", () => {
