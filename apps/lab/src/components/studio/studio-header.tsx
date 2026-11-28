@@ -4,11 +4,15 @@ import { Button } from "@/ui/button";
 import { formatUSD } from "@/components/pricing/utils";
 import { cn } from "cn";
 import { STUDIO_COPY, STUDIO_LABELS } from "./constants";
-import type { StudioHeaderProps } from "./types";
+import type { GenerationMode, StudioHeaderProps } from "./types";
+
+const STUDIO_TABS: { mode: GenerationMode; href: string; label: string }[] = [
+  { mode: "image", href: "/create/image", label: STUDIO_COPY.header.image },
+  { mode: "video", href: "/create/video", label: STUDIO_COPY.header.video },
+  { mode: "audio", href: "/create/audio", label: STUDIO_COPY.header.audio },
+];
 
 export function StudioHeader({ mode, credits }: StudioHeaderProps) {
-  const isVideo = mode === "video";
-
   return (
     <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-3 sm:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -25,24 +29,19 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
         <span className="h-4 w-px bg-border" />
         <span className="w-19 truncate text-xs lg:text-[0.6875rem] font-medium">{STUDIO_LABELS[mode]}</span>
         <div className="ml-1 hidden items-center gap-0.5 rounded-lg border border-white/6 bg-white/2.5 p-0.5 sm:flex">
-          <Link
-            href="/create/video"
-            className={cn(
-              "flex h-6 items-center rounded-md px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
-              isVideo && "bg-white/8 text-foreground",
-            )}
-          >
-            {STUDIO_COPY.header.video}
-          </Link>
-          <Link
-            href="/create/image"
-            className={cn(
-              "flex h-6 items-center rounded-md px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
-              !isVideo && "bg-white/8 text-foreground",
-            )}
-          >
-            {STUDIO_COPY.header.image}
-          </Link>
+          {STUDIO_TABS.map((tab) => (
+            <Link
+              key={tab.mode}
+              href={tab.href}
+              aria-current={mode === tab.mode ? "page" : undefined}
+              className={cn(
+                "flex h-6 items-center rounded-md px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
+                mode === tab.mode && "bg-white/8 text-foreground",
+              )}
+            >
+              {tab.label}
+            </Link>
+          ))}
         </div>
       </div>
 

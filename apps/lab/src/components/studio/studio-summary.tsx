@@ -5,12 +5,12 @@ import { STARTER_PROMPTS, STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
 
 export function StudioSummary({
-  studio: { selectedModel, template, aspect, resolution, durationLabel, audio, prompt, isVideo },
+  studio: { selectedModel, template, aspect, resolution, durationLabel, audio, prompt, isAudio, isVideo, mode },
 }: StudioScopedProps) {
-  const shownPrompt = prompt || STARTER_PROMPTS[isVideo ? "video" : "image"];
-  const output = [aspect, resolution, isVideo ? durationLabel : null, audio ? "Audio" : null]
-    .filter(Boolean)
-    .join(" · ");
+  const shownPrompt = prompt || STARTER_PROMPTS[mode];
+  const output = isAudio
+    ? [resolution, durationLabel].filter(Boolean).join(" · ")
+    : [aspect, resolution, isVideo ? durationLabel : null, audio ? "Audio" : null].filter(Boolean).join(" · ");
 
   const facts = [
     { icon: Layers3, label: STUDIO_COPY.summary.model, value: selectedModel.displayName },

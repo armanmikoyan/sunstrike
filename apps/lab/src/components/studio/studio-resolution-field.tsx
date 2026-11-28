@@ -7,7 +7,7 @@ import type { StudioScopedProps } from "./types";
 export function StudioResolutionField({ studio }: StudioScopedProps) {
   return (
     <StudioSelectField
-      label={STUDIO_COPY.controls.resolution}
+      label={studio.isAudio ? STUDIO_COPY.controls.format : STUDIO_COPY.controls.resolution}
       value={studio.resolution}
       options={studio.resolutionOptions.map((value) => ({ value, label: value }))}
       onChange={studio.setResolution}

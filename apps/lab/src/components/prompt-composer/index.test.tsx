@@ -58,6 +58,16 @@ describe("home prompt composer", () => {
     expect(routerMock.push).toHaveBeenCalledWith("/create/image");
   });
 
+  it("routes audio generations to the audio studio", async () => {
+    renderComposer();
+    await userEvent.click(screen.getByRole("tab", { name: "Audio" }));
+    expect(await screen.findByRole("button", { name: "Chronolab Voice" })).toBeInTheDocument();
+    await userEvent.type(prompt(), "a low synth drone");
+    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+
+    expect(routerMock.push).toHaveBeenCalledWith("/create/audio");
+  });
+
   it("shows an uploaded reference and clears it", async () => {
     const { container } = renderComposer();
     const input = container.querySelector('input[type="file"]');

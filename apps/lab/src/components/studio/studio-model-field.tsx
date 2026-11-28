@@ -27,7 +27,11 @@ export function StudioModelField({ studio }: StudioScopedProps) {
           {model.summary}
         </span>
         <span className="shrink-0 text-muted-foreground">
-          {model.capabilities.audio ? STUDIO_COPY.controls.audio : STUDIO_COPY.controls.silent}
+          {studio.isAudio
+            ? STUDIO_COPY.controls.audioOutput
+            : model.capabilities.audio
+              ? STUDIO_COPY.controls.audio
+              : STUDIO_COPY.controls.silent}
         </span>
       </div>
     </>

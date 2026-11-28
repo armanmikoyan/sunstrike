@@ -9,7 +9,7 @@ import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
 
-export function StudioTakes({ studio: { takes, active, activeId, setActiveId, isVideo } }: StudioScopedProps) {
+export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }: StudioScopedProps) {
   return (
     <div className="mx-auto mt-7 max-w-245">
       <div className="flex items-center justify-between">
@@ -46,7 +46,7 @@ export function StudioTakes({ studio: { takes, active, activeId, setActiveId, is
               className="object-cover opacity-90 transition-opacity duration-300 group-hover:opacity-100"
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
-            <MediaKindBadge kind={isVideo ? "video" : "image"} iconOnly className="absolute left-1.5 top-1.5" />
+            <MediaKindBadge kind={item.kind} iconOnly className="absolute left-1.5 top-1.5" />
             {active.id === item.id ? (
               <span className="absolute right-1.5 top-1.5 grid size-4 place-items-center rounded-full bg-foreground text-background">
                 <Check className="size-2.5" />

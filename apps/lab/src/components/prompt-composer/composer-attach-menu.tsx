@@ -14,13 +14,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { COMPOSER_COPY } from "./constants";
 import type { ComposerProps } from "./types";
 
-export function ComposerAttachMenu({ composer: { fileInputRef, setAttachment } }: ComposerProps) {
+export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachment } }: ComposerProps) {
   return (
     <>
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*,video/*"
+        accept={mode === "audio" ? "audio/*" : "image/*,video/*"}
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];

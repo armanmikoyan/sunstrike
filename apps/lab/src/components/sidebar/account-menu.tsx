@@ -29,7 +29,7 @@ export function AccountMenu({
       <DropdownMenuLabel className="flex h-auto items-center gap-2.5 py-1.5">
         <AccountAvatar avatarUrl={avatarUrl} />
         <span className="min-w-0">
-          <span className="block truncate font-medium text-foreground">{ACCOUNT_MENU_COPY.account}</span>
+          <span className="block truncate font-semibold text-foreground">{ACCOUNT_MENU_COPY.account}</span>
           <span className="mt-0.5 block truncate font-normal text-muted-foreground">
             {email ?? ACCOUNT_MENU_COPY.signedOut}
           </span>

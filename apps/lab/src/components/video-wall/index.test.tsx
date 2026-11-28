@@ -33,6 +33,16 @@ describe("video wall", () => {
     ]);
   });
 
+  it("leaves each column at its own content height so one repeat fills the loop", () => {
+    const { container } = render(<VideoWall />);
+
+    // A column stretched to the hero would make the animation's `-50%` shorter
+    // than the repeated group and jump at the seam.
+    for (const column of container.querySelectorAll(".wall-column")) {
+      expect(column).toHaveClass("self-start");
+    }
+  });
+
   it("paints posters before mounting any clip", () => {
     const { container } = render(<VideoWall />);
 

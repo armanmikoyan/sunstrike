@@ -1,4 +1,4 @@
-import type { GenerationMode, PriceUnit } from "@/components/studio/types";
+import type { AudioTake, GenerationMode, PriceUnit } from "@/components/studio/types";
 import { mediaByIds } from "@/mocks/media";
 
 export const ASPECT_RATIOS = [
@@ -26,11 +26,26 @@ export const PRICE_UNIT_SUFFIX: Record<PriceUnit, string> = {
 export const VIDEO_TAKES = mediaByIds(["09", "07", "14", "16"]);
 export const IMAGE_TAKES = mediaByIds(["05", "10", "17", "18"]);
 
+const AUDIO_TAKE_SEEDS = [
+  { title: "Neon Alley VO", poster: "/images/shibuya.png", duration: "0:12", createdAt: "4 min ago" },
+  { title: "Orange Room Score", poster: "/videos/orange-room/poster.jpg", duration: "0:30", createdAt: "22 min ago" },
+  { title: "Last Light Ambience", poster: "/images/freediver.png", duration: "0:18", createdAt: "1 hr ago" },
+  { title: "Marco Valdez Theme", poster: "/images/marco-valdez.png", duration: "0:24", createdAt: "3 hr ago" },
+];
+
+export const AUDIO_TAKES: AudioTake[] = AUDIO_TAKE_SEEDS.map((take, index) => ({
+  id: `audio-${index + 1}`,
+  kind: "audio",
+  ...take,
+}));
+
 export const STARTER_PROMPTS: Record<GenerationMode, string> = {
   video:
     "A slow dolly through a rain-soaked Tokyo alley at midnight, neon reflections on wet asphalt, shallow depth of field, anamorphic flare, cinematic color grade.",
   image:
     "An editorial portrait in cool blue studio light, direct gaze, subtle film grain, 85mm lens, minimal styling, crisp catchlights.",
+  audio:
+    "A low synth drone with distant rain and a slow heartbeat, building into a warm analog pad, intimate and cinematic, no vocals.",
 };
 
 export const SKELETON_BAR = "block rounded-full bg-white/6";
@@ -42,6 +57,7 @@ export const ZERO_WIDTH_SPACE = "\u200b";
 export const STUDIO_LABELS: Record<GenerationMode, string> = {
   video: "Video Studio",
   image: "Image Studio",
+  audio: "Audio Studio",
 };
 
 export const STUDIO_COPY = {
@@ -49,6 +65,7 @@ export const STUDIO_COPY = {
     backHome: "Back home",
     video: "Video",
     image: "Image",
+    audio: "Audio",
     library: "Library",
   },
   controls: {
@@ -56,12 +73,14 @@ export const STUDIO_COPY = {
     placeholders: {
       video: "Describe the shot, subject and movement...",
       image: "Describe the frame, light and lens...",
+      audio: "Describe the voice, score or sound...",
     },
     template: "Template",
     noTemplate: "No template",
     references: "References",
     library: "Library",
     dropReference: "Drop a frame or reference",
+    dropAudioReference: "Drop an audio reference",
     referenceAlt: "Reference",
     removeReference: "Remove reference",
     clear: "Clear",
@@ -69,12 +88,19 @@ export const STUDIO_COPY = {
     aspectRatio: "Aspect ratio",
     duration: "Duration",
     resolution: "Resolution",
+    format: "Format",
     audio: "Native audio",
+    audioOutput: "Audio output",
     silent: "Silent",
     audioHint: "Use the model's generated soundtrack.",
     estimatedCost: "Estimated cost",
     pricing: "Calculating price",
-    generate: { video: "Generate video", image: "Generate image", signIn: "Sign in to generate" },
+    generate: {
+      video: "Generate video",
+      image: "Generate image",
+      audio: "Generate audio",
+      signIn: "Sign in to generate",
+    },
     available: "available · pay as you go",
   },
   unavailable: {
@@ -95,7 +121,7 @@ export const STUDIO_COPY = {
     play: "Play preview",
     image: "image",
     imageUnit: "1 MP",
-    times: { video: "00:02", image: "00:00" },
+    times: { video: "00:02", image: "00:00", audio: "0:00" },
     pause: "Pause",
     volume: "Volume",
     fullscreen: "Fullscreen",

@@ -51,6 +51,7 @@ describe("studio routing", () => {
   it("leaves a known studio alone", () => {
     expect(proxy(request("/create/video")).headers.get("x-middleware-next")).toBe("1");
     expect(proxy(request("/create/image")).headers.get("x-middleware-next")).toBe("1");
+    expect(proxy(request("/create/audio")).headers.get("x-middleware-next")).toBe("1");
   });
 
   it("404s an unknown studio", () => {

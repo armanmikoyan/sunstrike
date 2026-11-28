@@ -19,7 +19,7 @@ export function StudioControls({ studio }: StudioScopedProps) {
         <StudioReferencesField studio={studio} />
         <StudioTemplateField studio={studio} />
         <StudioModelField studio={studio} />
-        <StudioAspectField studio={studio} />
+        {studio.isAudio ? null : <StudioAspectField studio={studio} />}
         <StudioResolutionField studio={studio} />
         <StudioDurationField studio={studio} />
         <StudioAudioField studio={studio} />

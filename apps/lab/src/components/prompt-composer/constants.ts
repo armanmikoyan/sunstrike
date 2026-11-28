@@ -13,6 +13,12 @@ export const PROMPT_IDEAS: Record<GenerationMode, readonly string[]> = {
     "A lone cabin beside an alpine lake, low clouds on the ridge, muted film stock, overcast light.",
     "Chrome and magenta liquid metal, high contrast studio light, abstract tabletop scene, glossy surface.",
   ],
+  audio: [
+    "A low synth drone with distant rain and a slow heartbeat, intimate and cinematic.",
+    "Warm analog strings rising under a sparse piano motif, hopeful, 90 bpm.",
+    "Close-mic narration, calm and measured, with a soft room tone and no music.",
+    "Neon city ambience at night, wet asphalt, distant traffic, a passing train.",
+  ],
 };
 
 export const COMPOSER_COPY = {
@@ -20,12 +26,14 @@ export const COMPOSER_COPY = {
   modeLabels: {
     video: "Video",
     image: "Image",
+    audio: "Audio",
   },
   aspectRatio: "Aspect ratio",
   duration: "Duration",
   modelLabels: {
     video: "Motion model",
     image: "Image model",
+    audio: "Audio model",
   },
   compareModels: "Compare models and rates",
   loadingModels: "Loading models",
@@ -48,4 +56,5 @@ export const COMPOSER_COPY = {
 export const MODE_OPTIONS: { value: GenerationMode; label: string }[] = [
   { value: "video", label: COMPOSER_COPY.modeLabels.video },
   { value: "image", label: COMPOSER_COPY.modeLabels.image },
+  { value: "audio", label: COMPOSER_COPY.modeLabels.audio },
 ];

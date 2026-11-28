@@ -9,7 +9,7 @@ export const CTA_BEVEL = "inset 0 -0.1875rem 0 0 rgba(0, 0, 0, 0.43)";
 export const ACCOUNT_MENU_CLOSE_DELAY_MS = 160;
 
 export const ACCOUNT_PANE_ITEM_CLASS =
-  "flex h-8 items-center gap-2 rounded-sm px-2 text-[0.8125rem] font-medium text-[#a8a8a8] transition-colors hover:bg-white/5 hover:text-white";
+  "flex h-8 items-center gap-2 rounded-sm px-2 text-[0.8125rem] leading-[1.125rem] font-semibold text-white/50 transition-colors hover:bg-white/5 hover:text-white";
 
 export const AVATAR_PLACEHOLDER_CLASS = "size-7 shrink-0 rounded-full bg-secondary ring-1 ring-white/10";
 /** Plain circular avatar. The signed-in state is carried by the row chip, not the mark. */

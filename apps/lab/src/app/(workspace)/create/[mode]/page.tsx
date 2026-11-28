@@ -9,12 +9,12 @@ import type { CreatePageProps } from "./types";
 export async function generateMetadata({ params }: CreatePageProps): Promise<Metadata> {
   const { mode } = await params;
   return {
-    title: mode === "image" ? "Image Studio" : "Video Studio",
+    title: mode === "image" ? "Image Studio" : mode === "audio" ? "Audio Studio" : "Video Studio",
   };
 }
 
 export function generateStaticParams() {
-  return [{ mode: "video" }, { mode: "image" }];
+  return [{ mode: "video" }, { mode: "image" }, { mode: "audio" }];
 }
 
 export default function Page({ params }: CreatePageProps) {
@@ -27,7 +27,7 @@ export default function Page({ params }: CreatePageProps) {
 
 async function CreateStudio({ params }: CreatePageProps) {
   const { mode } = await params;
-  if (mode !== "video" && mode !== "image") notFound();
+  if (mode !== "video" && mode !== "image" && mode !== "audio") notFound();
 
   return <Studio initialMode={mode as GenerationMode} />;
 }

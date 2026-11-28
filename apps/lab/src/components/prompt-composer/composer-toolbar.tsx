@@ -17,7 +17,7 @@ export function ComposerToolbar({ composer }: ComposerProps) {
 
       <div className="flex w-full items-center gap-1 sm:contents">
         <span className="mx-0.5 hidden h-3.5 w-px bg-white/8 sm:block" />
-        <ComposerAspectMenu composer={composer} />
+        {composer.mode === "audio" ? null : <ComposerAspectMenu composer={composer} />}
         {composer.durationOptions.length > 0 ? (
           <ComposerDurationMenu composer={composer} />
         ) : (

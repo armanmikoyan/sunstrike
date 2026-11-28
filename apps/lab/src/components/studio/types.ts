@@ -1,9 +1,20 @@
 import type { ReactNode } from "react";
-import type { MediaKind } from "@/components/media-card/types";
+import type { MediaItem, MediaKind } from "@/components/media-card/types";
 import type { FieldProps } from "@/components/settings/types";
 import type { useStudio } from "./hooks";
 
 export type GenerationMode = MediaKind;
+
+export type AudioTake = {
+  id: string;
+  title: string;
+  kind: "audio";
+  poster: string;
+  duration: string;
+  createdAt: string;
+};
+
+export type StudioTake = MediaItem | AudioTake;
 
 export type ModelInputKind = "image" | "video" | "audio";
 

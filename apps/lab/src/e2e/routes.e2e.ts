@@ -48,6 +48,15 @@ test.describe("routes", () => {
     expect(errors).toEqual([]);
   });
 
+  test("audio studio loads", async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto("/create/audio", { waitUntil: "domcontentloaded" });
+
+    await expect(page.getByText("Audio Studio")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Generate audio" })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("login page loads outside the app shell", async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto("/login", { waitUntil: "domcontentloaded" });
@@ -58,7 +67,7 @@ test.describe("routes", () => {
   });
 
   test("unknown create mode is a 404", async ({ page }) => {
-    const response = await page.goto("/create/audio", {
+    const response = await page.goto("/create/motion", {
       waitUntil: "domcontentloaded",
     });
     expect(response?.status()).toBe(404);

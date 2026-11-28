@@ -5,7 +5,7 @@ import type { MegaMenuFooterProps } from "./types";
 
 export function MegaMenuFooter({ onClose }: MegaMenuFooterProps) {
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-white/7 bg-white/1.5 px-6 py-3">
+    <div className="flex items-center justify-between gap-4 border-t border-white/7 bg-white/1.5 px-4 py-3">
       <p className="text-xs text-muted-foreground">{MEGA_MENU_COPY.priceNote}</p>
       <div className="flex items-center gap-4">
         <Link

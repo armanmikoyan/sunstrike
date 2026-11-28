@@ -11,7 +11,7 @@ export function StudioPreviewHeader({ studio }: StudioScopedProps) {
     <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border px-3 sm:px-4">
       <div className="flex items-center gap-2">
         <span className="text-xs lg:text-[0.6875rem] font-medium">{STUDIO_COPY.preview.title}</span>
-        <CountBadge>{studio.aspect}</CountBadge>
+        {studio.isAudio ? null : <CountBadge>{studio.aspect}</CountBadge>}
         <span className="hidden items-center gap-1 text-xs lg:text-[0.6875rem] text-muted-foreground sm:flex">
           <Clock3 className="size-2.5" />
           {studio.active.createdAt}

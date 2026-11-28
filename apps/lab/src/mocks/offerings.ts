@@ -4,6 +4,7 @@ type Rules = Offering["price"]["rules"];
 
 const VIDEO_ASPECTS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"];
 const STILL_ASPECTS = ["16:9", "9:16", "1:1", "4:3", "3:4"];
+const AUDIO_FORMATS = ["MP3", "WAV"];
 
 const NO_RULES: Rules = { tiers: [], resolutionMultipliers: {}, audioMultiplier: 1, discountPercent: 0 };
 const EXAMPLE_VIDEO_SECONDS = 6;
@@ -105,6 +106,42 @@ export const offerings: Offering[] = [
       },
     },
     price: price("per_image", 120_000),
+  },
+  {
+    model: {
+      id: "5b0c4f0e-7d1a-4d0e-9c61-1f2a3b4c5d03",
+      slug: "chronolab-voice",
+      name: "Chronolab Voice",
+      summary: "Natural narration and character voices from a script.",
+      vendor: CHRONOLAB,
+      capabilities: {
+        modes: ["audio"],
+        inputs: ["audio"],
+        resolutions: AUDIO_FORMATS,
+        durationsSeconds: [5, 10, 15, 30],
+        aspectRatios: ["1:1"],
+        audio: false,
+      },
+    },
+    price: price("per_second", 18_000),
+  },
+  {
+    model: {
+      id: "5b0c4f0e-7d1a-4d0e-9c61-1f2a3b4c5d04",
+      slug: "chronolab-score",
+      name: "Chronolab Score",
+      summary: "Original music and ambience scored to a scene.",
+      vendor: CHRONOLAB,
+      capabilities: {
+        modes: ["audio"],
+        inputs: ["audio"],
+        resolutions: AUDIO_FORMATS,
+        durationsSeconds: [15, 30, 45, 60],
+        aspectRatios: ["1:1"],
+        audio: false,
+      },
+    },
+    price: price("per_second", 24_000),
   },
 ];
 

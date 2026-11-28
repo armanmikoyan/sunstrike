@@ -7,6 +7,12 @@ import type { GenerationMode } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
 import { fetchMock } from "~/vitest.setup";
 
+const GENERATE_LABEL: Record<GenerationMode, string> = {
+  video: "Generate video",
+  image: "Generate image",
+  audio: "Generate audio",
+};
+
 async function renderStudio(mode: GenerationMode = "video") {
   const view = render(
     <Provider>
@@ -16,7 +22,7 @@ async function renderStudio(mode: GenerationMode = "video") {
     </Provider>,
   );
 
-  await screen.findByRole("button", { name: mode === "video" ? "Generate video" : "Generate image" });
+  await screen.findByRole("button", { name: GENERATE_LABEL[mode] });
 
   return view;
 }
@@ -37,12 +43,21 @@ describe("studio", () => {
     expect(screen.getByRole("button", { name: "Generate image" })).toBeInTheDocument();
   });
 
+  it("opens in audio mode", async () => {
+    await renderStudio("audio");
+    expect(screen.getByText("Audio Studio")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Generate audio" })).toBeInTheDocument();
+    expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
+    expect(screen.getByText("Format")).toBeInTheDocument();
+  });
+
   it("links to the other studio", async () => {
     await renderStudio("video");
     const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
 
     expect(links).toContain("/create/video");
     expect(links).toContain("/create/image");
+    expect(links).toContain("/create/audio");
   });
 
   it("prices the generation from the engine quote", async () => {
@@ -66,6 +81,15 @@ describe("studio", () => {
     await userEvent.click(screen.getByRole("menuitemradio", { name: /Seedance/ }));
 
     expect((await screen.findAllByText(priced("$0.45"))).length).toBeGreaterThan(0);
+  });
+
+  it("lists audio models with their rates", async () => {
+    await renderStudio("audio");
+
+    await userEvent.click(screen.getByRole("button", { name: "Chronolab Voice" }));
+
+    expect(screen.getByRole("menuitemradio", { name: /Chronolab Score/ })).toHaveTextContent("$0.024/s");
+    expect(screen.queryByRole("menuitemradio", { name: /Chronolab Motion 2/ })).not.toBeInTheDocument();
   });
 
   it("says so when the models cannot load", async () => {

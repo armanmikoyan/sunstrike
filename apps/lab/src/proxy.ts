@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { REFRESH_COOKIE, SESSION_COOKIE } from "@/app/api/auth/constants";
 
-const studios = new Set(["video", "image"]);
+const studios = new Set(["video", "image", "audio"]);
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

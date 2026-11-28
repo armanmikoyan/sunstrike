@@ -1,5 +1,5 @@
 import {
-  ArrowRight,
+  AudioLines,
   Blocks,
   Camera,
   CircleUserRound,
@@ -7,11 +7,12 @@ import {
   Disc3,
   Film,
   ImageIcon,
-  Layers3,
   Maximize2,
-  Palette,
+  Mic,
+  Music,
   Shapes,
   WandSparkles,
+  Waves,
 } from "lucide-react";
 import type { MegaMenu } from "./types";
 
@@ -113,88 +114,52 @@ export const MEGA_MENUS: MegaMenu[] = [
     previews: ["09", "14", "16", "02"],
   },
   {
-    key: "motion",
-    label: "Motion",
-    eyebrow: "Camera & performance",
-    title: "Direct the movement",
-    description: "Guide the camera and performance without rebuilding the whole frame.",
-    href: "/create/video",
-    cta: "Open motion tools",
+    key: "audio",
+    label: "Audio",
+    eyebrow: "Audio generation",
+    title: "Sound that carries the cut",
+    description: "Generate voice, score and effects, then mix them into the scene.",
+    href: "/create/audio",
+    cta: "Open audio studio",
     features: [
       {
-        name: "Camera path",
-        description: "Draw a move through a scene.",
-        href: "/create/video",
-        icon: Clapperboard,
+        name: "Text to speech",
+        description: "Natural narration from a script.",
+        href: "/create/audio",
+        icon: Mic,
       },
       {
-        name: "Face transfer",
-        description: "Map a performance onto a character.",
-        href: "/create/video",
+        name: "Voice clone",
+        description: "Keep a voice consistent across takes.",
+        href: "/create/audio",
         icon: CircleUserRound,
       },
       {
+        name: "Music",
+        description: "Score a scene from a prompt.",
+        href: "/create/audio",
+        icon: Music,
+      },
+      {
+        name: "Sound effects",
+        description: "Foley and ambience on demand.",
+        href: "/create/audio",
+        icon: Waves,
+      },
+      {
         name: "Lip sync",
-        description: "Match dialogue in 28 languages.",
-        href: "/create/video",
-        icon: Disc3,
+        description: "Match dialogue to a performance.",
+        href: "/create/audio",
+        icon: AudioLines,
       },
       {
-        name: "Re-speed",
-        description: "Retime a shot with natural motion blur.",
-        href: "/create/video",
-        icon: Film,
-      },
-      {
-        name: "Extend",
-        description: "Continue a shot beyond its last frame.",
-        href: "/create/video",
-        icon: ArrowRight,
-      },
-      {
-        name: "Style transfer",
-        description: "Move a grade across a sequence.",
-        href: "/create/video",
-        icon: Palette,
-      },
-    ],
-    previews: ["03", "07", "08", "11"],
-  },
-  {
-    key: "edit",
-    label: "Edit",
-    eyebrow: "Post generation",
-    title: "Finish the frame",
-    description: "Small, surgical changes without another full generation. Every edit is priced up front.",
-    href: "/create/image",
-    cta: "Open edit tools",
-    features: [
-      {
-        name: "Inpaint",
-        description: "Remove, replace or rebuild a detail.",
-        href: "/create/image",
+        name: "Cleanup",
+        description: "Remove noise and tighten the mix.",
+        href: "/create/audio",
         icon: WandSparkles,
       },
-      {
-        name: "Outpaint",
-        description: "Expand a frame in any direction.",
-        href: "/create/image",
-        icon: Maximize2,
-      },
-      {
-        name: "Color grade",
-        description: "Match a look across every take.",
-        href: "/create/image",
-        icon: Palette,
-      },
-      {
-        name: "Remove background",
-        description: "Clean production-ready cutouts.",
-        href: "/create/image",
-        icon: Layers3,
-      },
     ],
-    previews: ["04", "18", "01", "12"],
+    previews: ["06", "13", "18", "02"],
   },
 ];
 
@@ -224,6 +189,6 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
 
 export const NARROW_QUERY = "(max-width: 767px)";
 
-export const PANEL_MAX_WIDTH = 1120;
+export const PANEL_MAX_WIDTH = 712;
 export const PANEL_GUTTER = 8;
 export const MENU_CLOSE_DELAY_MS = 110;

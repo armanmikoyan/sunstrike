@@ -1,19 +1,49 @@
+"use client";
+
+import { cn } from "cn";
+import { MEGA_MENUS } from "./constants";
 import { MegaMenuFeatures } from "./mega-menu-features";
 import { MegaMenuFooter } from "./mega-menu-footer";
-import { MegaMenuIntro } from "./mega-menu-intro";
 import { MegaMenuPreviews } from "./mega-menu-previews";
-import type { MegaMenuPanelProps } from "./types";
+import type { MegaMenu, MegaMenuPanelProps } from "./types";
 
+function MegaMenuContent({ menu, onClose }: { menu: MegaMenu; onClose: () => void }) {
+  return (
+    <>
+      <MegaMenuPreviews previews={menu.previews} onClose={onClose} />
+      <MegaMenuFeatures features={menu.features} onClose={onClose} />
+      <MegaMenuFooter onClose={onClose} />
+    </>
+  );
+}
+
+/* Every menu is already in the panel, stacked; the active one sits in flow and
+   the rest are laid over it at opacity 0. Switching fades one out and the next
+   in at the same size and position, so nothing on screen drifts. Moving the
+   layers as they cross-fade left two offset copies of the same layout visible
+   at once, which read as jitter. Transitions, not keyframes, let a switch that
+   lands mid-fade retarget from the current opacity instead of restarting. */
 export function MegaMenuPanel({ menu, onClose, left, width }: MegaMenuPanelProps) {
   return (
-    <div className="absolute top-12 z-50" style={{ left, width }}>
-      <div className="glass-menu mega-menu-panel menu-enter overflow-hidden rounded-b-2xl border-x border-b border-white/10">
-        <div className="grid lg:grid-cols-[15.625rem_1fr_18.75rem]">
-          <MegaMenuIntro menu={menu} onClose={onClose} />
-          <MegaMenuFeatures features={menu.features} onClose={onClose} />
-          <MegaMenuPreviews previews={menu.previews} onClose={onClose} />
-        </div>
-        <MegaMenuFooter onClose={onClose} />
+    <div className="absolute top-12 z-50 pt-2" style={{ left, width }}>
+      <div className="glass-menu mega-menu-panel menu-enter relative overflow-hidden rounded-3xl border border-white/10 shadow-[0_1rem_2.5rem_rgba(0,0,0,0.4),inset_0_0_0_0.0625rem_rgba(255,255,255,0.05)]">
+        {MEGA_MENUS.map((item) => {
+          const active = item.key === menu.key;
+
+          return (
+            <div
+              key={item.key}
+              aria-hidden={!active}
+              inert={!active}
+              className={cn(
+                "mega-layer",
+                active ? "relative opacity-100" : "pointer-events-none absolute inset-0 opacity-0",
+              )}
+            >
+              <MegaMenuContent menu={item} onClose={onClose} />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

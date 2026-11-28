@@ -11,7 +11,7 @@ import type {
   QuoteRequest,
   QuoteResponse,
 } from "./types";
-import { ASPECT_RATIOS, IMAGE_TAKES, OFFERINGS_URL, QUOTE_URL, VIDEO_TAKES } from "./constants";
+import { ASPECT_RATIOS, AUDIO_TAKES, IMAGE_TAKES, OFFERINGS_URL, QUOTE_URL, VIDEO_TAKES } from "./constants";
 import {
   aspectRatiosFor,
   durationsFor,
@@ -203,7 +203,7 @@ export function useGenerationCost(mode: GenerationMode, model: ModelOption | nul
           mode,
           resolution,
           aspectRatio: aspect,
-          durationSeconds: mode === "video" ? duration : null,
+          durationSeconds: mode === "image" ? null : duration,
           audio,
         }
       : null,
@@ -222,7 +222,9 @@ export function useStudio(initialMode: GenerationMode, activeModels: ModelOption
   const [attachment, setAttachment] = useSharedState(attachmentAtom);
   const [credits] = useSharedState(balanceAtom);
   const [queued, setQueued] = useState(false);
-  const [activeId, setActiveId] = useState(initialMode === "video" ? VIDEO_TAKES[0].id : IMAGE_TAKES[0].id);
+  const [activeId, setActiveId] = useState(
+    initialMode === "video" ? VIDEO_TAKES[0].id : initialMode === "audio" ? AUDIO_TAKES[0].id : IMAGE_TAKES[0].id,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -230,9 +232,10 @@ export function useStudio(initialMode: GenerationMode, activeModels: ModelOption
   }, [initialMode, setMode]);
 
   const cost = useGenerationCost(initialMode, selectedModel);
-  const takes = initialMode === "video" ? VIDEO_TAKES : IMAGE_TAKES;
+  const takes = initialMode === "video" ? VIDEO_TAKES : initialMode === "audio" ? AUDIO_TAKES : IMAGE_TAKES;
   const active = takes.find((item) => item.id === activeId) ?? takes[0];
   const isVideo = initialMode === "video";
+  const isAudio = initialMode === "audio";
   const vertical = aspect === "9:16" || aspect === "3:4";
   const cinema = aspect === "21:9";
   const cssAspect = aspect.replace(":", " / ");
@@ -269,7 +272,9 @@ export function useStudio(initialMode: GenerationMode, activeModels: ModelOption
     cost,
     takes,
     active,
+    mode: initialMode,
     isVideo,
+    isAudio,
     vertical,
     cinema,
     cssAspect,

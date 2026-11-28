@@ -25,7 +25,7 @@ describe("top nav", () => {
 
   it("exposes the creative tool menus on desktop", () => {
     renderTopNav();
-    for (const label of ["Image", "Video", "Motion", "Edit"]) {
+    for (const label of ["Image", "Video", "Audio"]) {
       expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
     }
   });
@@ -36,6 +36,17 @@ describe("top nav", () => {
     fireEvent.mouseEnter(image.parentElement as HTMLElement);
 
     expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
+  });
+
+  it("cross-fades to the next menu in place, one menu at a time", () => {
+    renderTopNav();
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+    expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
+
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
+
+    expect(screen.getByRole("link", { name: /Text to video/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Text to image/ })).not.toBeInTheDocument();
   });
 
   it("hands the mobile menu button back to the shell", async () => {

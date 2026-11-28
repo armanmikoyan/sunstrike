@@ -9,14 +9,28 @@ import { StudioCost } from "./studio-cost";
 import type { StudioScopedProps } from "./types";
 
 export function StudioQueueDialog({
-  studio: { queued, setQueued, isVideo, cost, prompt, selectedModel, template, aspect, durationLabel, resolution },
+  studio: {
+    queued,
+    setQueued,
+    isAudio,
+    isVideo,
+    cost,
+    prompt,
+    selectedModel,
+    template,
+    aspect,
+    durationLabel,
+    resolution,
+    mode,
+  },
 }: StudioScopedProps) {
+  const noun = isAudio ? "audio" : isVideo ? "video" : "image";
   const chips = [
     selectedModel.displayName,
     template?.name,
-    aspect,
+    isAudio ? null : aspect,
     resolution,
-    isVideo ? durationLabel : STUDIO_COPY.preview.imageUnit,
+    isVideo || isAudio ? durationLabel : STUDIO_COPY.preview.imageUnit,
   ].filter((chip): chip is string => Boolean(chip));
 
   return (
@@ -28,15 +42,15 @@ export function StudioQueueDialog({
           </div>
           <DialogTitle className="text-base tracking-[-0.03em]">{STUDIO_COPY.queue.title}</DialogTitle>
           <DialogDescription className="text-xs lg:text-[0.6875rem] leading-relaxed">
-            Your {isVideo ? "video" : "image"} is in the queue. This prototype holds the shot in the library while the
-            real renderer is wired up.
+            Your {noun} is in the queue. This prototype holds the shot in the library while the real renderer is wired
+            up.
             <StudioCost cost={cost} /> {STUDIO_COPY.queue.reserved}
           </DialogDescription>
         </DialogHeader>
         <div className="rounded-lg border border-white/8 bg-white/1.5 p-3">
           <p className="text-xs lg:text-[0.6875rem] text-muted-foreground">{STUDIO_COPY.queue.recipe}</p>
           <p className="mt-1.5 line-clamp-2 text-xs lg:text-[0.6875rem] leading-relaxed text-foreground/75">
-            {prompt || STARTER_PROMPTS[isVideo ? "video" : "image"]}
+            {prompt || STARTER_PROMPTS[mode]}
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {chips.map((chip) => (

@@ -7,7 +7,9 @@ import { mediaById } from "@/mocks/media";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
 
-export function StudioReferencesField({ studio: { attachment, fileInputRef, setAttachment } }: StudioScopedProps) {
+export function StudioReferencesField({
+  studio: { attachment, fileInputRef, isAudio, setAttachment },
+}: StudioScopedProps) {
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between">
@@ -25,7 +27,7 @@ export function StudioReferencesField({ studio: { attachment, fileInputRef, setA
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*,video/*"
+        accept={isAudio ? "audio/*" : "image/*,video/*"}
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -39,7 +41,9 @@ export function StudioReferencesField({ studio: { attachment, fileInputRef, setA
           className="flex h-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/11 bg-white/1.5 text-muted-foreground transition-colors hover:border-white/20 hover:bg-white/3 hover:text-foreground"
         >
           <Upload className="size-3.5" />
-          <span className="text-xs lg:text-[0.6875rem]">{STUDIO_COPY.controls.dropReference}</span>
+          <span className="text-xs lg:text-[0.6875rem]">
+            {isAudio ? STUDIO_COPY.controls.dropAudioReference : STUDIO_COPY.controls.dropReference}
+          </span>
         </button>
         {attachment ? (
           <div className="group relative flex h-17.5 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white/3">

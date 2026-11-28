@@ -15,9 +15,12 @@ export function VideoWall() {
       <div className="absolute inset-0 flex justify-center">
         <div className="flex w-full min-w-180 gap-2 px-2">
           {WALL_COLUMNS.map((column, columnIndex) => (
+            // `self-start` keeps the column at its content height: the loop
+            // slides it exactly one repeat, and a stretched column would make
+            // `-50%` shorter than the repeat and jump at the seam.
             <div
               key={columnIndex}
-              className="wall-column flex w-1/5 flex-col"
+              className="wall-column flex w-1/5 flex-col self-start"
               style={{
                 animationDuration: `${wallColumnDuration(columnIndex)}s`,
               }}

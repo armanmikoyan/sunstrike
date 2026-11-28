@@ -1,7 +1,6 @@
-import { Film, ImageIcon } from "lucide-react";
+import { AudioLines, Film, ImageIcon } from "lucide-react";
 import { cn } from "cn";
-
-type MediaKind = "video" | "image";
+import type { MediaKind } from "@/components/media-card/types";
 
 type MediaKindBadgeProps = {
   kind: MediaKind;
@@ -11,9 +10,22 @@ type MediaKindBadgeProps = {
   className?: string;
 };
 
+const KIND_LABEL: Record<MediaKind, string> = {
+  video: "Video",
+  image: "Image",
+  audio: "Audio",
+};
+
 export function MediaKindBadge({ kind, label, time, iconOnly = false, className }: MediaKindBadgeProps) {
   const iconClass = iconOnly ? "size-2.5" : "size-3.5 shrink-0";
-  const icon = kind === "video" ? <Film className={iconClass} /> : <ImageIcon className={iconClass} />;
+  const icon =
+    kind === "video" ? (
+      <Film className={iconClass} />
+    ) : kind === "audio" ? (
+      <AudioLines className={iconClass} />
+    ) : (
+      <ImageIcon className={iconClass} />
+    );
 
   if (iconOnly) {
     return (
@@ -31,7 +43,7 @@ export function MediaKindBadge({ kind, label, time, iconOnly = false, className 
       )}
     >
       {icon}
-      {label ?? (kind === "video" ? "Video" : "Image")}
+      {label ?? KIND_LABEL[kind]}
       {time ? <span className="font-mono text-white/65">{time}</span> : null}
     </span>
   );
