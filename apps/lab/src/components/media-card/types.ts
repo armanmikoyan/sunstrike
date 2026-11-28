@@ -25,6 +25,7 @@ export type MediaCardProps = {
   item: MediaItem;
   className?: string;
   aspect?: string;
+  fill?: boolean;
   priority?: boolean;
   showMeta?: boolean;
 };

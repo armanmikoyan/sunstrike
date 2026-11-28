@@ -36,4 +36,20 @@ describe("explore gallery", () => {
     expect(screen.queryAllByRole("article")).toHaveLength(0);
     expect(screen.getByText("No frames found")).toBeInTheDocument();
   });
+
+  it("renders a seamless wall with no gutters", () => {
+    render(<ExploreGallery />);
+    const card = screen.getAllByRole("article")[0];
+    const tile = card.parentElement!;
+    const column = tile.parentElement!;
+    const wall = column.parentElement!;
+
+    expect(wall).toHaveClass("flex", "items-start");
+    expect(wall.style.gap).toBe("12px");
+    expect(column).toHaveClass("flex", "flex-col");
+    expect(column.style.width).not.toBe("");
+    expect(column.style.gap).toBe("12px");
+    expect(tile.style.height).not.toBe("");
+    expect(card.firstElementChild as HTMLElement).toHaveClass("h-full");
+  });
 });

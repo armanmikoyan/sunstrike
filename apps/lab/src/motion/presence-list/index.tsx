@@ -5,7 +5,12 @@ import { INSTANT_TRANSITION, LAYOUT_SPRING } from "@/motion/constants";
 import { ITEM_HIDDEN, ITEM_SHOWN } from "./constants";
 import type { PresenceListProps } from "./types";
 
-export function PresenceList<T extends { id: string }>({ items, children, itemClassName }: PresenceListProps<T>) {
+export function PresenceList<T extends { id: string }>({
+  items,
+  children,
+  itemClassName,
+  itemStyle,
+}: PresenceListProps<T>) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -19,6 +24,7 @@ export function PresenceList<T extends { id: string }>({ items, children, itemCl
           exit={ITEM_HIDDEN}
           transition={reduceMotion ? INSTANT_TRANSITION : LAYOUT_SPRING}
           className={itemClassName}
+          style={itemStyle?.(item)}
         >
           {children(item)}
         </motion.div>
