@@ -50,7 +50,7 @@ export function StudioSkeleton() {
             <StudioSkeletonLine width="w-16" className="mt-5" />
             <div className={cn(SKELETON_SURFACE, "mt-2 grid grid-cols-6 gap-1 p-0.5")}>
               {slots(SKELETON_SLOTS.aspects).map((slot) => (
-                <span key={slot} className={cn("h-7 rounded-[0.625rem]", slot === 0 && "bg-white/6")} />
+                <span key={slot} className={cn("h-7 rounded-md", slot === 0 && "bg-white/6")} />
               ))}
             </div>
             <div className="mt-1.5 flex items-center justify-between">

@@ -23,7 +23,7 @@ export function StudioQueueDialog({
     <Dialog open={queued} onOpenChange={setQueued}>
       <DialogContent className="border-white/10 sm:max-w-100">
         <DialogHeader>
-          <div className="mb-1 flex size-10 items-center justify-center rounded-xl border border-white/15 bg-white/4 text-muted-foreground">
+          <div className="mb-1 flex size-10 items-center justify-center rounded-lg border border-white/15 bg-white/4 text-muted-foreground">
             <Clock3 className="size-4" />
           </div>
           <DialogTitle className="text-base tracking-[-0.03em]">{STUDIO_COPY.queue.title}</DialogTitle>

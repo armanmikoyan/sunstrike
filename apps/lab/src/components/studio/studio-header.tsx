@@ -15,8 +15,8 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
         <Button
           asChild
           variant="ghost"
-          size="icon"
-          className="size-7 rounded-md text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          size="icon-sm"
+          className="text-muted-foreground hover:bg-white/5 hover:text-foreground"
         >
           <Link href="/" aria-label={STUDIO_COPY.header.backHome}>
             <ArrowLeft className="size-3.5" />
@@ -28,7 +28,7 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
           <Link
             href="/create/video"
             className={cn(
-              "flex h-6 items-center rounded-[0.625rem] px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
+              "flex h-6 items-center rounded-md px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
               isVideo && "bg-white/8 text-foreground",
             )}
           >
@@ -37,7 +37,7 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
           <Link
             href="/create/image"
             className={cn(
-              "flex h-6 items-center rounded-[0.625rem] px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
+              "flex h-6 items-center rounded-md px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
               !isVideo && "bg-white/8 text-foreground",
             )}
           >
@@ -54,7 +54,7 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
           asChild
           variant="outline"
           size="sm"
-          className="h-7 rounded-md border-white/9 bg-white/2.5 px-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          className="border-white/9 bg-white/2.5 px-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground"
         >
           <Link href="/library">
             {STUDIO_COPY.header.library}

@@ -23,16 +23,16 @@ export function StudioPreviewHeader({ studio }: StudioScopedProps) {
         </span>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-7 rounded-md text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          size="icon-sm"
+          className="text-muted-foreground hover:bg-white/5 hover:text-foreground"
           aria-label={STUDIO_COPY.preview.downloadPreview}
         >
           <Download className="size-3" />
         </Button>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-7 rounded-md text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          size="icon-sm"
+          className="text-muted-foreground hover:bg-white/5 hover:text-foreground"
           aria-label={STUDIO_COPY.preview.moreOptions}
         >
           <MoreHorizontal className="size-3.5" />

@@ -16,7 +16,7 @@ export function StudioCostFooter({ studio }: StudioScopedProps) {
           <StudioCost cost={studio.cost} />
         </span>
       </div>
-      <Button type="button" size="cta" onClick={() => studio.setQueued(true)} className="w-full rounded-xl">
+      <Button type="button" size="cta" onClick={() => studio.setQueued(true)} className="w-full">
         {studio.isVideo ? <Film className="size-3.5" /> : <ImageIcon className="size-3.5" />}
         {studio.isVideo ? STUDIO_COPY.controls.generate.video : STUDIO_COPY.controls.generate.image}
       </Button>

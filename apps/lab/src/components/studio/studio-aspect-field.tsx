@@ -16,7 +16,7 @@ export function StudioAspectField({ studio }: StudioScopedProps) {
             onClick={() => studio.setAspect(ratio.value)}
             aria-label={`${ratio.label} ${ratio.value}`}
             className={cn(
-              "flex h-7 items-center justify-center rounded-[0.625rem] text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground",
+              "flex h-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground",
               studio.aspect === ratio.value && "bg-white/8 text-foreground shadow-sm",
             )}
           >

@@ -12,7 +12,7 @@ export function VideoWallTile({ id, live, preload }: VideoWallTileProps) {
   return (
     <div
       data-wall-tile
-      className="group relative aspect-3/4 w-full overflow-hidden rounded-[0.875rem] bg-secondary sm:rounded-[1.125rem]"
+      className="group relative aspect-3/4 w-full overflow-hidden rounded-xl bg-secondary sm:rounded-2xl"
       style={{
         backgroundImage: `url(${item.poster})`,
         backgroundSize: "cover",
