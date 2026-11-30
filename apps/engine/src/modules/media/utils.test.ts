@@ -5,6 +5,7 @@ import {
   fitsUploadLimit,
   mapAssetRow,
   mediaType,
+  objectLocation,
   parseUploadRequest,
   storageKey,
   toAssetView,
@@ -119,5 +120,12 @@ describe("canView", () => {
     expect(canView(asset, asset.ownerUserId ?? "")).toBe(true);
     expect(canView({ ...asset, ownerUserId: null }, "someone")).toBe(true);
     expect(canView(asset, "22222222-2222-4222-8222-222222222222")).toBe(false);
+  });
+});
+
+describe("objectLocation", () => {
+  it("puts owned assets in the media bucket and shared ones in the static bucket", () => {
+    expect(objectLocation(asset)).toEqual({ bucket: "media", key: asset.storageKey });
+    expect(objectLocation({ ...asset, ownerUserId: null })).toEqual({ bucket: "static", key: asset.storageKey });
   });
 });

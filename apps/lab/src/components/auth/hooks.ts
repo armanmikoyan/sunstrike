@@ -97,6 +97,10 @@ export function resetSessionCache() {
   inFlight = null;
 }
 
+function settleNavigation(): void {
+  window.dispatchEvent(new Event(NAVIGATION_SETTLED_EVENT));
+}
+
 export function useSessionUser(): SessionState {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -124,11 +128,10 @@ export function useSignOut() {
       setPending(false);
 
       // The request is usually instant; hold the bar so the logout registers.
-      const settle = () => window.dispatchEvent(new Event(NAVIGATION_SETTLED_EVENT));
       const remaining = SIGN_OUT_MIN_MS - (Date.now() - startedAt);
 
-      if (remaining > 0) window.setTimeout(settle, remaining);
-      else settle();
+      if (remaining > 0) window.setTimeout(settleNavigation, remaining);
+      else settleNavigation();
     }
   }, []);
 

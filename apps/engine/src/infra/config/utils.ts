@@ -16,6 +16,11 @@ export function positiveInt(name: string, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+/** R2's S3 API endpoint for an account; `R2_ENDPOINT` overrides it, e.g. for an EU jurisdiction. */
+export function r2Endpoint(accountId: string): string {
+  return `https://${accountId}.r2.cloudflarestorage.com`;
+}
+
 export function parseOrigins(raw: string): string[] {
   return raw
     .split(",")

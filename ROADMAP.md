@@ -69,13 +69,15 @@ the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
   catalog models with their selling price, in catalog order, and leaves out a
   model without an active price. The source for the studio pickers and the
   pricing page.
-- Media: `media_assets` migration and a private `media` bucket with type and
-  size limits. `POST /api/v1/media/uploads` checks the declared type and size
-  and signs a one-time upload to a server-picked path;
-  `POST /api/v1/media/{id}/complete` checks the stored object's real type and
-  size, removing a mismatch; `GET /api/v1/media/{id}` returns the asset with a
-  five-minute signed URL, and a foreign id returns 404. Storage access uses the
-  secret key, server-side only.
+- Media: `media_assets` migration, stored in two private Cloudflare R2 buckets
+  (static for shared files, media for uploads and outputs) through the S3 API.
+  `POST /api/v1/media/uploads` checks the declared type and size and signs a
+  15-minute `PutObject` bound to that exact type and size, at a server-picked
+  path; `POST /api/v1/media/{id}/complete` checks the stored object's real
+  type and size, removing a mismatch; `GET /api/v1/media/{id}` returns the
+  asset with a five-minute signed URL, and a foreign id returns 404. The worker
+  sweeps uploads that were signed but never completed. R2 keys stay
+  server-side.
 - Templates: `templates` migration (a shared source asset, customisation
   options for input roles, resolutions, clip lengths and aspect ratios, and an
   `active` flag). `GET /api/v1/templates` pages active templates newest first

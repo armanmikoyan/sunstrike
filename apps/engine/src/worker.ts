@@ -2,6 +2,7 @@ import { connectInfra, disconnectInfra } from "@/infra";
 import { logger } from "@/infra/logger";
 import { fake } from "@/modules/fake";
 import { generations } from "@/modules/generations";
+import { media } from "@/modules/media";
 import { notifications } from "@/modules/notifications";
 
 async function startWorker(): Promise<void> {
@@ -14,6 +15,7 @@ async function startWorker(): Promise<void> {
   process.once("SIGINT", shutdown);
   process.once("SIGTERM", shutdown);
 
+  media.runUploadSweeper(controller.signal);
   logger.info("Generation worker started");
 
   try {

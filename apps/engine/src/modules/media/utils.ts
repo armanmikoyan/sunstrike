@@ -1,3 +1,5 @@
+import { STORAGE_BUCKETS } from "@/infra/storage/constants";
+import type { ObjectLocation, StorageBucket } from "@/infra/storage/types";
 import type { ParseResult } from "@/shared/types";
 import { isNonEmptyText, isRecord, isWholeNumber, parseFailure, toIsoString } from "@/shared/utils";
 import { ASSET_STATUS, BYTES_PER_MB, MAX_UPLOAD_BYTES, MEDIA_ERRORS, MEDIA_TYPES } from "./constants";
@@ -61,6 +63,16 @@ export function toAssetView(asset: MediaAsset, download: { url: string; expiresA
     url: download?.url ?? null,
     urlExpiresAt: download?.expiresAt ?? null,
   };
+}
+
+/** Shared assets (no owner) are the platform's own files; everything a user owns lives apart. */
+export function bucketFor(asset: Pick<MediaAsset, "ownerUserId">): StorageBucket {
+  return asset.ownerUserId === null ? STORAGE_BUCKETS.static : STORAGE_BUCKETS.media;
+}
+
+/** Where an asset's file lives in storage. */
+export function objectLocation(asset: MediaAsset): ObjectLocation {
+  return { bucket: bucketFor(asset), key: asset.storageKey };
 }
 
 /** Owners see their own assets; shared assets (no owner) are visible to everyone signed in. */

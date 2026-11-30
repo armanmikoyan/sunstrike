@@ -43,6 +43,27 @@ export async function findSharedReady(ids: string[]): Promise<MediaAsset[]> {
   return rows.map(mapAssetRow);
 }
 
+/** User uploads still pending well after their signed URL expired, oldest first. */
+export async function findAbandoned(olderThanSeconds: number, limit: number): Promise<MediaAsset[]> {
+  const rows = await query<AssetRow>(
+    `select ${columns}
+     from media_assets
+     where completed_at is null
+       and owner_user_id is not null
+       and created_at < now() - make_interval(secs => $1)
+     order by created_at
+     limit $2`,
+    [olderThanSeconds, limit],
+  );
+
+  return rows.map(mapAssetRow);
+}
+
+/** Drop a pending asset; a completed one is never removed here. */
+export async function deletePending(id: string): Promise<void> {
+  await query(`delete from media_assets where id = $1 and completed_at is null`, [id]);
+}
+
 /** Record the checked size and mark the upload complete; a second call keeps the first time. */
 export async function markCompleted(id: string, sizeBytes: number): Promise<MediaAsset> {
   const rows = await query<AssetRow>(

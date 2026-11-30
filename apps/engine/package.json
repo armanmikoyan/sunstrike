@@ -18,6 +18,8 @@
     "catalog:sync": "tsx --env-file-if-exists=.env src/sync.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1181.0",
+    "@aws-sdk/s3-request-presigner": "^3.1181.0",
     "@supabase/supabase-js": "^2.119.2",
     "compression": "^1.8.2",
     "cors": "^2.8.6",

@@ -5,6 +5,7 @@ export const media = {
   getAsset: service.getAsset,
   getSharedAssets: service.getSharedAssets,
   registerOutput: service.registerOutput,
+  runUploadSweeper: service.runUploadSweeper,
 };
 
 export type { AssetStatus, AssetView, MediaKind, OutputFile } from "./types";

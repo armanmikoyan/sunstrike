@@ -1,5 +1,5 @@
 import { DEFAULT_CORS_ORIGIN, DEFAULT_PORT } from "./constants";
-import { parseOrigins, positiveInt, required } from "./utils";
+import { parseOrigins, positiveInt, r2Endpoint, required } from "./utils";
 
 /**
  * Environment access for the engine. Values are read on demand so importing the
@@ -10,7 +10,11 @@ export const config = {
   databaseUrl: () => required("DATABASE_URL"),
   supabaseUrl: () => required("SUPABASE_URL"),
   supabaseKey: () => required("SUPABASE_PUBLISHABLE_KEY"),
-  supabaseSecretKey: () => required("SUPABASE_SECRET_KEY"),
+  r2Endpoint: () => process.env.R2_ENDPOINT || r2Endpoint(required("R2_ACCOUNT_ID")),
+  r2AccessKeyId: () => required("R2_ACCESS_KEY_ID"),
+  r2SecretAccessKey: () => required("R2_SECRET_ACCESS_KEY"),
+  r2StaticBucket: () => required("R2_STATIC_BUCKET"),
+  r2MediaBucket: () => required("R2_MEDIA_BUCKET"),
   runwareApiKey: () => required("RUNWARE_API_KEY"),
   corsOrigins: () => parseOrigins(process.env.CORS_ORIGIN ?? DEFAULT_CORS_ORIGIN),
   port: () => positiveInt("PORT", DEFAULT_PORT),

@@ -1,8 +1,5 @@
 import type { MediaKind } from "./types";
 
-/** The private Storage bucket; created with the same limits in the migration. */
-export const MEDIA_BUCKET = "media";
-
 export const MEDIA_KINDS = ["image", "video", "audio"] as const;
 
 /** Each accepted content type, the kind it records and the file extension it is stored under. */
@@ -26,12 +23,27 @@ export const MAX_UPLOAD_BYTES: Record<MediaKind, number> = {
   audio: 20 * BYTES_PER_MB,
 };
 
-/** How long a download URL works. Signed upload URLs are fixed by Storage at two hours. */
+/** How long a download URL works. */
 export const DOWNLOAD_URL_TTL_SECONDS = 300;
+
+/** How long a signed upload URL works; the client uploads right after asking. */
+export const UPLOAD_URL_TTL_SECONDS = 900;
+
+/**
+ * A user upload still pending this long after its URL expired was abandoned;
+ * the sweeper deletes its object and its row.
+ */
+export const ABANDONED_UPLOAD_SECONDS = UPLOAD_URL_TTL_SECONDS + 3600;
+
+export const UPLOAD_SWEEP_INTERVAL_MS = 15 * 60 * 1000;
+
+/** Rows handled per sweep, so one pass never holds a long transaction. */
+export const UPLOAD_SWEEP_BATCH = 100;
 
 export const ASSET_STATUS = { pending: "pending", ready: "ready" } as const;
 
-export const UPLOAD_HEADERS = { upsert: "x-upsert", contentType: "content-type" } as const;
+/** The browser sets `content-length` itself; the client only sends the signed type. */
+export const UPLOAD_HEADERS = { contentType: "content-type" } as const;
 
 export const MEDIA_ERRORS = {
   notFound: "Asset not found.",

@@ -136,23 +136,35 @@ we decide:
 
 ### Media storage
 
-Files live in one private Supabase Storage bucket, `media`, reached only
-through `infra/storage` with the secret key. The engine authorises every
-request itself and hands out short-lived signed URLs; the lab never sees a
-key or a raw storage path.
+Files live in Cloudflare R2, reached only through `infra/storage`, which
+speaks the S3 API and names its operations after it: `putObject`,
+`headObject`, `deleteObject`, `presignPutObject` and `presignGetObject`. The
+engine authorises every request itself and hands out short-lived signed URLs;
+the lab never sees a key or a raw storage path.
 
+- **Two private buckets, chosen by owner.** `static` holds the platform's own
+  files (demo media, template sources); `media` holds what users upload or
+  generate. A `media_assets` row without an owner is shared and lives in
+  `static`; every owned row lives in `media`. The media module's `bucketFor`
+  is the only place that decides.
 - **Upload in two steps.** `POST /api/v1/media/uploads` checks the declared
   type and size, picks the path (`<owner>/<asset id>.<ext>`) and returns a
-  one-time upload URL with a pending asset. The client `PUT`s the file there,
-  then `POST /api/v1/media/{id}/complete` reads the stored object and only
-  marks it ready when its real type and size match; otherwise it is removed.
+  15-minute `PUT` URL with a pending asset. The URL signs `content-type` and
+  `content-length`, so R2 rejects any other type or size. The client `PUT`s
+  the file, then `POST /api/v1/media/{id}/complete` heads the stored object
+  and only marks it ready when its real type and size match; otherwise it is
+  deleted.
 - **Read through a signed URL.** `GET /api/v1/media/{id}` returns the asset
   with a URL that expires in five minutes. Another user's asset is a 404,
-  never a 403. Assets without an owner are shared, such as template sources;
-  other modules sign those in one batch through `media.getSharedAssets`.
-- **Limits in two places.** The media module's constants and the bucket
-  itself both hold the accepted types and the size cap, so Storage rejects
-  what slips past the engine.
+  never a 403. Shared assets are signed for other modules through
+  `media.getSharedAssets`; signing is local, so a batch costs no round trips.
+- **Abandoned uploads are swept.** The worker deletes user uploads still
+  pending an hour after their URL expired: the object first, then the row, so
+  a failed delete is retried on the next pass.
+- **Bucket rules live in Cloudflare.** Each bucket allows `PUT` and `GET`
+  from the lab's origins (CORS) and nothing is public. R2 has no type or size
+  limits of its own; the signed headers and the completion check enforce
+  them.
 
 ### Generations, ledger and events
 

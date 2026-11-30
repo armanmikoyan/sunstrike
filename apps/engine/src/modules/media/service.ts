@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import * as storage from "@/infra/storage";
+import { logger } from "@/infra/logger";
 import {
   conflict,
   contentTooLarge,
@@ -9,17 +10,34 @@ import {
   unprocessable,
   unsupportedMediaType,
 } from "@/shared/utils";
-import { DOWNLOAD_URL_TTL_SECONDS, MEDIA_BUCKET, MEDIA_ERRORS, UPLOAD_HEADERS } from "./constants";
+import {
+  ABANDONED_UPLOAD_SECONDS,
+  DOWNLOAD_URL_TTL_SECONDS,
+  MEDIA_ERRORS,
+  UPLOAD_HEADERS,
+  UPLOAD_SWEEP_BATCH,
+  UPLOAD_SWEEP_INTERVAL_MS,
+  UPLOAD_URL_TTL_SECONDS,
+} from "./constants";
 import * as repository from "./repository";
 import type { AssetView, MediaAsset, OutputFile, UploadRequest, UploadTicket } from "./types";
-import { canView, fitsUploadLimit, mediaType, storageKey, toAssetView, uploadLimitMessage } from "./utils";
+import {
+  bucketFor,
+  canView,
+  fitsUploadLimit,
+  mediaType,
+  objectLocation,
+  storageKey,
+  toAssetView,
+  uploadLimitMessage,
+} from "./utils";
 
 async function findAsset(assetId: string): Promise<MediaAsset | null> {
   return isUuid(assetId) ? repository.findById(assetId) : null;
 }
 
 async function signedView(asset: MediaAsset): Promise<AssetView> {
-  const url = await storage.createDownloadUrl(MEDIA_BUCKET, asset.storageKey, DOWNLOAD_URL_TTL_SECONDS);
+  const url = await storage.presignGetObject({ ...objectLocation(asset), expiresIn: DOWNLOAD_URL_TTL_SECONDS });
 
   return toAssetView(asset, { url, expiresAt: isoAfterSeconds(new Date(), DOWNLOAD_URL_TTL_SECONDS) });
 }
@@ -34,7 +52,13 @@ export async function requestUpload(ownerUserId: string, request: UploadRequest)
 
   const id = randomUUID();
   const key = storageKey(ownerUserId, id, type.extension);
-  const signed = await storage.createUploadUrl(MEDIA_BUCKET, key);
+  const url = await storage.presignPutObject({
+    bucket: bucketFor({ ownerUserId }),
+    key,
+    contentType: type.contentType,
+    contentLength: request.sizeBytes,
+    expiresIn: UPLOAD_URL_TTL_SECONDS,
+  });
   const asset = await repository.insert({
     id,
     ownerUserId,
@@ -46,11 +70,7 @@ export async function requestUpload(ownerUserId: string, request: UploadRequest)
 
   return {
     asset: toAssetView(asset),
-    upload: {
-      url: signed.url,
-      method: "PUT",
-      headers: { [UPLOAD_HEADERS.contentType]: type.contentType, [UPLOAD_HEADERS.upsert]: "false" },
-    },
+    upload: { url, method: "PUT", headers: { [UPLOAD_HEADERS.contentType]: type.contentType } },
   };
 }
 
@@ -65,19 +85,19 @@ export async function completeUpload(ownerUserId: string, assetId: string): Prom
 
   if (asset.completedAt) return signedView(asset);
 
-  const stored = await storage.statObject(MEDIA_BUCKET, asset.storageKey);
+  const stored = await storage.headObject(objectLocation(asset));
 
   if (!stored) throw conflict(MEDIA_ERRORS.notUploaded);
 
   const storedType = stored.contentType ? mediaType(stored.contentType) : null;
 
-  if (storedType?.contentType !== asset.contentType || !fitsUploadLimit(asset.kind, stored.sizeBytes)) {
-    await storage.removeObject(MEDIA_BUCKET, asset.storageKey);
+  if (storedType?.contentType !== asset.contentType || !fitsUploadLimit(asset.kind, stored.contentLength)) {
+    await storage.deleteObject(objectLocation(asset));
 
     throw unprocessable(MEDIA_ERRORS.mismatch);
   }
 
-  return signedView(await repository.markCompleted(asset.id, stored.sizeBytes));
+  return signedView(await repository.markCompleted(asset.id, stored.contentLength));
 }
 
 /** A ready asset with a short-lived URL; an owner also sees a pending upload, without one. */
@@ -102,7 +122,7 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
   const id = randomUUID();
   const key = storageKey(ownerUserId, id, type.extension);
 
-  await storage.uploadObject(MEDIA_BUCKET, key, file.body, type.contentType);
+  await storage.putObject({ bucket: bucketFor({ ownerUserId }), key, body: file.body, contentType: type.contentType });
 
   const asset = await repository.insert(
     { id, ownerUserId, kind: type.kind, contentType: type.contentType, sizeBytes: file.body.length, storageKey: key },
@@ -113,8 +133,8 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
 }
 
 /**
- * Ready shared assets, such as template sources, each with a short-lived URL
- * signed in one batch. Ids that are not shared, not ready or unknown are left out.
+ * Ready shared assets, such as template sources, each with a short-lived URL.
+ * Ids that are not shared, not ready or unknown are left out.
  */
 export async function getSharedAssets(assetIds: string[]): Promise<AssetView[]> {
   const ids = [...new Set(assetIds)].filter(isUuid);
@@ -123,18 +143,39 @@ export async function getSharedAssets(assetIds: string[]): Promise<AssetView[]> 
 
   const assets = await repository.findSharedReady(ids);
 
-  if (assets.length === 0) return [];
+  return Promise.all(assets.map(signedView));
+}
 
-  const urls = await storage.createDownloadUrls(
-    MEDIA_BUCKET,
-    assets.map((asset) => asset.storageKey),
-    DOWNLOAD_URL_TTL_SECONDS,
-  );
-  const expiresAt = isoAfterSeconds(new Date(), DOWNLOAD_URL_TTL_SECONDS);
+/**
+ * Delete user uploads that were signed but never completed: the object, if
+ * the client sent one, and then the row. Returns how many were removed.
+ */
+export async function sweepAbandonedUploads(): Promise<number> {
+  const abandoned = await repository.findAbandoned(ABANDONED_UPLOAD_SECONDS, UPLOAD_SWEEP_BATCH);
 
-  return assets.flatMap((asset) => {
-    const url = urls.get(asset.storageKey);
+  for (const asset of abandoned) {
+    await storage.deleteObject(objectLocation(asset));
+    await repository.deletePending(asset.id);
+  }
 
-    return url ? [toAssetView(asset, { url, expiresAt })] : [];
-  });
+  return abandoned.length;
+}
+
+/** One logged pass; a failure waits for the next interval instead of stopping the sweeper. */
+async function sweepOnce(): Promise<void> {
+  try {
+    const removed = await sweepAbandonedUploads();
+
+    if (removed > 0) logger.info({ removed }, "Removed abandoned uploads");
+  } catch (error) {
+    logger.warn({ err: error }, "Upload sweep failed");
+  }
+}
+
+/** Sweep on start and then on an interval until the signal aborts. */
+export function runUploadSweeper(signal: AbortSignal): void {
+  void sweepOnce();
+  const timer = setInterval(() => void sweepOnce(), UPLOAD_SWEEP_INTERVAL_MS);
+
+  signal.addEventListener("abort", () => clearInterval(timer), { once: true });
 }

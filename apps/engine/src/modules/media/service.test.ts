@@ -6,15 +6,16 @@ const repositoryMock = vi.hoisted(() => ({
   findById: vi.fn(),
   findSharedReady: vi.fn(),
   markCompleted: vi.fn(),
+  findAbandoned: vi.fn(),
+  deletePending: vi.fn(),
 }));
 
 const storageMock = vi.hoisted(() => ({
-  createUploadUrl: vi.fn(),
-  uploadObject: vi.fn(),
-  statObject: vi.fn(),
-  createDownloadUrl: vi.fn(),
-  createDownloadUrls: vi.fn(),
-  removeObject: vi.fn(),
+  putObject: vi.fn(),
+  headObject: vi.fn(),
+  deleteObject: vi.fn(),
+  presignPutObject: vi.fn(),
+  presignGetObject: vi.fn(),
 }));
 
 vi.mock("./repository", () => repositoryMock);
@@ -43,8 +44,8 @@ const ready: MediaAsset = { ...pending, completedAt: "2026-11-26T09:05:00.000Z" 
 describe("media service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    storageMock.createUploadUrl.mockResolvedValue({ url: "https://storage.test/upload?token=t", token: "t" });
-    storageMock.createDownloadUrl.mockResolvedValue("https://storage.test/download?token=d");
+    storageMock.presignPutObject.mockResolvedValue("https://storage.test/upload?sig=u");
+    storageMock.presignGetObject.mockResolvedValue("https://storage.test/download?sig=d");
     repositoryMock.insert.mockImplementation(async (asset, completed = false) => ({
       ...asset,
       completedAt: completed ? ready.completedAt : null,
@@ -57,7 +58,7 @@ describe("media service", () => {
       const body = Buffer.from("frame");
 
       const asset = await service.registerOutput(OWNER, { contentType: "image/png", body });
-      const [bucket, key, stored, contentType] = storageMock.uploadObject.mock.calls[0];
+      const [{ bucket, key, body: stored, contentType }] = storageMock.putObject.mock.calls[0];
 
       expect([bucket, stored, contentType]).toEqual(["media", body, "image/png"]);
       expect(key).toMatch(new RegExp(`^${OWNER}/[0-9a-f-]{36}\\.png$`));
@@ -72,25 +73,30 @@ describe("media service", () => {
       await expect(
         service.registerOutput(OWNER, { contentType: "application/pdf", body: Buffer.from("x") }),
       ).rejects.toMatchObject({ status: 415 });
-      expect(storageMock.uploadObject).not.toHaveBeenCalled();
+      expect(storageMock.putObject).not.toHaveBeenCalled();
     });
   });
 
   describe("requestUpload", () => {
-    it("signs an upload under the owner's folder and records a pending asset", async () => {
+    it("signs an upload of the exact type and size under the owner's folder", async () => {
       const ticket = await service.requestUpload(OWNER, { contentType: "image/png", sizeBytes: 2048 });
-      const [bucket, key] = storageMock.createUploadUrl.mock.calls[0];
+      const [{ bucket, key, contentType, contentLength, expiresIn }] = storageMock.presignPutObject.mock.calls[0];
 
-      expect(bucket).toBe("media");
+      expect({ bucket, contentType, contentLength, expiresIn }).toEqual({
+        bucket: "media",
+        contentType: "image/png",
+        contentLength: 2048,
+        expiresIn: 900,
+      });
       expect(key).toMatch(new RegExp(`^${OWNER}/[0-9a-f-]{36}\\.png$`));
       expect(repositoryMock.insert).toHaveBeenCalledWith(
         expect.objectContaining({ ownerUserId: OWNER, kind: "image", storageKey: key }),
       );
       expect(ticket.asset).toMatchObject({ status: "pending", url: null });
       expect(ticket.upload).toEqual({
-        url: "https://storage.test/upload?token=t",
+        url: "https://storage.test/upload?sig=u",
         method: "PUT",
-        headers: { "content-type": "image/png", "x-upsert": "false" },
+        headers: { "content-type": "image/png" },
       });
     });
 
@@ -98,14 +104,14 @@ describe("media service", () => {
       await expect(service.requestUpload(OWNER, { contentType: "image/svg+xml", sizeBytes: 10 })).rejects.toMatchObject(
         { status: 415 },
       );
-      expect(storageMock.createUploadUrl).not.toHaveBeenCalled();
+      expect(storageMock.presignPutObject).not.toHaveBeenCalled();
     });
 
     it("rejects a file above its kind's limit with 413 before signing", async () => {
       await expect(
         service.requestUpload(OWNER, { contentType: "image/png", sizeBytes: 20 * MB + 1 }),
       ).rejects.toMatchObject({ status: 413 });
-      expect(storageMock.createUploadUrl).not.toHaveBeenCalled();
+      expect(storageMock.presignPutObject).not.toHaveBeenCalled();
       expect(repositoryMock.insert).not.toHaveBeenCalled();
     });
 
@@ -119,21 +125,26 @@ describe("media service", () => {
   describe("completeUpload", () => {
     it("records the stored size and returns a signed download", async () => {
       repositoryMock.findById.mockResolvedValue(pending);
-      storageMock.statObject.mockResolvedValue({ sizeBytes: 4096, contentType: "image/png" });
+      storageMock.headObject.mockResolvedValue({ contentLength: 4096, contentType: "image/png" });
       repositoryMock.markCompleted.mockResolvedValue({ ...ready, sizeBytes: 4096 });
 
       const asset = await service.completeUpload(OWNER, ASSET_ID);
 
+      expect(storageMock.headObject).toHaveBeenCalledWith({ bucket: "media", key: pending.storageKey });
       expect(repositoryMock.markCompleted).toHaveBeenCalledWith(ASSET_ID, 4096);
-      expect(storageMock.createDownloadUrl).toHaveBeenCalledWith("media", pending.storageKey, 300);
-      expect(asset).toMatchObject({ status: "ready", sizeBytes: 4096, url: "https://storage.test/download?token=d" });
+      expect(storageMock.presignGetObject).toHaveBeenCalledWith({
+        bucket: "media",
+        key: pending.storageKey,
+        expiresIn: 300,
+      });
+      expect(asset).toMatchObject({ status: "ready", sizeBytes: 4096, url: "https://storage.test/download?sig=d" });
     });
 
     it("returns 404 for another user's asset and never reads storage", async () => {
       repositoryMock.findById.mockResolvedValue(pending);
 
       await expect(service.completeUpload(OTHER, ASSET_ID)).rejects.toMatchObject({ status: 404 });
-      expect(storageMock.statObject).not.toHaveBeenCalled();
+      expect(storageMock.headObject).not.toHaveBeenCalled();
     });
 
     it("returns 404 for a malformed id without querying", async () => {
@@ -143,7 +154,7 @@ describe("media service", () => {
 
     it("returns 409 while the file is not in storage yet", async () => {
       repositoryMock.findById.mockResolvedValue(pending);
-      storageMock.statObject.mockResolvedValue(null);
+      storageMock.headObject.mockResolvedValue(null);
 
       await expect(service.completeUpload(OWNER, ASSET_ID)).rejects.toMatchObject({ status: 409 });
       expect(repositoryMock.markCompleted).not.toHaveBeenCalled();
@@ -151,26 +162,26 @@ describe("media service", () => {
 
     it("removes a stored file whose type differs from the one signed for", async () => {
       repositoryMock.findById.mockResolvedValue(pending);
-      storageMock.statObject.mockResolvedValue({ sizeBytes: 4096, contentType: "image/jpeg" });
+      storageMock.headObject.mockResolvedValue({ contentLength: 4096, contentType: "image/jpeg" });
 
       await expect(service.completeUpload(OWNER, ASSET_ID)).rejects.toMatchObject({ status: 422 });
-      expect(storageMock.removeObject).toHaveBeenCalledWith("media", pending.storageKey);
+      expect(storageMock.deleteObject).toHaveBeenCalledWith({ bucket: "media", key: pending.storageKey });
       expect(repositoryMock.markCompleted).not.toHaveBeenCalled();
     });
 
     it("removes a stored file above the kind's limit", async () => {
       repositoryMock.findById.mockResolvedValue(pending);
-      storageMock.statObject.mockResolvedValue({ sizeBytes: 20 * MB + 1, contentType: "image/png" });
+      storageMock.headObject.mockResolvedValue({ contentLength: 20 * MB + 1, contentType: "image/png" });
 
       await expect(service.completeUpload(OWNER, ASSET_ID)).rejects.toMatchObject({ status: 422 });
-      expect(storageMock.removeObject).toHaveBeenCalled();
+      expect(storageMock.deleteObject).toHaveBeenCalled();
     });
 
     it("is idempotent once complete", async () => {
       repositoryMock.findById.mockResolvedValue(ready);
 
       await expect(service.completeUpload(OWNER, ASSET_ID)).resolves.toMatchObject({ status: "ready" });
-      expect(storageMock.statObject).not.toHaveBeenCalled();
+      expect(storageMock.headObject).not.toHaveBeenCalled();
       expect(repositoryMock.markCompleted).not.toHaveBeenCalled();
     });
   });
@@ -181,7 +192,7 @@ describe("media service", () => {
 
       const asset = await service.getAsset(OWNER, ASSET_ID);
 
-      expect(asset.url).toBe("https://storage.test/download?token=d");
+      expect(asset.url).toBe("https://storage.test/download?sig=d");
       expect(Date.parse(asset.urlExpiresAt ?? "") - Date.now()).toBeLessThanOrEqual(300_000);
     });
 
@@ -189,20 +200,21 @@ describe("media service", () => {
       repositoryMock.findById.mockResolvedValue(ready);
 
       await expect(service.getAsset(OTHER, ASSET_ID)).rejects.toMatchObject({ status: 404 });
-      expect(storageMock.createDownloadUrl).not.toHaveBeenCalled();
+      expect(storageMock.presignGetObject).not.toHaveBeenCalled();
     });
 
-    it("lets anyone signed in read a shared asset", async () => {
+    it("lets anyone signed in read a shared asset, from the static bucket", async () => {
       repositoryMock.findById.mockResolvedValue({ ...ready, ownerUserId: null });
 
       await expect(service.getAsset(OTHER, ASSET_ID)).resolves.toMatchObject({ status: "ready" });
+      expect(storageMock.presignGetObject).toHaveBeenCalledWith(expect.objectContaining({ bucket: "static" }));
     });
 
     it("shows the owner a pending upload without a URL", async () => {
       repositoryMock.findById.mockResolvedValue(pending);
 
       await expect(service.getAsset(OWNER, ASSET_ID)).resolves.toMatchObject({ status: "pending", url: null });
-      expect(storageMock.createDownloadUrl).not.toHaveBeenCalled();
+      expect(storageMock.presignGetObject).not.toHaveBeenCalled();
     });
 
     it("returns 404 for a missing asset", async () => {
@@ -215,30 +227,50 @@ describe("media service", () => {
   describe("getSharedAssets", () => {
     const shared: MediaAsset = { ...ready, ownerUserId: null, storageKey: `shared/${ASSET_ID}.png` };
 
-    it("signs every ready shared asset in one batch", async () => {
+    it("signs every ready shared asset from the static bucket", async () => {
       repositoryMock.findSharedReady.mockResolvedValue([shared]);
-      storageMock.createDownloadUrls.mockResolvedValue(new Map([[shared.storageKey, "https://storage.test/s"]]));
+      storageMock.presignGetObject.mockResolvedValue("https://storage.test/s");
 
       const assets = await service.getSharedAssets([ASSET_ID, ASSET_ID, "not-a-uuid"]);
 
       expect(repositoryMock.findSharedReady).toHaveBeenCalledWith([ASSET_ID]);
-      expect(storageMock.createDownloadUrls).toHaveBeenCalledWith("media", [shared.storageKey], 300);
+      expect(storageMock.presignGetObject).toHaveBeenCalledWith({
+        bucket: "static",
+        key: shared.storageKey,
+        expiresIn: 300,
+      });
       expect(assets).toEqual([
         expect.objectContaining({ id: ASSET_ID, status: "ready", url: "https://storage.test/s" }),
       ]);
     });
 
-    it("leaves out an asset Storage could not sign", async () => {
-      repositoryMock.findSharedReady.mockResolvedValue([shared]);
-      storageMock.createDownloadUrls.mockResolvedValue(new Map());
-
-      await expect(service.getSharedAssets([ASSET_ID])).resolves.toEqual([]);
-    });
-
     it("skips the database and Storage when no id is valid", async () => {
       await expect(service.getSharedAssets(["nope"])).resolves.toEqual([]);
       expect(repositoryMock.findSharedReady).not.toHaveBeenCalled();
-      expect(storageMock.createDownloadUrls).not.toHaveBeenCalled();
+      expect(storageMock.presignGetObject).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("sweepAbandonedUploads", () => {
+    it("deletes each abandoned upload's object, then its row", async () => {
+      repositoryMock.findAbandoned.mockResolvedValue([pending]);
+
+      await expect(service.sweepAbandonedUploads()).resolves.toBe(1);
+
+      expect(repositoryMock.findAbandoned).toHaveBeenCalledWith(4500, 100);
+      expect(storageMock.deleteObject).toHaveBeenCalledWith({ bucket: "media", key: pending.storageKey });
+      expect(repositoryMock.deletePending).toHaveBeenCalledWith(ASSET_ID);
+      expect(storageMock.deleteObject.mock.invocationCallOrder[0]).toBeLessThan(
+        repositoryMock.deletePending.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("keeps the row when the object could not be deleted, so the next pass retries", async () => {
+      repositoryMock.findAbandoned.mockResolvedValue([pending]);
+      storageMock.deleteObject.mockRejectedValueOnce(new Error("R2 down"));
+
+      await expect(service.sweepAbandonedUploads()).rejects.toThrow("R2 down");
+      expect(repositoryMock.deletePending).not.toHaveBeenCalled();
     });
   });
 });

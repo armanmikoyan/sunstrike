@@ -1,68 +1,114 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { config } from "@/infra/config";
-import type { SignedUpload, StoredObject } from "./types";
-import { clientOptions, storageError } from "./utils";
+import { R2_REGION, SIGNED_UPLOAD_HEADERS, STORAGE_BUCKETS } from "./constants";
+import type {
+  ObjectHead,
+  ObjectLocation,
+  PresignGetObjectInput,
+  PresignPutObjectInput,
+  PutObjectInput,
+  StorageBucket,
+} from "./types";
+import { isNotFound, storageError } from "./utils";
 
-let client: SupabaseClient | undefined;
+let client: S3Client | undefined;
 
-/** Private Storage through the secret key; callers authorise before every call. */
-function getClient(): SupabaseClient {
-  client ??= createClient(config.supabaseUrl(), config.supabaseSecretKey(), clientOptions());
+/** Cloudflare R2 through its S3 API; callers authorise before every call. */
+function getClient(): S3Client {
+  client ??= new S3Client({
+    region: R2_REGION,
+    endpoint: config.r2Endpoint(),
+    // One host for both buckets (`<endpoint>/<bucket>/<key>`), so CORS and
+    // image allowlists name a single origin.
+    forcePathStyle: true,
+    credentials: { accessKeyId: config.r2AccessKeyId(), secretAccessKey: config.r2SecretAccessKey() },
+    // The SDK's default CRC32 checksums would be signed into presigned URLs,
+    // and a browser upload cannot send them.
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
+  });
 
   return client;
 }
 
-export async function createUploadUrl(bucket: string, path: string): Promise<SignedUpload> {
-  const { data, error } = await getClient().storage.from(bucket).createSignedUploadUrl(path, { upsert: false });
-
-  if (error) throw storageError("sign an upload", error);
-
-  return { url: data.signedUrl, token: data.token };
+function bucketName(bucket: StorageBucket): string {
+  return bucket === STORAGE_BUCKETS.static ? config.r2StaticBucket() : config.r2MediaBucket();
 }
 
-/** Write a file the server already holds, such as a generation output; never overwrites. */
-export async function uploadObject(bucket: string, path: string, body: Buffer, contentType: string): Promise<void> {
-  const { error } = await getClient().storage.from(bucket).upload(path, body, { contentType, upsert: false });
-
-  if (error) throw storageError("upload an object", error);
+/** Write a file the server already holds, such as a generation output. */
+export async function putObject({ bucket, key, body, contentType }: PutObjectInput): Promise<void> {
+  try {
+    await getClient().send(
+      new PutObjectCommand({ Bucket: bucketName(bucket), Key: key, Body: body, ContentType: contentType }),
+    );
+  } catch (error) {
+    throw storageError("put an object", error);
+  }
 }
 
-export async function statObject(bucket: string, path: string): Promise<StoredObject | null> {
-  const files = getClient().storage.from(bucket);
-  const { data: found } = await files.exists(path);
+/** The stored object's real size and type, or `null` when nothing is there. */
+export async function headObject({ bucket, key }: ObjectLocation): Promise<ObjectHead | null> {
+  try {
+    const head = await getClient().send(new HeadObjectCommand({ Bucket: bucketName(bucket), Key: key }));
 
-  if (!found) return null;
+    return { contentLength: head.ContentLength ?? 0, contentType: head.ContentType ?? null };
+  } catch (error) {
+    if (isNotFound(error)) return null;
 
-  const { data, error } = await files.info(path);
-
-  if (error) throw storageError("read an object", error);
-
-  return { sizeBytes: data.size ?? 0, contentType: data.contentType ?? null };
+    throw storageError("head an object", error);
+  }
 }
 
-export async function createDownloadUrl(bucket: string, path: string, expiresInSeconds: number): Promise<string> {
-  const { data, error } = await getClient().storage.from(bucket).createSignedUrl(path, expiresInSeconds);
-
-  if (error) throw storageError("sign a download", error);
-
-  return data.signedUrl;
+/** Deleting a missing key succeeds, so callers can retry freely. */
+export async function deleteObject({ bucket, key }: ObjectLocation): Promise<void> {
+  try {
+    await getClient().send(new DeleteObjectCommand({ Bucket: bucketName(bucket), Key: key }));
+  } catch (error) {
+    throw storageError("delete an object", error);
+  }
 }
 
-/** Sign many downloads in one call; a path Storage could not sign is left out of the map. */
-export async function createDownloadUrls(
-  bucket: string,
-  paths: string[],
-  expiresInSeconds: number,
-): Promise<Map<string, string>> {
-  const { data, error } = await getClient().storage.from(bucket).createSignedUrls(paths, expiresInSeconds);
-
-  if (error) throw storageError("sign downloads", error);
-
-  return new Map(data.flatMap((item) => (item.path && item.signedUrl ? [[item.path, item.signedUrl] as const] : [])));
+/**
+ * A URL the client `PUT`s the file to. Its type and exact size are signed,
+ * so R2 itself rejects a different file than the one the engine accepted.
+ */
+export async function presignPutObject({
+  bucket,
+  key,
+  contentType,
+  contentLength,
+  expiresIn,
+}: PresignPutObjectInput): Promise<string> {
+  try {
+    return await getSignedUrl(
+      getClient(),
+      new PutObjectCommand({
+        Bucket: bucketName(bucket),
+        Key: key,
+        ContentType: contentType,
+        ContentLength: contentLength,
+      }),
+      { expiresIn, signableHeaders: SIGNED_UPLOAD_HEADERS },
+    );
+  } catch (error) {
+    throw storageError("presign a put", error);
+  }
 }
 
-export async function removeObject(bucket: string, path: string): Promise<void> {
-  const { error } = await getClient().storage.from(bucket).remove([path]);
-
-  if (error) throw storageError("remove an object", error);
+/** A short-lived read URL. Signing is local, so batches cost no round trips. */
+export async function presignGetObject({ bucket, key, expiresIn }: PresignGetObjectInput): Promise<string> {
+  try {
+    return await getSignedUrl(getClient(), new GetObjectCommand({ Bucket: bucketName(bucket), Key: key }), {
+      expiresIn,
+    });
+  } catch (error) {
+    throw storageError("presign a get", error);
+  }
 }
