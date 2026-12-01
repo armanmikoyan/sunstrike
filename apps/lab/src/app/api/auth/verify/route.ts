@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { engineRequest, errorResponse } from "@/app/api/_engine";
+import { engineRequest, errorResponse } from "@/lib/engine";
 import { ENGINE_AUTH_PATHS } from "@/app/api/auth/constants";
-import { sessionResponse } from "@/app/api/auth/session";
+import { sessionResponse } from "@/app/api/auth/cookies";
 import type { AuthSession } from "@/app/api/auth/types";
 
 export async function POST(request: Request) {

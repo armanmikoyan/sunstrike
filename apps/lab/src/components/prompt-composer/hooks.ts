@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { NAVIGATION_START_EVENT } from "@/components/navigation-progress/constants";
-import type { GenerationMode } from "@/components/studio/types";
+import type { GenerationMode, ModelOption } from "@/components/studio/types";
 import { aspectRatiosFor, durationsFor } from "@/components/studio/utils";
 import { aspectRatioAtom, attachmentAtom, durationAtom, modeAtom, promptAtom } from "@/components/studio/state";
 import { useSelectedModel, useSharedState } from "@/components/studio/hooks";
@@ -78,7 +78,7 @@ export function useOnScreen<T extends Element>() {
   return { ref, onScreen: inView && tabVisible };
 }
 
-export function usePromptComposer() {
+export function usePromptComposer(models: readonly ModelOption[]) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useSharedState(modeAtom);
@@ -87,11 +87,10 @@ export function usePromptComposer() {
   const [duration, setDuration] = useSharedState(durationAtom);
   const [attachment, setAttachment] = useSharedState(attachmentAtom);
 
-  const { status, activeModels, selectedModel, setModel } = useSelectedModel(mode);
+  const { activeModels, selectedModel, setModel } = useSelectedModel(mode, models);
   const aspectOptions = selectedModel ? aspectRatiosFor(selectedModel) : [];
   const durationOptions = selectedModel ? durationsFor(selectedModel) : [];
-  const modelLabel =
-    selectedModel?.displayName ?? (status === "loading" ? COMPOSER_COPY.loadingModels : COMPOSER_COPY.noModels);
+  const modelLabel = selectedModel?.displayName ?? COMPOSER_COPY.noModels;
 
   const switchMode = (next: GenerationMode) => {
     setMode(next);

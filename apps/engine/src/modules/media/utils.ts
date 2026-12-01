@@ -56,7 +56,10 @@ export function mapAssetRow(row: AssetRow): MediaAsset {
   };
 }
 
-export function toAssetView(asset: MediaAsset, download: { url: string; expiresAt: string } | null = null): AssetView {
+export function toAssetView(
+  asset: MediaAsset,
+  download: { url: string; expiresAt: string | null } | null = null,
+): AssetView {
   return {
     id: asset.id,
     kind: asset.kind,

@@ -1,6 +1,8 @@
 import type { MediaKind } from "@/components/media-card/types";
-import type { ModelOption, OfferingsStatus } from "@/components/studio/types";
-import type { topUpPacks } from "@/mocks/pricing";
+import type { TopUpPack } from "@/components/site/types";
+import type { ModelOption } from "@/components/studio/types";
+
+export type { TopUpPack };
 
 export type GenerationKind = MediaKind;
 
@@ -11,8 +13,8 @@ export type PricingModelSet = {
   imageModels: ModelOption[];
 };
 
-export type PricingModels = PricingModelSet & {
-  status: OfferingsStatus;
+export type PricingModelsProps = {
+  models?: ModelOption[];
 };
 
 export type AmountControlProps = {
@@ -64,9 +66,8 @@ export type TickLayout = {
   snap: number;
 };
 
-export type TopUpPack = (typeof topUpPacks)[number];
-
 export type PricingTopUpPacksProps = {
+  packs: TopUpPack[];
   amount: number;
   onSelect: (amount: number) => void;
 };

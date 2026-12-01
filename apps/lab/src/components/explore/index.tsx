@@ -1,12 +1,13 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/link";
 import { ExploreGallery } from "@/components/explore-gallery";
+import type { MediaItem } from "@/components/media-card/types";
 import { PageHeader } from "@/components/page-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
 import { EXPLORE_COPY } from "./constants";
 
-export function Explore() {
+export function Explore({ items = [] }: { items?: MediaItem[] }) {
   return (
     <PageShell>
       <PageHeader
@@ -23,7 +24,7 @@ export function Explore() {
           </Button>
         }
       />
-      <ExploreGallery />
+      <ExploreGallery items={items} />
     </PageShell>
   );
 }

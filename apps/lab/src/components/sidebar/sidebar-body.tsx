@@ -1,16 +1,26 @@
 "use client";
 
+import { useMemo } from "react";
 import { cn } from "cn";
-import { PRIMARY_LINKS, SECONDARY_LINKS, SIDEBAR_COPY } from "./constants";
-import { useIsActive } from "./hooks";
+import { SIDEBAR_COPY } from "./constants";
+import { hydrateSidebarLinks, useIsActive } from "./hooks";
 import { SidebarAccountTrigger } from "./sidebar-account-trigger";
 import { SidebarInlineAccount } from "./sidebar-inline-account";
 import { SidebarLinks } from "./sidebar-links";
 import { SidebarNewGeneration } from "./sidebar-new-generation";
 import type { SidebarBodyProps } from "./types";
 
-export function SidebarBody({ expanded, showToggle = true, onNavigate, inlineAccount = false }: SidebarBodyProps) {
+export function SidebarBody({
+  expanded,
+  showToggle = true,
+  onNavigate,
+  inlineAccount = false,
+  config,
+  balance = 0,
+  balanceSlot,
+}: SidebarBodyProps) {
   const isActive = useIsActive();
+  const { primaryLinks, secondaryLinks, accountLinks } = useMemo(() => hydrateSidebarLinks(config), [config]);
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col items-center">
@@ -18,7 +28,7 @@ export function SidebarBody({ expanded, showToggle = true, onNavigate, inlineAcc
 
       <nav aria-label={SIDEBAR_COPY.studio} className="flex w-full shrink-0 flex-col gap-1.5">
         <SidebarLinks
-          links={PRIMARY_LINKS}
+          links={primaryLinks}
           expanded={expanded}
           rail={showToggle}
           isActive={isActive}
@@ -28,7 +38,7 @@ export function SidebarBody({ expanded, showToggle = true, onNavigate, inlineAcc
 
       <div className="mt-auto flex w-full shrink-0 flex-col gap-1.5 pt-4">
         <SidebarLinks
-          links={SECONDARY_LINKS}
+          links={secondaryLinks}
           expanded={expanded}
           rail={showToggle}
           isActive={isActive}
@@ -43,9 +53,20 @@ export function SidebarBody({ expanded, showToggle = true, onNavigate, inlineAcc
         />
 
         {expanded && inlineAccount ? (
-          <SidebarInlineAccount onNavigate={onNavigate} />
+          <SidebarInlineAccount
+            onNavigate={onNavigate}
+            balance={balance}
+            balanceSlot={balanceSlot}
+            accountLinks={accountLinks}
+          />
         ) : (
-          <SidebarAccountTrigger expanded={expanded} showToggle={showToggle} />
+          <SidebarAccountTrigger
+            expanded={expanded}
+            showToggle={showToggle}
+            balance={balance}
+            balanceSlot={balanceSlot}
+            accountLinks={accountLinks}
+          />
         )}
       </div>
     </div>

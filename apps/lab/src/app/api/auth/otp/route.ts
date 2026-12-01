@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { engineRequest, errorResponse } from "@/app/api/_engine";
+import { engineRequest, errorResponse } from "@/lib/engine";
 import { ENGINE_AUTH_PATHS } from "@/app/api/auth/constants";
 import type { OtpAccepted } from "@/app/api/auth/types";
 

@@ -1,5 +1,13 @@
-import type { GenerationKind, ModelFilter } from "./types";
-export const RATE_SKELETON_ROWS = 4;
+import type { GenerationKind, ModelFilter, TopUpPack } from "./types";
+
+export const DEFAULT_TOP_UP_PACKS: TopUpPack[] = [
+  { id: "five", price: 5, note: "A few shots", accent: "#9cf25e" },
+  { id: "fifty", price: 50, note: "Viral reels every day", accent: "#74f01c", popular: true },
+  { id: "two-fifty", price: 250, note: "Ad campaign", accent: "#34d399" },
+  { id: "thousand", price: 1000, note: "Full production", accent: "#2dd4bf" },
+  { id: "five-thousand", price: 5000, note: "Full movie", accent: "#22d3ee" },
+  { id: "ten-thousand", price: 10000, note: "Billionaire era", accent: "#38bdf8" },
+];
 
 export const PRICING_POINTS = ["No monthly fee", "Balance never expires", "Commercial use"];
 
@@ -53,7 +61,6 @@ export const PRICING_COPY = {
     description:
       "Dollar prices for every model in the studio. Video is priced per second and images per image; higher resolutions and audio cost more.",
     unavailable: "Model rates are unavailable right now. Try again in a moment.",
-    loading: "Loading model rates",
     from: "From",
     volume: "Volume",
     action: "Open video studio",

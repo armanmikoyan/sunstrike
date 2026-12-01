@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const serviceMock = vi.hoisted(() => ({
+  listAssets: vi.fn(),
   requestUpload: vi.fn(),
   completeUpload: vi.fn(),
   getAsset: vi.fn(),
@@ -9,7 +10,7 @@ const serviceMock = vi.hoisted(() => ({
 
 vi.mock("./service", () => serviceMock);
 
-import { completeUpload, getAsset, requestUpload } from "./controller";
+import { completeUpload, getAsset, listAssets, requestUpload } from "./controller";
 
 const auth = { userId: "11111111-1111-4111-8111-111111111111", authSubject: "subject" };
 const ASSET_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -71,5 +72,17 @@ describe("media controller", () => {
     expect(serviceMock.getAsset).toHaveBeenCalledWith(auth.userId, ASSET_ID);
     expect(completed.json).toHaveBeenCalledWith({ asset: { id: ASSET_ID, status: "ready" } });
     expect(read.status).toHaveBeenCalledWith(200);
+  });
+
+  it("lists the signed-in user's ready assets", async () => {
+    const page = { assets: [{ id: ASSET_ID, status: "ready" }], nextCursor: null };
+    serviceMock.listAssets.mockResolvedValue(page);
+    const { response, status, json } = createResponse();
+
+    await listAssets({ auth, query: { limit: "10" } } as unknown as Request, response);
+
+    expect(serviceMock.listAssets).toHaveBeenCalledWith(auth.userId, { limit: 10, cursor: null });
+    expect(status).toHaveBeenCalledWith(200);
+    expect(json).toHaveBeenCalledWith(page);
   });
 });

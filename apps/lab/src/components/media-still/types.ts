@@ -1,0 +1,10 @@
+import type { MediaItem } from "@/components/media-card/types";
+
+export type MediaStillProps = {
+  item: Pick<MediaItem, "kind" | "title" | "poster"> & { src?: string };
+  /** Defaults to the title for images; a video still is decorative under its player. */
+  alt?: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+};

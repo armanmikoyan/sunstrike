@@ -1,9 +1,8 @@
 import { Coins } from "lucide-react";
 import { formatUSD } from "@/components/pricing/utils";
-import { balance } from "@/mocks/billing";
 import { BILLING_COPY } from "./constants";
 
-export function BillingBalanceCard() {
+export function BillingBalanceCard({ balance = 0 }: { balance?: number }) {
   return (
     <div className="rounded-xl border border-white/10 bg-white/1.5 p-4">
       <div>

@@ -63,6 +63,11 @@ export interface OutputFile {
   body: Buffer;
 }
 
+export interface AssetPage {
+  assets: AssetView[];
+  nextCursor: string | null;
+}
+
 export interface UploadTicket {
   asset: AssetView;
   upload: {

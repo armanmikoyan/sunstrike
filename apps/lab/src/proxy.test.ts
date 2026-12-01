@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REFRESH_COOKIE, SESSION_COOKIE } from "@/app/api/auth/constants";
+import { fetchMock } from "~/vitest.setup";
 import { proxy } from "./proxy";
 
 function request(path: string, cookies: Record<string, string> = {}) {
@@ -18,61 +19,94 @@ function request(path: string, cookies: Record<string, string> = {}) {
   return new NextRequest(new URL(path, "http://localhost:3000"), { headers });
 }
 
+const SESSION = {
+  accessToken: "fresh-access",
+  refreshToken: "fresh-refresh",
+  expiresAt: Math.floor(Date.now() / 1000) + 3600,
+  user: { id: "u1", email: "a@b.c", avatarUrl: null },
+};
+
+beforeEach(() => {
+  vi.stubEnv("ENGINE_URL", "http://engine.test");
+});
+
 describe("settings gate", () => {
-  it("sends a signed-out visitor to login with a return path", () => {
-    const response = proxy(request("/settings/account"));
+  it("sends a signed-out visitor to login with a return path", async () => {
+    const response = await proxy(request("/settings/account"));
 
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe("http://localhost:3000/login?next=%2Fsettings%2Faccount");
   });
 
-  it("keeps the query string in the return path", () => {
-    const response = proxy(request("/settings/billing?tab=usage"));
+  it("keeps the query string in the return path", async () => {
+    const response = await proxy(request("/settings/billing?tab=usage"));
 
     expect(response.headers.get("location")).toBe(
       "http://localhost:3000/login?next=%2Fsettings%2Fbilling%3Ftab%3Dusage",
     );
   });
 
-  it("lets a visitor with an access cookie through", () => {
-    const response = proxy(request("/settings/account", { [SESSION_COOKIE]: "jwt" }));
+  it("lets a visitor with an access cookie through without refreshing", async () => {
+    const response = await proxy(request("/settings/account", { [SESSION_COOKIE]: "jwt" }));
 
     expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("session refresh", () => {
+  it("swaps a refresh cookie for a new session on the request and the response", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(SESSION), { status: 200 }));
+
+    const response = await proxy(request("/settings/account", { [REFRESH_COOKIE]: "old-refresh" }));
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://engine.test/api/v1/auth/refresh",
+      expect.objectContaining({ method: "POST", body: JSON.stringify({ refreshToken: "old-refresh" }) }),
+    );
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.headers.get("x-middleware-request-cookie")).toContain("fresh-access");
+    expect(response.cookies.get(SESSION_COOKIE)?.value).toBe("fresh-access");
+    expect(response.cookies.get(REFRESH_COOKIE)?.value).toBe("fresh-refresh");
   });
 
-  it("lets a visitor with only a refresh cookie through", () => {
-    const response = proxy(request("/settings/account", { [REFRESH_COOKIE]: "refresh" }));
+  it("clears a rejected session and gates settings", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: "bad" }), { status: 401 }));
+
+    const response = await proxy(request("/settings/account", { [REFRESH_COOKIE]: "revoked" }));
+
+    expect(response.status).toBe(307);
+    expect(response.cookies.get(REFRESH_COOKIE)?.value).toBe("");
+  });
+
+  it("keeps the cookies when the engine is down", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+
+    const response = await proxy(request("/library", { [REFRESH_COOKIE]: "old-refresh" }));
 
     expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.cookies.get(REFRESH_COOKIE)).toBeUndefined();
   });
 });
 
 describe("studio routing", () => {
-  it("leaves a known studio alone", () => {
-    expect(proxy(request("/create/video")).headers.get("x-middleware-next")).toBe("1");
-    expect(proxy(request("/create/image")).headers.get("x-middleware-next")).toBe("1");
-    expect(proxy(request("/create/audio")).headers.get("x-middleware-next")).toBe("1");
+  it("leaves a known studio alone", async () => {
+    for (const mode of ["video", "image", "audio"]) {
+      expect((await proxy(request(`/create/${mode}`))).headers.get("x-middleware-next")).toBe("1");
+    }
   });
 
-  it("404s an unknown studio", () => {
-    const response = proxy(request("/create/unknown"));
+  it("404s an unknown studio and the bare section", async () => {
+    for (const path of ["/create/unknown", "/create"]) {
+      const response = await proxy(request(path));
 
-    expect(response.status).toBe(404);
-    expect(response.headers.get("x-middleware-rewrite")).toContain("/_not-found");
+      expect(response.status).toBe(404);
+      expect(response.headers.get("x-middleware-rewrite")).toContain("/_not-found");
+    }
   });
 
-  it("404s the bare section, which has no studio to open", () => {
-    const response = proxy(request("/create"));
-
-    expect(response.status).toBe(404);
-    expect(response.headers.get("x-middleware-rewrite")).toContain("/_not-found");
-  });
-
-  it("leaves deeper paths alone", () => {
-    expect(proxy(request("/create/video/abc")).headers.get("x-middleware-next")).toBe("1");
-  });
-
-  it("ignores everything else", () => {
-    expect(proxy(request("/library")).headers.get("x-middleware-next")).toBe("1");
+  it("leaves deeper paths and other sections alone", async () => {
+    expect((await proxy(request("/create/video/abc"))).headers.get("x-middleware-next")).toBe("1");
+    expect((await proxy(request("/library"))).headers.get("x-middleware-next")).toBe("1");
   });
 });

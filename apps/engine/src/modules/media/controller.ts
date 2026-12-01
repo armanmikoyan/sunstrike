@@ -1,7 +1,21 @@
 import type { Request, Response } from "express";
-import { badRequest, unauthorized } from "@/shared/utils";
+import { badRequest, parsePageQuery, unauthorized } from "@/shared/utils";
 import * as service from "./service";
 import { parseUploadRequest } from "./utils";
+
+export async function listAssets(request: Request, response: Response) {
+  const auth = request.auth;
+
+  if (!auth) throw unauthorized();
+
+  const parsed = parsePageQuery(request.query);
+
+  if (!parsed.ok) throw badRequest(parsed.message);
+
+  const page = await service.listAssets(auth.userId, parsed.value);
+
+  response.status(200).json(page);
+}
 
 export async function requestUpload(request: Request, response: Response) {
   const auth = request.auth;

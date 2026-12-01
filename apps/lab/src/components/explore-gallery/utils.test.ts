@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { mediaItems } from "@/mocks/media";
+import { testMediaItems as mediaItems } from "@/test/fixtures";
 import { EXPLORE_GAP } from "./constants";
-import { aspectRatio, columnCountFor, layoutWall } from "./utils";
+import { aspectRatio, justifiedHeight, layoutGrid, rowHeightFor } from "./utils";
 
 describe("aspect ratio", () => {
   it("parses the gallery aspect strings", () => {
@@ -18,48 +18,78 @@ describe("aspect ratio", () => {
   });
 });
 
-describe("explore wall layout", () => {
-  it("uses the responsive column counts", () => {
-    expect(columnCountFor(375)).toBe(2);
-    expect(columnCountFor(640)).toBe(3);
-    expect(columnCountFor(1024)).toBe(4);
-    expect(columnCountFor(1280)).toBe(5);
-    expect(columnCountFor(1536)).toBe(6);
+describe("explore grid layout", () => {
+  const width = 1024;
+  const target = rowHeightFor(width);
+  const layout = layoutGrid(mediaItems, width, target);
+
+  const rows = new Map<number, typeof layout.tiles>();
+
+  for (const tile of layout.tiles) {
+    rows.set(tile.top, [...(rows.get(tile.top) ?? []), tile]);
+  }
+
+  it("scales the row height with the container", () => {
+    expect(rowHeightFor(1440)).toBe(300);
+    expect(rowHeightFor(700)).toBeLessThan(rowHeightFor(1024));
+    expect(rowHeightFor(375)).toBeGreaterThanOrEqual(170);
   });
 
-  it("places every frame once and spans the full width", () => {
-    const layout = layoutWall(mediaItems, 1024, 4);
-    const placed = layout.columns.flatMap((column) => column.tiles.map((tile) => tile.item.id));
-    const width = layout.columns.length * layout.columnWidth + EXPLORE_GAP * (layout.columns.length - 1);
+  it("justifies the rows that are full", () => {
+    const height = justifiedHeight(width, 3, 1.5);
 
-    expect(layout.columns).toHaveLength(4);
-    expect(layout.columnWidth).toBeCloseTo((1024 - EXPLORE_GAP * 3) / 4);
-    expect(width).toBeCloseTo(1024);
-    expect(placed).toHaveLength(mediaItems.length);
-    expect(new Set(placed)).toEqual(new Set(mediaItems.map((item) => item.id)));
+    expect(height).toBeCloseTo((width - EXPLORE_GAP * 2) / 1.5);
   });
 
-  it("fills every column to the same height", () => {
-    const layout = layoutWall(mediaItems, 1024, 4);
+  it("places every frame once, left to right and top to bottom", () => {
+    expect(layout.tiles).toHaveLength(mediaItems.length);
+    expect(layout.tiles.map((tile) => tile.item.id)).toEqual(mediaItems.map((item) => item.id));
 
-    for (const column of layout.columns) {
-      const content = column.tiles.reduce((total, tile) => total + tile.height, 0);
-      const height = content + EXPLORE_GAP * (column.tiles.length - 1);
-
-      expect(height).toBeCloseTo(layout.height);
+    for (const tiles of rows.values()) {
+      for (let index = 1; index < tiles.length; index++) {
+        expect(tiles[index].left).toBeGreaterThan(tiles[index - 1].left);
+        expect(tiles[index].top).toBe(tiles[index - 1].top);
+      }
     }
   });
 
-  it("keeps wide frames inside one column width", () => {
-    const layout = layoutWall(mediaItems, 1024, 4);
-    const ultrawide = layout.columns.flatMap((column) => column.tiles).find((tile) => tile.item.aspect === "21 / 9");
+  it("keeps aspect ratios on full rows and never overlaps", () => {
+    const list = [...rows.values()];
 
-    expect(ultrawide?.height).toBeLessThan(layout.columnWidth);
+    list.forEach((tiles, index) => {
+      for (let position = 1; position < tiles.length; position++) {
+        expect(tiles[position].left).toBeCloseTo(tiles[position - 1].left + tiles[position - 1].width + EXPLORE_GAP);
+      }
+
+      if (index < list.length - 1) {
+        for (const tile of tiles) {
+          expect(tile.width / tile.height).toBeCloseTo(aspectRatio(tile.item.aspect));
+        }
+      }
+    });
   });
 
-  it("covers every supported aspect ratio", () => {
-    const ratios = new Set(mediaItems.map((item) => item.aspect));
+  it("spans the full width, widening a short trailing row", () => {
+    for (const tiles of rows.values()) {
+      const last = tiles[tiles.length - 1];
 
-    expect(ratios).toEqual(new Set(["16 / 9", "9 / 16", "21 / 9", "4 / 3", "3 / 4", "1 / 1"]));
+      if (tiles.length === 1 && tiles[0].height >= target * 1.5) {
+        // A lone frame keeps its shape rather than becoming a full-width banner.
+        expect(last.left + last.width).toBeLessThanOrEqual(width);
+      } else {
+        expect(last.left + last.width).toBeCloseTo(width);
+      }
+    }
+  });
+
+  it("reports a height that covers every row", () => {
+    const last = layout.tiles[layout.tiles.length - 1];
+
+    expect(layout.height).toBeCloseTo(last.top + last.height);
+  });
+
+  it("returns an empty layout before the container is measured", () => {
+    expect(layoutGrid(mediaItems, 0, 240)).toEqual({ tiles: [], height: 0 });
+    expect(layoutGrid([], 1024, 240)).toEqual({ tiles: [], height: 0 });
   });
 });

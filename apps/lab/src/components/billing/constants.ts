@@ -1,5 +1,15 @@
 import { ArrowDownToLine, Coins, Film, Image as ImageIcon, type LucideIcon } from "lucide-react";
-import type { UsageTransactionKind } from "./types";
+import type { EngineTransactionType, TransactionDisplay, UsageTransactionKind } from "./types";
+
+export const TRANSACTION_DISPLAY: Record<EngineTransactionType, TransactionDisplay> = {
+  top_up: { kind: "top-up", title: "Balance top-up", status: "Paid", credit: true },
+  reserve: { kind: "video", title: "Generation hold", status: "Held", credit: false },
+  capture: { kind: "video", title: "Generation charge", status: "Completed", credit: false },
+  release: { kind: "refund", title: "Released hold", status: "Released", credit: true },
+  refund: { kind: "refund", title: "Generation refund", status: "Refunded", credit: true },
+};
+
+export const TRANSACTION_DATE_LOCALE = "en-US";
 
 export const TRANSACTION_ICONS: Record<UsageTransactionKind, LucideIcon> = {
   video: Film,
@@ -34,6 +44,9 @@ export const BILLING_COPY = {
   usage: {
     title: "Usage",
     description: "Every charge, top-up and refund on your balance, newest first.",
+    empty: "No transactions yet.",
+    generation: "Generation",
+    account: "Account balance",
   },
   low: {
     title: "Running low?",

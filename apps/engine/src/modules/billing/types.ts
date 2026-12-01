@@ -39,6 +39,13 @@ export interface TransactionRow {
 
 export type NewEntry = Omit<LedgerEntry, "id" | "createdAt">;
 
+export type TransactionView = Omit<LedgerEntry, "userId" | "idempotencyKey">;
+
+export interface TransactionPage {
+  transactions: TransactionView[];
+  nextCursor: string | null;
+}
+
 export interface ReserveRequest {
   userId: string;
   generationId: string;

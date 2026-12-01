@@ -14,6 +14,7 @@ export const config = {
   r2AccessKeyId: () => required("R2_ACCESS_KEY_ID"),
   r2SecretAccessKey: () => required("R2_SECRET_ACCESS_KEY"),
   r2StaticBucket: () => required("R2_STATIC_BUCKET"),
+  r2StaticPublicUrl: () => process.env.R2_STATIC_PUBLIC_URL || null,
   r2MediaBucket: () => required("R2_MEDIA_BUCKET"),
   runwareApiKey: () => required("RUNWARE_API_KEY"),
   corsOrigins: () => parseOrigins(process.env.CORS_ORIGIN ?? DEFAULT_CORS_ORIGIN),

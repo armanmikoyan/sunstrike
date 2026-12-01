@@ -1,29 +1,21 @@
-import Image from "next/image";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
-import { VideoWithFallback } from "@/components/video-with-fallback";
+import { MediaStill } from "@/components/media-still";
+import { VideoPlayer } from "@/components/video-player";
 import type { MediaCardMediaProps } from "./types";
+
+const CARD_IMAGE_SIZES = "(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw";
 
 export function MediaCardMedia({ item, priority }: MediaCardMediaProps) {
   return (
     <>
+      <MediaStill item={item} sizes={CARD_IMAGE_SIZES} priority={priority} />
       {item.kind === "video" ? (
-        <VideoWithFallback
+        <VideoPlayer
           src={item.src}
-          poster={item.poster}
-          fallback={item.fallback}
           preload={priority ? "auto" : "none"}
           className="absolute inset-0 size-full object-cover"
         />
-      ) : (
-        <Image
-          src={item.poster}
-          alt={item.title}
-          fill
-          priority={priority}
-          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
-          className="object-cover transition-opacity duration-300"
-        />
-      )}
+      ) : null}
 
       <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/0 to-black/15 opacity-80" />
 

@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ImageIcon } from "lucide-react";
 import { useDelayedClose } from "@/hooks/use-delayed-close";
-import { MEGA_MENUS, MENU_CLOSE_DELAY_MS, PANEL_GUTTER, PANEL_MAX_WIDTH } from "./constants";
+import { MEGA_MENUS, MENU_CLOSE_DELAY_MS, NAV_FEATURE_ICONS, PANEL_GUTTER, PANEL_MAX_WIDTH } from "./constants";
+import { markNotificationRead } from "./actions";
+import type { MegaMenu, Notification, SerializedMegaMenu } from "./types";
 import {
   getNarrow,
   getNarrowOnServer,
@@ -12,6 +15,19 @@ import {
   subscribeNothing,
 } from "./utils";
 
+/** Notifications marked read on the spot, while the engine records it in the background. */
+export function useNotifications(initial: Notification[]) {
+  const [notifications, setNotifications] = useState(initial);
+
+  function markRead(id: string) {
+    const readAt = new Date().toISOString();
+    setNotifications((current) => current.map((item) => (item.id === id && !item.readAt ? { ...item, readAt } : item)));
+    void markNotificationRead(id).catch(() => undefined);
+  }
+
+  return { notifications, unread: notifications.filter((item) => item.readAt === null), markRead };
+}
+
 export function useShortcutLabel() {
   return useSyncExternalStore(subscribeNothing, getShortcut, getShortcutOnServer);
 }
@@ -20,7 +36,21 @@ export function useCompactNav() {
   return useSyncExternalStore(subscribeNarrow, getNarrow, getNarrowOnServer);
 }
 
-export function useMegaMenu() {
+export function hydrateMegaMenus(menus?: SerializedMegaMenu[]): MegaMenu[] {
+  if (!menus?.length) return MEGA_MENUS;
+
+  return menus.map((menu) => ({
+    ...menu,
+    features: menu.features.map((feature) => ({
+      name: feature.name,
+      description: feature.description,
+      href: feature.href,
+      icon: NAV_FEATURE_ICONS[feature.icon] ?? ImageIcon,
+    })),
+  }));
+}
+
+export function useMegaMenu(firstKey = MEGA_MENUS[0].key) {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [panelLeft, setPanelLeft] = useState(PANEL_GUTTER);
   const [panelWidth, setPanelWidth] = useState(PANEL_MAX_WIDTH);
@@ -32,7 +62,7 @@ export function useMegaMenu() {
     (key: string) => {
       cancelClose();
 
-      const anchor = itemRefs.current[MEGA_MENUS[0].key];
+      const anchor = itemRefs.current[firstKey];
       const header = anchor?.closest("header");
       if (anchor && header) {
         const headerWidth = header.getBoundingClientRect().width;
@@ -45,7 +75,7 @@ export function useMegaMenu() {
 
       setOpenMenu(key);
     },
-    [cancelClose],
+    [cancelClose, firstKey],
   );
 
   useEffect(() => {

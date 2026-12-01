@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -22,10 +23,11 @@ import {
   TICK_RADIUS,
   TICK_WIDTH,
 } from "./constants";
-import { useOfferings } from "@/components/studio/hooks";
+import type { ModelOption } from "@/components/studio/types";
+import { modelsForMode } from "@/components/studio/utils";
 import type {
   GenerationKind,
-  PricingModels,
+  PricingModelSet,
   PricingTopUpEstimateProps,
   SegmentedSliderProps,
   SliderDrag,
@@ -295,11 +297,11 @@ export function useDrumDrag({
   return { handlePointerDown, handlePointerMove, endDrag, clearDrag };
 }
 
-export function usePricingModels(): PricingModels {
-  const video = useOfferings("video");
-  const image = useOfferings("image");
-
-  return { status: video.status, videoModels: video.models, imageModels: image.models };
+export function usePricingModels(models: readonly ModelOption[]): PricingModelSet {
+  return useMemo(
+    () => ({ videoModels: modelsForMode(models, "video"), imageModels: modelsForMode(models, "image") }),
+    [models],
+  );
 }
 
 export function useTopUpEstimate({ videoModels, imageModels, amount }: PricingTopUpEstimateProps) {

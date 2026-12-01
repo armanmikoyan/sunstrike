@@ -1,23 +1,20 @@
-import Image from "next/image";
 import { Clapperboard, Maximize } from "lucide-react";
 import { LogoLockup } from "@/components/brand";
-import { VideoWithFallback } from "@/components/video-with-fallback";
-import { mediaById } from "@/mocks/media";
-import { loginCopy, loginHeroId, loginThumbnails } from "./constants";
+import { MediaStill } from "@/components/media-still";
+import { VideoPlayer } from "@/components/video-player";
+import { loginCopy } from "./constants";
+import type { LoginHeroProps } from "./types";
 
-export function LoginHero() {
-  const hero = mediaById(loginHeroId);
-
+export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
   return (
     <section className="relative hidden min-h-screen overflow-hidden lg:block">
       {hero ? (
-        <VideoWithFallback
-          src={hero.src}
-          poster={hero.poster}
-          fallback={hero.fallback}
-          preload="auto"
-          className="absolute inset-0 size-full object-cover"
-        />
+        <>
+          <MediaStill item={hero} sizes="50vw" priority />
+          {hero.kind === "video" ? (
+            <VideoPlayer src={hero.src} preload="auto" className="absolute inset-0 size-full object-cover" />
+          ) : null}
+        </>
       ) : null}
       <div className="absolute inset-0 bg-linear-to-t from-[#08090b] via-[#08090b]/20 to-[#08090b]/70" />
 
@@ -34,16 +31,16 @@ export function LoginHero() {
           <p className="mt-4 max-w-90 text-sm leading-relaxed text-white/55 lg:text-xs">{loginCopy.heroDescription}</p>
 
           <div className="mt-7 flex items-end gap-2">
-            {loginThumbnails.map((item, index) => (
+            {thumbnails.map((item, index) => (
               <div
                 key={item.id}
-                className="relative overflow-hidden rounded-lg border border-white/15 bg-secondary"
+                className="relative overflow-hidden rounded-lg border border-white/15"
                 style={{
                   width: index === 1 ? "6.5rem" : "5.125rem",
                   height: index === 1 ? "8rem" : "6.5rem",
                 }}
               >
-                <Image src={item.poster} alt={item.title} fill sizes="120px" className="object-cover" />
+                <MediaStill item={item} alt={item.title} sizes="120px" />
                 <div className="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
                 <span className="absolute bottom-1.5 left-1.5 text-xs text-white/70 lg:text-[0.6875rem]">
                   {item.title}

@@ -2,8 +2,33 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePathname } from "next/navigation";
+import { Film } from "lucide-react";
+import type { SiteSidebarEntry, SiteSidebarLinkSeed } from "@/components/site/types";
 import { useHaptics } from "@/hooks/use-haptics";
-import { EXIT_MS } from "./constants";
+import { ACCOUNT_LINKS, EXIT_MS, PRIMARY_LINKS, SECONDARY_LINKS, SIDEBAR_ICONS } from "./constants";
+import type { NavLink } from "./types";
+
+function mapSidebarLinks(seeds: readonly SiteSidebarLinkSeed[] | undefined, fallback: NavLink[]): NavLink[] {
+  if (!seeds?.length) return fallback;
+
+  return seeds.map((seed) => {
+    const resolved = SIDEBAR_ICONS[seed.icon];
+    return {
+      label: seed.label,
+      href: seed.href,
+      icon: resolved?.icon ?? Film,
+      iconClassName: resolved?.iconClassName,
+    };
+  });
+}
+
+export function hydrateSidebarLinks(config?: SiteSidebarEntry | null) {
+  return {
+    primaryLinks: mapSidebarLinks(config?.primaryLinks, PRIMARY_LINKS),
+    secondaryLinks: mapSidebarLinks(config?.secondaryLinks, SECONDARY_LINKS),
+    accountLinks: mapSidebarLinks(config?.accountLinks, ACCOUNT_LINKS),
+  };
+}
 
 export function useIsActive() {
   const pathname = usePathname();

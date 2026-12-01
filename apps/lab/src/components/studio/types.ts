@@ -35,7 +35,7 @@ export type ModelVendor = {
   logoUrl: string | null;
 };
 
-/** One entry of `GET /api/offerings`: a model a customer can use now, with its selling price. */
+/** One entry of the engine's offerings: a model a customer can use now, with its selling price. */
 export type Offering = {
   model: {
     id: string;
@@ -67,13 +67,6 @@ export type VolumeTier = {
 
 export type OfferingsResponse = {
   offerings: Offering[];
-};
-
-export type OfferingsStatus = "loading" | "ready" | "failed";
-
-export type OfferingsState = {
-  status: OfferingsStatus;
-  models: ModelOption[];
 };
 
 export type QuoteRequest = {
@@ -156,6 +149,11 @@ export type StudioHeaderProps = {
 
 export type StudioProps = {
   initialMode: GenerationMode;
+  models?: ModelOption[];
+  takes?: StudioTake[];
+  templates?: Template[];
+  balance?: number;
+  referencePoster?: string | null;
 };
 
 export type StudioState = ReturnType<typeof useStudio>;

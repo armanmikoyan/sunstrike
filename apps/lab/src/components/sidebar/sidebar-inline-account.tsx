@@ -12,7 +12,12 @@ import { useDismiss } from "./hooks";
 import { SidebarInlinePane } from "./sidebar-inline-pane";
 import type { SidebarInlineAccountProps } from "./types";
 
-export function SidebarInlineAccount({ onNavigate }: SidebarInlineAccountProps) {
+export function SidebarInlineAccount({
+  onNavigate,
+  balance = 0,
+  balanceSlot,
+  accountLinks,
+}: SidebarInlineAccountProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const { user, loading } = useSessionUser();
@@ -50,6 +55,9 @@ export function SidebarInlineAccount({ onNavigate }: SidebarInlineAccountProps) 
       {open ? (
         <SidebarInlinePane
           pending={pending}
+          balance={balance}
+          balanceSlot={balanceSlot}
+          accountLinks={accountLinks}
           onNavigate={onNavigate}
           onSignOut={() => {
             setOpen(false);

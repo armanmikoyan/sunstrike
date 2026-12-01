@@ -1,12 +1,14 @@
+import { Heart } from "lucide-react";
 import { Link } from "@/components/link";
 import { MediaCard } from "@/components/media-card";
+import type { MediaItem } from "@/components/media-card/types";
 import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
-import { favoriteItems } from "@/mocks/media";
 import { FAVORITES_COPY } from "./constants";
 
-export function Favorites() {
+export function Favorites({ items = [] }: { items?: MediaItem[] }) {
   return (
     <PageShell>
       <PageHeader
@@ -20,13 +22,22 @@ export function Favorites() {
         }
       />
 
-      <div className="mt-5 columns-1 gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
-        {favoriteItems.map((item) => (
-          <div key={item.id} className="mb-3 break-inside-avoid">
-            <MediaCard item={item} aspect={item.aspect} />
-          </div>
-        ))}
-      </div>
+      {items.length === 0 ? (
+        <EmptyState
+          icon={Heart}
+          title={FAVORITES_COPY.emptyTitle}
+          description={FAVORITES_COPY.emptyDescription}
+          className="mt-6"
+        />
+      ) : (
+        <div className="mt-5 columns-1 gap-3 sm:columns-2 lg:columns-3 xl:columns-4">
+          {items.map((item) => (
+            <div key={item.id} className="mb-3 break-inside-avoid">
+              <MediaCard item={item} aspect={item.aspect} />
+            </div>
+          ))}
+        </div>
+      )}
     </PageShell>
   );
 }

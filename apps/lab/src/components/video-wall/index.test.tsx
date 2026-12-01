@@ -1,5 +1,6 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { testWallColumns } from "@/test/fixtures";
 import { VideoWall } from ".";
 import { WALL_FAST_SECONDS, WALL_IDLE_FALLBACK_MS, WALL_SLOW_SECONDS } from "./constants";
 
@@ -13,13 +14,13 @@ describe("video wall", () => {
   });
 
   it("repeats every column for a seamless loop", () => {
-    const { container } = render(<VideoWall />);
+    const { container } = render(<VideoWall columns={testWallColumns} />);
 
     expect(container.querySelectorAll("[data-wall-tile]")).toHaveLength(30);
   });
 
   it("mirrors the slow and fast speeds from the edges", () => {
-    const { container } = render(<VideoWall />);
+    const { container } = render(<VideoWall columns={testWallColumns} />);
     const durations = [...container.querySelectorAll<HTMLElement>(".wall-column")].map(
       (column) => column.style.animationDuration,
     );
@@ -34,7 +35,7 @@ describe("video wall", () => {
   });
 
   it("leaves each column at its own content height so one repeat fills the loop", () => {
-    const { container } = render(<VideoWall />);
+    const { container } = render(<VideoWall columns={testWallColumns} />);
 
     // A column stretched to the hero would make the animation's `-50%` shorter
     // than the repeated group and jump at the seam.
@@ -44,19 +45,21 @@ describe("video wall", () => {
   });
 
   it("paints posters before mounting any clip", () => {
-    const { container } = render(<VideoWall />);
+    const { container } = render(<VideoWall columns={testWallColumns} />);
 
+    expect(container.querySelectorAll("img")).toHaveLength(30);
     expect(container.querySelectorAll("video")).toHaveLength(0);
 
     act(() => {
       vi.advanceTimersByTime(WALL_IDLE_FALLBACK_MS);
     });
 
-    expect(container.querySelectorAll("video, img")).toHaveLength(30);
+    expect(container.querySelectorAll("img")).toHaveLength(30);
+    expect(container.querySelectorAll("video").length).toBeGreaterThan(0);
   });
 
   it("preloads only the single leading clip", () => {
-    const { container } = render(<VideoWall />);
+    const { container } = render(<VideoWall columns={testWallColumns} />);
 
     act(() => {
       vi.advanceTimersByTime(WALL_IDLE_FALLBACK_MS);
@@ -68,7 +71,7 @@ describe("video wall", () => {
   });
 
   it("streams the full-resolution wall encode", () => {
-    const { container } = render(<VideoWall />);
+    const { container } = render(<VideoWall columns={testWallColumns} />);
 
     act(() => {
       vi.advanceTimersByTime(WALL_IDLE_FALLBACK_MS);
@@ -77,7 +80,7 @@ describe("video wall", () => {
     const videos = [...container.querySelectorAll("video")];
     expect(videos).not.toHaveLength(0);
     for (const video of videos) {
-      expect(video.getAttribute("src")).toMatch(/^\/videos\/[^/]+\/preview-wall\.mp4$/);
+      expect(video.getAttribute("src")).toMatch(/\/preview-wall\.mp4$/);
     }
   });
 });

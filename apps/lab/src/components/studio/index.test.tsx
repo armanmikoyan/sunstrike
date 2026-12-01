@@ -2,6 +2,7 @@ import { Provider } from "jotai";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { testMediaItems, testModels, testTemplates } from "@/test/fixtures";
 import { Studio } from ".";
 import type { GenerationMode } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
@@ -17,7 +18,13 @@ async function renderStudio(mode: GenerationMode = "video") {
   const view = render(
     <Provider>
       <TooltipProvider>
-        <Studio initialMode={mode} />
+        <Studio
+          initialMode={mode}
+          models={testModels}
+          takes={testMediaItems.slice(0, 4)}
+          templates={testTemplates}
+          balance={10.54}
+        />
       </TooltipProvider>
     </Provider>,
   );

@@ -1,13 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/sidebar";
 import { MobileSidebar } from "@/components/sidebar/mobile-sidebar";
 import { TopNav } from "@/components/nav";
-import type { ReactNode } from "react";
+import type { Notification, SerializedMegaMenu } from "@/components/nav/types";
+import type { SiteSidebarEntry } from "@/components/site/types";
 
-export function AppShell({ children }: { children: ReactNode }) {
+export type AppShellProps = {
+  children: ReactNode;
+  navMenus?: SerializedMegaMenu[];
+  sidebar?: SiteSidebarEntry | null;
+  balance?: number;
+  notifications?: Notification[];
+  navSession?: ReactNode;
+  sidebarBalance?: ReactNode;
+};
+
+export function AppShell({
+  children,
+  navMenus,
+  sidebar,
+  balance = 0,
+  notifications = [],
+  navSession,
+  sidebarBalance,
+}: AppShellProps) {
   const pathname = usePathname();
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -22,13 +41,33 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <div className="mx-auto flex min-h-screen w-full max-w-480">
-        <Sidebar expanded={sidebarExpanded} onToggle={() => setSidebarExpanded((value) => !value)} />
+        <Sidebar
+          expanded={sidebarExpanded}
+          onToggle={() => setSidebarExpanded((value) => !value)}
+          config={sidebar}
+          balance={balance}
+          balanceSlot={sidebarBalance}
+        />
         <div className="flex min-w-0 flex-1 flex-col">
-          <TopNav onOpenMenu={() => setMobileNavOpen(true)} menuButtonRef={menuButtonRef} />
+          <TopNav
+            onOpenMenu={() => setMobileNavOpen(true)}
+            menuButtonRef={menuButtonRef}
+            menus={navMenus}
+            balance={balance}
+            notifications={notifications}
+            sessionSlot={navSession}
+          />
           {children}
         </div>
       </div>
-      <MobileSidebar open={mobileNavOpen} onOpenChange={setMobileNavOpen} returnFocusRef={menuButtonRef} />
+      <MobileSidebar
+        open={mobileNavOpen}
+        onOpenChange={setMobileNavOpen}
+        returnFocusRef={menuButtonRef}
+        config={sidebar}
+        balance={balance}
+        balanceSlot={sidebarBalance}
+      />
     </div>
   );
 }

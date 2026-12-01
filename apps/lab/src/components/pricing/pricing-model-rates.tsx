@@ -9,17 +9,16 @@ import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { AnimatedHeight } from "@/motion/animated-height";
 import { Button } from "@/ui/button";
 import { INSTANT_TRANSITION, LAYOUT_SPRING } from "@/motion/constants";
-import { MODEL_FILTERS, PRICING_COPY, RATE_SKELETON_ROWS } from "./constants";
+import { MODEL_FILTERS, PRICING_COPY } from "./constants";
 import { usePricingModels } from "./hooks";
 import { PricingModelRow } from "./pricing-model-row";
-import { PricingModelRowSkeleton } from "./pricing-model-row-skeleton";
-import type { ModelFilter } from "./types";
+import type { ModelFilter, PricingModelsProps } from "./types";
 import { interleaveRows, rowsFor } from "./utils";
 
-export function PricingModelRates() {
+export function PricingModelRates({ models = [] }: PricingModelsProps) {
   const [filter, setFilter] = useState<ModelFilter>("all");
   const reduceMotion = useReducedMotion();
-  const { status, videoModels, imageModels } = usePricingModels();
+  const { videoModels, imageModels } = usePricingModels(models);
   const visible = rowsFor(interleaveRows(videoModels, imageModels), filter);
 
   return (
@@ -57,19 +56,7 @@ export function PricingModelRates() {
           <span className="text-right">Rate</span>
         </div>
 
-        {status === "loading" ? (
-          <div
-            role="status"
-            aria-label={PRICING_COPY.rates.loading}
-            className="animate-pulse divide-y divide-white/5.5"
-          >
-            {Array.from({ length: RATE_SKELETON_ROWS }, (_, index) => (
-              <PricingModelRowSkeleton key={index} />
-            ))}
-          </div>
-        ) : null}
-
-        {status === "failed" ? (
+        {models.length === 0 ? (
           <p role="status" className="bg-card px-5 py-6 text-xs lg:text-[0.6875rem] text-muted-foreground">
             {PRICING_COPY.rates.unavailable}
           </p>

@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { modelsForMode, toModelOption } from "@/components/studio/utils";
-import { offerings } from "@/mocks/offerings";
+import { testOfferings as offerings } from "@/test/fixtures";
 import { PricingCustomTopUp } from "./pricing-custom-top-up";
 
 const models = offerings.map(toModelOption);

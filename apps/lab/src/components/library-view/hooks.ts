@@ -1,15 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { MediaFilter } from "@/components/media-card/types";
+import type { MediaFilter, MediaItem } from "@/components/media-card/types";
 import { filterMedia } from "@/components/media-card/utils";
-import { LIBRARY_ITEMS, LIBRARY_SEARCH_FIELDS } from "./constants";
+import { LIBRARY_SEARCH_FIELDS } from "./constants";
 
-export function useLibraryView() {
+export function useLibraryView(items: readonly MediaItem[] = []) {
   const [tab, setTab] = useState<MediaFilter>("all");
   const [query, setQuery] = useState("");
 
-  const filtered = useMemo(() => filterMedia(LIBRARY_ITEMS, tab, query, LIBRARY_SEARCH_FIELDS), [tab, query]);
+  const filtered = useMemo(() => filterMedia(items, tab, query, LIBRARY_SEARCH_FIELDS), [items, tab, query]);
 
   return { tab, setTab, query, setQuery, filtered };
 }

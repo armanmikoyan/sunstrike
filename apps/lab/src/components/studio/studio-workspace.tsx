@@ -9,8 +9,16 @@ import { StudioSummary } from "./studio-summary";
 import { StudioTakes } from "./studio-takes";
 import type { StudioWorkspaceProps } from "./types";
 
-export function StudioWorkspace({ initialMode, models, selectedModel }: StudioWorkspaceProps) {
-  const studio = useStudio(initialMode, models, selectedModel);
+export function StudioWorkspace({
+  initialMode,
+  models,
+  selectedModel,
+  takes,
+  templates,
+  balance,
+  referencePoster,
+}: StudioWorkspaceProps) {
+  const studio = useStudio(initialMode, models, selectedModel, takes, templates, balance, referencePoster);
 
   return (
     <div className="flex min-h-[calc(100vh-3rem)] flex-col lg:h-[calc(100vh-3rem)] lg:min-h-180 lg:overflow-hidden">

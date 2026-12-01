@@ -1,17 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import { Maximize, Play } from "lucide-react";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
+import { MediaStill } from "@/components/media-still";
+import { VideoPlayer } from "@/components/video-player";
 import { cn } from "cn";
-import { STUDIO_COPY, STUDIO_FRAME_CLASSES } from "./constants";
+import { STUDIO_COPY, STUDIO_FRAME_CLASSES, STUDIO_PREVIEW_SIZES } from "./constants";
 import { StudioAudioWave } from "./studio-audio-wave";
 import { StudioPreviewPlayback } from "./studio-preview-playback";
 import type { StudioScopedProps } from "./types";
 
 export function StudioPreviewStage({
   studio,
-  studio: { active, aspect, durationLabel, isAudio, isVideo, resolution, selectedModel },
+  studio: { active, aspect, durationLabel, isAudio, isVideo, mode, resolution, selectedModel },
 }: StudioScopedProps) {
   const frameClass = STUDIO_FRAME_CLASSES[aspect] ?? STUDIO_FRAME_CLASSES["16:9"];
 
@@ -22,27 +23,19 @@ export function StudioPreviewStage({
         frameClass,
       )}
     >
-      {isVideo && active.kind === "video" ? (
-        <video
-          key={active.id}
-          src={active.src}
-          poster={active.poster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 size-full object-cover"
-        />
-      ) : (
-        <Image
-          src={active.poster}
-          alt={active.title}
-          fill
-          priority
-          sizes="(max-width: 1024px) 100vw, 900px"
-          className="object-cover"
-        />
-      )}
+      {active ? (
+        <>
+          <MediaStill key={`still-${active.id}`} item={active} sizes={STUDIO_PREVIEW_SIZES} priority />
+          {isVideo && active.kind === "video" ? (
+            <VideoPlayer
+              key={active.id}
+              src={active.src}
+              preload="auto"
+              className="absolute inset-0 size-full object-cover"
+            />
+          ) : null}
+        </>
+      ) : null}
       <div className="absolute inset-0 bg-linear-to-t from-black/65 via-transparent to-black/25" />
 
       {isAudio ? (
@@ -52,7 +45,7 @@ export function StudioPreviewStage({
       ) : null}
 
       <div className="absolute left-3 top-3 flex items-center gap-1.5">
-        <MediaKindBadge kind={active.kind} label={selectedModel.displayName} />
+        <MediaKindBadge kind={active?.kind ?? mode} label={selectedModel.displayName} />
       </div>
 
       <div className="absolute right-3 top-3 flex items-center gap-1.5">

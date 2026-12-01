@@ -3,12 +3,11 @@
 import Image from "next/image";
 import { Link } from "@/components/link";
 import { ImagePlus, Layers3, Upload, X } from "lucide-react";
-import { mediaById } from "@/mocks/media";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
 
 export function StudioReferencesField({
-  studio: { attachment, fileInputRef, isAudio, setAttachment },
+  studio: { attachment, fileInputRef, isAudio, referencePoster, setAttachment },
 }: StudioScopedProps) {
   return (
     <div className="mt-5">
@@ -47,13 +46,17 @@ export function StudioReferencesField({
         </button>
         {attachment ? (
           <div className="group relative flex h-17.5 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white/3">
-            <Image
-              src={mediaById("02")?.poster ?? ""}
-              alt={STUDIO_COPY.controls.referenceAlt}
-              fill
-              sizes="58px"
-              className="object-cover opacity-80"
-            />
+            {referencePoster ? (
+              <Image
+                src={referencePoster}
+                alt={STUDIO_COPY.controls.referenceAlt}
+                fill
+                sizes="58px"
+                className="object-cover opacity-80"
+              />
+            ) : (
+              <ImagePlus className="size-4 text-muted-foreground" aria-label={STUDIO_COPY.controls.referenceAlt} />
+            )}
             <button
               type="button"
               onClick={() => setAttachment(null)}

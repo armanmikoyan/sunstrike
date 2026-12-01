@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toModelOption } from "@/components/studio/utils";
-import { offerings } from "@/mocks/offerings";
+import { testOfferings as offerings } from "@/test/fixtures";
 import { formatUSD, formatUSDRate, interleaveRows, modelCapacity, rowsFor } from "./utils";
 
 const [motion, seedance, image2, imagePro] = offerings.map(toModelOption);

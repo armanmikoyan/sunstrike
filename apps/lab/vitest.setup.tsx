@@ -5,8 +5,7 @@ import { cleanup, render } from "@testing-library/react";
 import { Provider } from "jotai";
 import { TooltipProvider } from "@/ui/tooltip";
 import { resetSessionCache } from "@/components/auth/hooks";
-import { resetOfferingsCache } from "@/components/studio/hooks";
-import { offeringsResponse, quoteResponse } from "@/mocks/offerings";
+import { testQuoteResponse as quoteResponse } from "@/test/fixtures";
 
 type WithChildrenProps = {
   children?: React.ReactNode;
@@ -49,8 +48,6 @@ const defaultFetch = async (input: RequestInfo | URL) => {
 
   if (url === "/api/auth/session") return jsonResponse({ user: null });
 
-  if (url === "/api/offerings") return jsonResponse(offeringsResponse);
-
   if (url.startsWith("/api/pricing/quote?")) {
     const quote = quoteResponse(url.slice(url.indexOf("?")));
 
@@ -61,6 +58,12 @@ const defaultFetch = async (input: RequestInfo | URL) => {
 };
 
 export const fetchMock = vi.fn(defaultFetch);
+
+const serverActions = vi.hoisted(() => ({ markNotificationRead: vi.fn(async () => undefined) }));
+
+vi.mock("@/components/nav/actions", () => serverActions);
+
+export const markNotificationReadMock = serverActions.markNotificationRead;
 
 vi.stubGlobal("fetch", fetchMock);
 
@@ -298,7 +301,6 @@ vi.mock("motion/react", async () => {
 
 beforeEach(() => {
   resetNavigation();
-  resetOfferingsCache();
   resetSessionCache();
   fetchMock.mockReset();
   fetchMock.mockImplementation(defaultFetch);

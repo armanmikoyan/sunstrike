@@ -1,15 +1,17 @@
 "use client";
 
-import Image from "next/image";
 import { Link } from "@/components/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { CountBadge } from "@/ui/count-badge";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
+import { MediaStill } from "@/components/media-still";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
 
 export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }: StudioScopedProps) {
+  if (takes.length === 0) return null;
+
   return (
     <div className="mx-auto mt-7 max-w-245">
       <div className="flex items-center justify-between">
@@ -34,20 +36,19 @@ export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }
             type="button"
             onClick={() => setActiveId(item.id)}
             className={cn(
-              "group relative aspect-3/4 overflow-hidden rounded-lg border bg-secondary text-left transition-colors",
+              "group relative aspect-3/4 overflow-hidden rounded-lg border text-left transition-colors",
               activeId === item.id ? "border-white/30 ring-1 ring-white/15" : "border-white/7 hover:border-white/20",
             )}
           >
-            <Image
-              src={item.poster}
+            <MediaStill
+              item={item}
               alt={item.title}
-              fill
               sizes="200px"
-              className="object-cover opacity-90 transition-opacity duration-300 group-hover:opacity-100"
+              className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
             <MediaKindBadge kind={item.kind} iconOnly className="absolute left-1.5 top-1.5" />
-            {active.id === item.id ? (
+            {active?.id === item.id ? (
               <span className="absolute right-1.5 top-1.5 grid size-4 place-items-center rounded-full bg-foreground text-background">
                 <Check className="size-2.5" />
               </span>

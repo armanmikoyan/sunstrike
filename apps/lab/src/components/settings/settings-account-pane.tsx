@@ -1,14 +1,16 @@
 import { PaneHeader } from "@/components/pane-header";
 import { Input } from "@/ui/input";
-import { currentUser } from "@/mocks/user";
 import { SETTINGS_COPY } from "./constants";
 import { SettingsField } from "./settings-field";
 import { SettingsSaveButton } from "./settings-save-button";
+import type { User } from "./types";
 
-export function SettingsAccountPane() {
-  const created = new Intl.DateTimeFormat(SETTINGS_COPY.account.dateLocale, {
-    dateStyle: "medium",
-  }).format(new Date(currentUser.createdAt));
+export function SettingsAccountPane({ user = null }: { user?: User | null }) {
+  const created = user
+    ? new Intl.DateTimeFormat(SETTINGS_COPY.account.dateLocale, {
+        dateStyle: "medium",
+      }).format(new Date(user.createdAt))
+    : "—";
 
   return (
     <div>
@@ -22,7 +24,7 @@ export function SettingsAccountPane() {
           <Input
             id="account-email"
             type="email"
-            defaultValue={currentUser.email}
+            defaultValue={user?.email ?? ""}
             className="mt-1.5 h-9 rounded-lg border-white/8 bg-white/1.5"
           />
         </SettingsField>
@@ -30,7 +32,7 @@ export function SettingsAccountPane() {
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsField label={SETTINGS_COPY.account.userId}>
             <div className="mt-1.5 flex h-9 items-center rounded-lg border border-white/8 bg-white/1.5 px-3 font-mono text-muted-foreground">
-              {currentUser.id}
+              {user?.id ?? "—"}
             </div>
           </SettingsField>
           <SettingsField label={SETTINGS_COPY.account.createdAt}>

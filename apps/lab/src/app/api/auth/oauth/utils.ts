@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { engineRequest, errorResponse } from "@/app/api/_engine";
+import { engineRequest, errorResponse } from "@/lib/engine";
 import { ENGINE_AUTH_PATHS } from "@/app/api/auth/constants";
 import { safeNext } from "@/app/api/auth/utils";
 import { setOAuthCookie } from "./cookies";

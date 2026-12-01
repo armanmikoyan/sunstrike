@@ -3,18 +3,29 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MediaFilter, MediaItem } from "@/components/media-card/types";
 import { filterMedia, mixMediaByKind } from "@/components/media-card/utils";
-import { mediaItems } from "@/mocks/media";
-import { EXPLORE_SEARCH_FIELDS } from "./constants";
-import { columnCountFor, layoutWall } from "./utils";
+import { EXPLORE_PAGE_SIZE, EXPLORE_SEARCH_FIELDS } from "./constants";
+import { layoutGrid, rowHeightFor } from "./utils";
 
-export function useExploreGallery() {
+export function useExploreGallery(items: readonly MediaItem[] = []) {
   const [kind, setKind] = useState<MediaFilter>("all");
   const [query, setQuery] = useState("");
+  const [paging, setPaging] = useState({ filter: "", pages: 1 });
 
   const filtered = useMemo(
-    () => mixMediaByKind(filterMedia(mediaItems, kind, query, EXPLORE_SEARCH_FIELDS)),
-    [kind, query],
+    () => mixMediaByKind(filterMedia(items, kind, query, EXPLORE_SEARCH_FIELDS)),
+    [items, kind, query],
   );
+
+  const filter = `${kind}\u0000${query}`;
+  const pages = paging.filter === filter ? paging.pages : 1;
+  const visible = useMemo(() => filtered.slice(0, pages * EXPLORE_PAGE_SIZE), [filtered, pages]);
+  const hasMore = visible.length < filtered.length;
+
+  const loadMore = () => {
+    if (!hasMore) return;
+
+    setPaging({ filter, pages: pages + 1 });
+  };
 
   return {
     kind,
@@ -22,21 +33,22 @@ export function useExploreGallery() {
     query,
     setQuery,
     filtered,
+    visible,
+    hasMore,
+    loadMore,
   };
 }
 
-export function useExploreWall(items: readonly MediaItem[]) {
+export function useExploreGrid(items: readonly MediaItem[]) {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, viewport: 0 });
+  const [width, setWidth] = useState(0);
 
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return;
 
     const update = () => {
-      const width = element.clientWidth || element.getBoundingClientRect().width || window.innerWidth;
-
-      setSize({ width, viewport: window.innerWidth });
+      setWidth(element.clientWidth || element.getBoundingClientRect().width || window.innerWidth);
     };
 
     update();
@@ -51,10 +63,7 @@ export function useExploreWall(items: readonly MediaItem[]) {
     };
   }, []);
 
-  const layout = useMemo(
-    () => layoutWall(items, size.width, columnCountFor(size.viewport)),
-    [items, size.width, size.viewport],
-  );
+  const layout = useMemo(() => layoutGrid(items, width, rowHeightFor(width)), [items, width]);
 
   return { ref, layout };
 }

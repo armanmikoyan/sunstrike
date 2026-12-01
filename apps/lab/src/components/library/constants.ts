@@ -1,24 +1,29 @@
-import { LIBRARY_ITEMS } from "@/components/library-view/constants";
+import type { MediaItem } from "@/components/media-card/types";
 import { formatUSD } from "@/components/pricing/utils";
 import { formatSeconds } from "./utils";
 
-const VIDEO_SECONDS = LIBRARY_ITEMS.reduce((total, item) => {
-  if (!item.duration) return total;
-  const [minutes, seconds] = item.duration.split(":").map(Number);
-  return total + minutes * 60 + seconds;
-}, 0);
+export function libraryStats(items: readonly MediaItem[]) {
+  const videoSeconds = items.reduce((total, item) => {
+    if (!item.duration) return total;
+    const [minutes, seconds] = item.duration.split(":").map(Number);
+    return total + minutes * 60 + seconds;
+  }, 0);
 
-const SPENT = LIBRARY_ITEMS.reduce((total, item) => total + item.cost, 0);
+  const spent = items.reduce((total, item) => total + item.cost, 0);
 
-export const LIBRARY_STATS = [
-  { label: "Generations", value: String(LIBRARY_ITEMS.length) },
-  { label: "Video seconds", value: formatSeconds(VIDEO_SECONDS) },
-  { label: "Spent", value: formatUSD(SPENT) },
-];
+  return [
+    { label: "Generations", value: String(items.length) },
+    { label: "Video seconds", value: formatSeconds(videoSeconds) },
+    { label: "Spent", value: formatUSD(spent) },
+  ];
+}
 
 export const LIBRARY_COPY = {
   eyebrow: "Your studio",
   title: "Library",
   description: "Every finished generation, with the prompt, model and cost attached.",
   newGeneration: "New generation",
+  untitled: "Untitled generation",
 };
+
+export const LIBRARY_TITLE_LENGTH = 48;

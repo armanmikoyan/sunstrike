@@ -61,3 +61,25 @@ export async function insertEntry(entry: NewEntry, db: Transaction = pool): Prom
 
   return rows[0] ? mapTransactionRow(rows[0]) : null;
 }
+
+/** A user's ledger entries, newest first, starting after the entry a previous page ended on. */
+export async function listForUser(userId: string, limit: number, afterId: string | null): Promise<LedgerEntry[]> {
+  const rows = await query<TransactionRow>(
+    `select ${columns}
+     from transactions
+     where user_id = $1
+       and (
+         $3::uuid is null
+         or (created_at, id) < (
+           select previous.created_at, previous.id
+           from transactions as previous
+           where previous.id = $3 and previous.user_id = $1
+         )
+       )
+     order by created_at desc, id desc
+     limit $2`,
+    [userId, limit, afterId],
+  );
+
+  return rows.map(mapTransactionRow);
+}

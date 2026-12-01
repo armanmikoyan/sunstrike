@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export type User = {
   id: string;
-  email: string;
+  email: string | null;
   createdAt: string;
 };
 

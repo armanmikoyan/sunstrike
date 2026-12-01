@@ -24,10 +24,10 @@ describe("isSiteKey and parseKeysQuery", () => {
 });
 
 describe("collectAssetIds", () => {
-  it("recursively finds every unique UUID stored under assetId", () => {
+  it("recursively finds every unique UUID stored under assetId or *AssetId", () => {
     const payload = {
       nav: { menus: [{ previews: [{ assetId: ASSET_A }, { assetId: "not-a-uuid" }] }] },
-      wall: [{ assetId: ASSET_B }, { assetId: ASSET_A }],
+      wall: [{ assetId: ASSET_B, posterAssetId: ASSET_A }],
     };
 
     expect(collectAssetIds(payload)).toEqual([ASSET_A, ASSET_B]);

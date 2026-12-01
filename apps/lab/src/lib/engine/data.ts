@@ -1,0 +1,50 @@
+import { cache } from "react";
+import { cacheLife } from "next/cache";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE } from "@/app/api/auth/constants";
+import { engineRequest } from ".";
+import type { EngineRequestOptions, EngineResult } from "./types";
+
+async function accessToken(): Promise<string | null> {
+  const store = await cookies();
+
+  return store.get(SESSION_COOKIE)?.value ?? null;
+}
+
+/** Public engine data shared by every visitor; a failure is cached briefly so it retries. */
+export async function engineCached<T>(path: string): Promise<T | null> {
+  "use cache";
+
+  const result = await engineRequest<T>(path);
+
+  if (!result.ok) {
+    cacheLife("seconds");
+    return null;
+  }
+
+  cacheLife("hours");
+  return result.data;
+}
+
+const userGet = cache(async (path: string): Promise<unknown> => {
+  const token = await accessToken();
+
+  if (!token) return null;
+
+  const result = await engineRequest<unknown>(path, { token });
+
+  return result.ok ? result.data : null;
+});
+
+/** The signed-in user's engine data, fetched once per request; null when signed out or on failure. */
+export function engineGet<T>(path: string): Promise<T | null> {
+  return userGet(path) as Promise<T | null>;
+}
+
+/** A write as the signed-in user, for server actions. */
+export async function engineSend<T>(
+  path: string,
+  options: Omit<EngineRequestOptions, "token">,
+): Promise<EngineResult<T>> {
+  return engineRequest<T>(path, { ...options, token: await accessToken() });
+}

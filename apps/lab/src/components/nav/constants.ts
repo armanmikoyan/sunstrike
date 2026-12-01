@@ -13,8 +13,26 @@ import {
   Shapes,
   WandSparkles,
   Waves,
+  type LucideIcon,
 } from "lucide-react";
 import type { MegaMenu } from "./types";
+
+export const NAV_FEATURE_ICONS: Record<string, LucideIcon> = {
+  "audio-lines": AudioLines,
+  blocks: Blocks,
+  camera: Camera,
+  "circle-user-round": CircleUserRound,
+  clapperboard: Clapperboard,
+  "disc-3": Disc3,
+  film: Film,
+  image: ImageIcon,
+  "maximize-2": Maximize2,
+  mic: Mic,
+  music: Music,
+  shapes: Shapes,
+  "wand-sparkles": WandSparkles,
+  waves: Waves,
+};
 
 export const MEGA_MENUS: MegaMenu[] = [
   {
@@ -63,7 +81,7 @@ export const MEGA_MENUS: MegaMenu[] = [
         icon: Maximize2,
       },
     ],
-    previews: ["05", "17", "10", "15"],
+    previews: [],
   },
   {
     key: "video",
@@ -111,7 +129,7 @@ export const MEGA_MENUS: MegaMenu[] = [
         icon: Maximize2,
       },
     ],
-    previews: ["09", "14", "16", "02"],
+    previews: [],
   },
   {
     key: "audio",
@@ -159,12 +177,13 @@ export const MEGA_MENUS: MegaMenu[] = [
         icon: WandSparkles,
       },
     ],
-    previews: ["06", "13", "18", "02"],
+    previews: [],
   },
 ];
 
 export const NOTIFICATIONS_COPY = {
   label: "Notifications",
+  empty: "You're all caught up.",
 };
 
 export const MEGA_MENU_COPY = {

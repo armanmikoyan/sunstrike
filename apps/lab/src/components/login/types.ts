@@ -1,6 +1,7 @@
 import type { ChangeEvent, FormEvent, RefObject } from "react";
 import type { Transition } from "motion/react";
 import type { OAuthProvider } from "@/app/api/auth/oauth/types";
+import type { MediaItem } from "@/components/media-card/types";
 
 export type LoginStep = "email" | "code";
 
@@ -11,6 +12,13 @@ export type LoginErrors = Record<string, string>;
 export type LoginProps = {
   next?: string;
   initialError?: string;
+  hero?: MediaItem | null;
+  thumbnails?: MediaItem[];
+};
+
+export type LoginHeroProps = {
+  hero?: MediaItem | null;
+  thumbnails?: MediaItem[];
 };
 
 export type LoginOAuthButtonsProps = {

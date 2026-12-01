@@ -1,17 +1,24 @@
 "use client";
 
 import { useSelectedModel } from "./hooks";
-import { StudioSkeleton } from "./studio-skeleton";
 import { StudioUnavailable } from "./studio-unavailable";
 import { StudioWorkspace } from "./studio-workspace";
 import type { StudioProps } from "./types";
 
-export function Studio({ initialMode }: StudioProps) {
-  const { status, activeModels, selectedModel } = useSelectedModel(initialMode);
+export function Studio({ initialMode, models = [], takes, templates, balance, referencePoster }: StudioProps) {
+  const { activeModels, selectedModel } = useSelectedModel(initialMode, models);
 
-  if (selectedModel) {
-    return <StudioWorkspace initialMode={initialMode} models={activeModels} selectedModel={selectedModel} />;
-  }
+  if (!selectedModel) return <StudioUnavailable initialMode={initialMode} balance={balance} />;
 
-  return status === "loading" ? <StudioSkeleton /> : <StudioUnavailable initialMode={initialMode} />;
+  return (
+    <StudioWorkspace
+      initialMode={initialMode}
+      models={activeModels}
+      selectedModel={selectedModel}
+      takes={takes}
+      templates={templates}
+      balance={balance}
+      referencePoster={referencePoster}
+    />
+  );
 }

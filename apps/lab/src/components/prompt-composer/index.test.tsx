@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { PromptComposer } from ".";
+import { testModels } from "@/test/fixtures";
 import { TooltipProvider } from "@/ui/tooltip";
 import { routerMock } from "~/vitest.setup";
 
@@ -10,7 +11,7 @@ function renderComposer() {
   return render(
     <Provider>
       <TooltipProvider>
-        <PromptComposer />
+        <PromptComposer models={testModels} />
       </TooltipProvider>
     </Provider>,
   );

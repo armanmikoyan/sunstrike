@@ -29,8 +29,8 @@ export default defineConfig({
         // metadata. Feature behaviour is covered where it lives, in
         // src/components, src/motion and the data modules.
         "src/app/**",
-        // Demo fixtures, not product logic. They are replaced by the API.
-        "src/mocks/**",
+        // Test-only fixtures.
+        "src/test/**",
       ],
       // Floors sit just under today's numbers: enough to catch a regression
       // during the restructure without failing on unrelated churn.

@@ -48,7 +48,9 @@ export function StudioPreviewPlayback({
               <Volume2 className="size-3" />
             </button>
           ) : null}
-          <span className="ml-1 max-w-55 truncate text-xs lg:text-[0.6875rem] text-white/55">{active.title}</span>
+          {active ? (
+            <span className="ml-1 max-w-55 truncate text-xs lg:text-[0.6875rem] text-white/55">{active.title}</span>
+          ) : null}
         </div>
         <button
           type="button"

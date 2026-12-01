@@ -4,6 +4,7 @@ import type { MediaAsset } from "./types";
 const repositoryMock = vi.hoisted(() => ({
   insert: vi.fn(),
   findById: vi.fn(),
+  listForOwner: vi.fn(),
   findSharedReady: vi.fn(),
   markCompleted: vi.fn(),
   findAbandoned: vi.fn(),
@@ -16,6 +17,7 @@ const storageMock = vi.hoisted(() => ({
   deleteObject: vi.fn(),
   presignPutObject: vi.fn(),
   presignGetObject: vi.fn(),
+  publicObjectUrl: vi.fn(),
 }));
 
 vi.mock("./repository", () => repositoryMock);
@@ -222,6 +224,17 @@ describe("media service", () => {
       expect(storageMock.presignGetObject).toHaveBeenCalledWith(expect.objectContaining({ bucket: "static" }));
     });
 
+    it("gives a shared asset its permanent public URL, unsigned, when the bucket has one", async () => {
+      repositoryMock.findById.mockResolvedValue({ ...ready, ownerUserId: null });
+      storageMock.publicObjectUrl.mockReturnValueOnce(`https://static.test/${ready.storageKey}`);
+
+      await expect(service.getAsset(OTHER, ASSET_ID)).resolves.toMatchObject({
+        url: `https://static.test/${ready.storageKey}`,
+        urlExpiresAt: null,
+      });
+      expect(storageMock.presignGetObject).not.toHaveBeenCalled();
+    });
+
     it("shows the owner a pending upload without a URL", async () => {
       repositoryMock.findById.mockResolvedValue(pending);
 
@@ -233,6 +246,21 @@ describe("media service", () => {
       repositoryMock.findById.mockResolvedValue(null);
 
       await expect(service.getAsset(OWNER, ASSET_ID)).rejects.toMatchObject({ status: 404 });
+    });
+  });
+
+  describe("listAssets", () => {
+    it("returns a signed page of the owner's ready assets", async () => {
+      const older: MediaAsset = { ...ready, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" };
+      repositoryMock.listForOwner.mockResolvedValue([ready, older]);
+
+      const page = await service.listAssets(OWNER, { limit: 1, cursor: null });
+
+      expect(repositoryMock.listForOwner).toHaveBeenCalledWith(OWNER, 2, null);
+      expect(page).toEqual({
+        assets: [expect.objectContaining({ id: ASSET_ID, url: `https://storage.test/${pending.storageKey}?sig=d` })],
+        nextCursor: ASSET_ID,
+      });
     });
   });
 

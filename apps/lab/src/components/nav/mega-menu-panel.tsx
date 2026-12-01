@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "cn";
-import { MEGA_MENUS } from "./constants";
 import { MegaMenuFeatures } from "./mega-menu-features";
 import { MegaMenuFooter } from "./mega-menu-footer";
 import { MegaMenuPreviews } from "./mega-menu-previews";
@@ -23,11 +22,11 @@ function MegaMenuContent({ menu, onClose }: { menu: MegaMenu; onClose: () => voi
    layers as they cross-fade left two offset copies of the same layout visible
    at once, which read as jitter. Transitions, not keyframes, let a switch that
    lands mid-fade retarget from the current opacity instead of restarting. */
-export function MegaMenuPanel({ menu, onClose, left, width }: MegaMenuPanelProps) {
+export function MegaMenuPanel({ menus, menu, onClose, left, width }: MegaMenuPanelProps) {
   return (
     <div className="absolute top-12 z-50 pt-2" style={{ left, width }}>
       <div className="glass-menu mega-menu-panel menu-enter relative overflow-hidden rounded-3xl border border-white/10 shadow-[0_1rem_2.5rem_rgba(0,0,0,0.4),inset_0_0_0_0.0625rem_rgba(255,255,255,0.05)]">
-        {MEGA_MENUS.map((item) => {
+        {menus.map((item) => {
           const active = item.key === menu.key;
 
           return (

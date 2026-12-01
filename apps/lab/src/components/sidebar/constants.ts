@@ -2,6 +2,20 @@ import { CircleHelp, Compass, Film, FolderOpen, Heart, Layers, Settings } from "
 import { PricingIcon } from "./pricing-icon";
 import type { NavLink } from "./types";
 
+export const SIDEBAR_ICONS: Record<string, { icon: NavLink["icon"]; iconClassName?: string }> = {
+  film: { icon: Film },
+  compass: { icon: Compass },
+  layers: { icon: Layers },
+  "folder-open": { icon: FolderOpen },
+  heart: { icon: Heart },
+  pricing: {
+    icon: PricingIcon,
+    iconClassName: "transition-[filter] duration-200 group-hover:brightness-[1.2] motion-reduce:transition-none",
+  },
+  "circle-help": { icon: CircleHelp },
+  settings: { icon: Settings },
+};
+
 export const EXIT_MS = 260;
 
 export const CTA_BEVEL = "inset 0 -0.1875rem 0 0 rgba(0, 0, 0, 0.43)";

@@ -37,7 +37,7 @@ and `sync.ts` syncs the catalog from its providers once.
 | `offerings`     | Models a customer can use now, with their options and selling price                     |
 | `billing`       | Balances, top-ups (Lemon Squeezy), reserve/capture/release, refunds; no pricing deps    |
 | `generations`   | Validate via `catalog`, quote via `pricing`, snapshot price, reserve via `billing`, run |
-| `media`         | Uploaded assets, short-lived signed Storage URLs, registered generation outputs         |
+| `media`         | Uploaded assets, signed or public Storage URLs, registered generation outputs           |
 | `site`          | Seeded static site config (nav, sidebar, footer, media blocks) with hydrated asset URLs |
 | `templates`     | Curated source templates and their customisation options                                |
 | `notifications` | Terminal job updates, unread list and read state                                        |
@@ -139,11 +139,12 @@ we decide:
 
 Files live in Cloudflare R2, reached only through `infra/storage`, which
 speaks the S3 API and names its operations after it: `putObject`,
-`headObject`, `deleteObject`, `presignPutObject` and `presignGetObject`. The
-engine authorises every request itself and hands out short-lived signed URLs;
-the lab never sees a key or a raw storage path.
+`headObject`, `deleteObject`, `presignPutObject` and `presignGetObject`, plus
+`publicObjectUrl` for the public static domain. The engine authorises every
+request itself and hands out signed URLs for anything private; the lab never
+sees a key.
 
-- **Two private buckets, chosen by owner.** `static` holds the platform's own
+- **Two buckets, chosen by owner.** `static` holds the platform's own
   files (demo media, template sources); `media` holds what users upload or
   generate. A `media_assets` row without an owner is shared and lives in
   `static`; every owned row lives in `media`. The media module's `bucketFor`
@@ -157,13 +158,29 @@ the lab never sees a key or a raw storage path.
   deleted.
 - **Read through a signed URL.** `GET /api/v1/media/{id}` returns the asset
   with a URL that expires in five minutes. Another user's asset is a 404,
-  never a 403. Shared assets are signed for other modules through
+  never a 403. Shared assets reach other modules through
   `media.getSharedAssets`; signing is local, so a batch costs no round trips.
+- **Shared files get permanent URLs.** When `R2_STATIC_PUBLIC_URL` is set,
+  `publicObjectUrl` gives each `static` object its public URL instead of a
+  signature (`urlExpiresAt: null`). A URL that never changes lets the lab's
+  image optimiser, the CDN and the browser cache it for good; a rotating
+  signature would make every image cold again. User media in `media` is
+  always signed.
+- **Production needs a custom domain on `static`.** The bucket's `r2.dev`
+  URL is for development only: Cloudflare rate-limits it and serves it
+  without its cache. Before launch, connect a domain (e.g.
+  `static.<product-domain>`) to the `static` bucket in R2 → Settings → Custom
+  Domains, set the engine's `R2_STATIC_PUBLIC_URL` to `https://` plus that
+  domain, and set the lab's `STATIC_ASSETS_HOST` to the bare hostname so
+  `next/image` may load from it. Without `R2_STATIC_PUBLIC_URL`, shared files
+  fall back to signed URLs and every image is re-optimised after each
+  re-sign.
 - **Abandoned uploads are swept.** The worker deletes user uploads still
   pending an hour after their URL expired: the object first, then the row, so
   a failed delete is retried on the next pass.
 - **Bucket rules live in Cloudflare.** Each bucket allows `PUT` and `GET`
-  from the lab's origins (CORS) and nothing is public. R2 has no type or size
+  from the lab's origins (CORS). Only `static` may be public, for read, and
+  `media` never is. R2 has no type or size
   limits of its own; the signed headers and the completion check enforce
   them.
 
@@ -177,14 +194,16 @@ data, updated_at)` and is served read-only by the `site` module at
 - **One batch per page.** `GET /api/v1/site` returns all entries (or a subset
   via `?keys=nav,sidebar,footer`), and `GET /api/v1/site/{key}` returns one.
 - **Automatic asset hydration.** Any `assetId` UUID nested inside `data` is
-  collected and signed in one batch through `media.getSharedAssets` (6-day
-  TTL, returned as `urlsExpireAt`), carrying real dimensions and canonical
+  collected and resolved in one batch through `media.getSharedAssets`
+  (permanent public URLs, or 6-day signatures returned as `urlsExpireAt`), carrying real dimensions and canonical
   `aspectRatio` from `media_assets`.
-- **Uniform grids and ratio-driven masonry.** Fixed-ratio surfaces (video
-  wall, mega-menu previews) use one uniform cell shape; mixed-ratio surfaces
-  (mosaics) use equal-width column masonry where each tile takes its shape
-  from the asset's own `aspectRatio`, preventing aspect mismatches without
-  hand-built coordinate canvases.
+- **Uniform grids, justified rows, hand-placed mosaics.** Fixed-ratio surfaces
+  (video wall, mega-menu previews) use one uniform cell shape. The explore
+  gallery uses justified rows: frames keep their own `aspectRatio`, every full
+  row is scaled to span the container, and a short trailing row is widened to
+  the edge, so the wall reads left to right then top to bottom with no gaps.
+  The home mosaics place tiles on an explicit grid canvas. Explore reveals its
+  catalogue in pages as a sentinel enters the viewport and stops at the end.
 
 ### Generations, ledger and events
 
@@ -232,11 +251,31 @@ extraction cheap; the monolith stays one deployment either way.
 component, so markup and chrome live in `components`. Route groups describe
 chrome, not URLs.
 
-### API layer
+### Data flow
 
-`src/app/api` is the lab's server boundary. The private `_engine` module is the
-client that talks to the engine; route handlers expose only the operations the
-browser needs. Browser code calls those routes, never the engine directly.
+`src/lib/engine` is the only code that talks to the engine. It is server-only
+transport and knows no domain: `engineRequest` sends one call;
+`engineCached` serves public reads (site, offerings, templates) from the
+`"use cache"` store; `engineGet` reads with the session token, deduped per
+request; `engineSend` writes with it. Endpoint paths live in its
+`constants.ts`.
+
+- **Pages fetch directly.** A page or layout reads the engine and passes props
+  to its feature component; `loading.tsx` is the boundary. Browser code never
+  fetches product data.
+- **Feature folders own the wire shape.** The engine's response types and the
+  mappers into UI shapes live in the feature's `types.ts` and `utils.ts`.
+- **Writes are server actions.** A feature's `actions.ts` (`"use server"`)
+  calls `engineSend`; components update optimistically.
+- **`proxy.ts` owns the session.** When the access cookie has expired and a
+  refresh cookie remains, the proxy refreshes once, before any page or action
+  runs, and writes the new cookies to both the request and the response. The
+  access cookie expires a margin before its token, so the engine never sees a
+  stale one. Nothing else refreshes.
+- **`src/app/api` is only what must be a URL:** the auth routes (OAuth
+  redirects, OTP, session, sign-out) and the live price quote, which reprices
+  on every settings change and would queue behind other actions.
+- The engine composes answers; the lab never joins two responses.
 
 ### Component files
 
@@ -266,7 +305,7 @@ feature component and its logic, and nothing else.
 | `src/components/<feature>` | Anything with product copy, domain types, data, composition or feature state. A part reused inside one feature stays in that feature |
 | `src/motion`               | Reusable animation primitives and transitions, each in its own folder                                                                |
 | `src/hooks`                | Generic, product-agnostic React hooks, one file per hook                                                                             |
-| `src/mocks`                | Demo data shown until the engine serves it, and engine-shaped replies for tests and e2e; components never define their own           |
+| `src/test`                 | Engine-shaped fixtures for unit tests and e2e; product code never imports them                                                       |
 
 - The same UI in two places is one shared component configured by props.
 - The primitive owns height, radius and text scale; call sites override layout
@@ -287,13 +326,15 @@ feature component and its logic, and nothing else.
   `NAVIGATION_START_EVENT`, and back/forward ends on the pathname commit.
   `staleTimes` keeps recent routes in the client cache. Signing out drives the
   same bar, held for 1.5s, instead of blocking the screen with a modal.
-- **Shared data is warmed, not re-fetched.** `OfferingsWarmup` loads the
-  catalog on idle and seeds the atom, so the first screen that needs it
-  renders content instead of a skeleton. Successful results live for the
-  session; failures are never cached and retry on the next mount.
-- **Media paints posters first.** Players default to `preload="none"`, the
-  poster sits under the video, and playback starts only when the observer
-  reports the clip on screen. Off-screen, hidden-tab, reduced-motion and
+- **Public data is cached on the server.** Site entries, offerings and
+  templates come from `engineCached`, so a page renders with content instead
+  of a skeleton. Successes live for hours; failures for seconds, so the next
+  request retries.
+- **Media paints posters first.** No placeholder colour: `MediaStill` paints
+  the server image, or a video's own first frame when it has no poster, and
+  `VideoPlayer` sits on top, hidden until it has a frame and then shown at once
+  with no fade. Players default to `preload="none"`, and playback starts only
+  when the observer reports the clip on screen. Off-screen, hidden-tab, reduced-motion and
   route-commit states pause every player; `MediaResync` re-checks them after
   a commit.
 - **The wall waits for idle.** Clips mount after `requestIdleCallback` (or a

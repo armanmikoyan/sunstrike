@@ -1,27 +1,29 @@
 import { Link } from "@/components/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { MosaicTile } from "@/components/ratio-mosaic/mosaic-tile";
+import { ArrowRight } from "lucide-react";
+import { SectionHeader } from "@/components/section-header";
+import { SectionMore } from "@/components/section-more";
 import { Button } from "@/ui/button";
 import { CheckList } from "@/ui/check-list";
-import { HOME_COPY, PRICING_MOSAIC_TILES, PRICING_POINTS } from "./constants";
+import { HOME_COPY, PRICING_GRID_CELLS, PRICING_POINTS } from "./constants";
+import { HomeMediaTile } from "./home-media-tile";
+import type { HomePricingProps } from "./types";
 
-export function HomePricing() {
+export function HomePricing({ items = [], pricingPoints = PRICING_POINTS }: HomePricingProps) {
+  const cells = items.slice(0, PRICING_GRID_CELLS.length);
+
   return (
-    <section className="w-full px-5 py-16">
-      <div className="glass-panel overflow-hidden rounded-2xl border border-white/10">
-        <div className="p-7 sm:p-10 lg:p-12">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <div>
-              <h2 className="max-w-140 font-grotesk text-[clamp(1.75rem,3.6vw,2.5rem)] font-medium leading-[1.05] tracking-[-0.045em] text-brand">
-                {HOME_COPY.pricing.titleBefore}
-                {HOME_COPY.pricing.titleAccent}
-                {HOME_COPY.pricing.titleAfter}
-              </h2>
-              <p className="mt-3 max-w-120 text-sm lg:text-xs leading-relaxed text-muted-foreground">
-                {HOME_COPY.pricing.description}
-              </p>
-              <CheckList items={PRICING_POINTS} className="mt-5" />
-            </div>
+    <section className="border-t border-border/70">
+      <div className="w-full px-5 pt-16">
+        <SectionHeader
+          title={
+            <>
+              {HOME_COPY.pricing.titleBefore}
+              {HOME_COPY.pricing.titleAccent}
+              {HOME_COPY.pricing.titleAfter}
+            </>
+          }
+          description={HOME_COPY.pricing.description}
+          action={
             <div className="flex flex-wrap items-center gap-2">
               <Button asChild size="cta">
                 <Link href="/pricing">
@@ -33,30 +35,29 @@ export function HomePricing() {
                 <Link href="/settings/billing">{HOME_COPY.pricing.secondaryAction}</Link>
               </Button>
             </div>
-          </div>
+          }
+          className="mb-6"
+        />
 
-          <div className="mt-10 border-t border-white/7 pt-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h3 className="text-sm lg:text-xs font-medium">{HOME_COPY.pricing.resultsTitle}</h3>
-                <p className="mt-1 text-xs lg:text-[0.6875rem] text-muted-foreground">
-                  {HOME_COPY.pricing.resultsDescription}
-                </p>
-              </div>
-              <Link
-                href="/explore"
-                className="flex items-center gap-1 text-xs lg:text-[0.6875rem] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {HOME_COPY.pricing.resultsAction}
-                <ArrowUpRight className="size-3.5" />
-              </Link>
-            </div>
-            <div className="mt-4 grid auto-rows-32 grid-cols-2 gap-3 lg:auto-rows-30 lg:grid-cols-12">
-              {PRICING_MOSAIC_TILES.map((tile) => (
-                <MosaicTile key={tile.id} {...tile} showCost compact />
+        <CheckList items={pricingPoints} className="mb-6" />
+
+        <div className="relative">
+          <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
+            <div className="grid grid-cols-2 auto-rows-[9rem] gap-2 lg:h-full lg:auto-rows-auto lg:grid-cols-8 lg:grid-rows-11">
+              {cells.map((item, index) => (
+                <HomeMediaTile
+                  key={`${item.id}-${index}`}
+                  item={item}
+                  ratio={null}
+                  compact
+                  showCost
+                  showBadges
+                  className={`h-full ${PRICING_GRID_CELLS[index]}`}
+                />
               ))}
             </div>
           </div>
+          <SectionMore href="/explore" label={HOME_COPY.pricing.action} />
         </div>
       </div>
     </section>

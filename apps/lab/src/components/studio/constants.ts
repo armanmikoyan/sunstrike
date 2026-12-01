@@ -1,5 +1,4 @@
-import type { AudioTake, GenerationMode, PriceUnit } from "@/components/studio/types";
-import { mediaByIds } from "@/mocks/media";
+import type { GenerationMode, PriceUnit } from "@/components/studio/types";
 
 export const ASPECT_RATIOS = [
   { value: "16:9", label: "Landscape", shape: "h-2.25 w-4" },
@@ -10,11 +9,6 @@ export const ASPECT_RATIOS = [
   { value: "21:9", label: "Cinema", shape: "h-1.75 w-4.5" },
 ];
 
-export const OFFERINGS_URL = "/api/offerings";
-
-/** Warm the catalog once the app is idle, with a fallback for older browsers. */
-export const OFFERINGS_IDLE_TIMEOUT_MS = 2000;
-export const OFFERINGS_IDLE_FALLBACK_MS = 1200;
 export const QUOTE_URL = "/api/pricing/quote";
 export const QUOTE_KIND = "create";
 export const MICROS_PER_USD = 1_000_000;
@@ -22,22 +16,6 @@ export const PRICE_UNIT_SUFFIX: Record<PriceUnit, string> = {
   per_second: "/s",
   per_image: "/image",
 };
-
-export const VIDEO_TAKES = mediaByIds(["09", "07", "14", "16"]);
-export const IMAGE_TAKES = mediaByIds(["05", "10", "17", "18"]);
-
-const AUDIO_TAKE_SEEDS = [
-  { title: "Neon Alley VO", poster: "/images/shibuya.png", duration: "0:12", createdAt: "4 min ago" },
-  { title: "Orange Room Score", poster: "/videos/orange-room/poster.jpg", duration: "0:30", createdAt: "22 min ago" },
-  { title: "Last Light Ambience", poster: "/images/freediver.png", duration: "0:18", createdAt: "1 hr ago" },
-  { title: "Marco Valdez Theme", poster: "/images/marco-valdez.png", duration: "0:24", createdAt: "3 hr ago" },
-];
-
-export const AUDIO_TAKES: AudioTake[] = AUDIO_TAKE_SEEDS.map((take, index) => ({
-  id: `audio-${index + 1}`,
-  kind: "audio",
-  ...take,
-}));
 
 export const STARTER_PROMPTS: Record<GenerationMode, string> = {
   video:
@@ -53,6 +31,8 @@ export const SKELETON_SURFACE = "rounded-lg border border-white/7 bg-white/1.5";
 export const SKELETON_SLOTS = { aspects: 6, takes: 4, facts: 3 };
 export const DURATION_SPOKEN_UNIT = "seconds";
 export const ZERO_WIDTH_SPACE = "\u200b";
+
+export const GENERATION_MODES: readonly GenerationMode[] = ["video", "image", "audio"];
 
 export const STUDIO_LABELS: Record<GenerationMode, string> = {
   video: "Video Studio",
@@ -139,6 +119,8 @@ export const STUDIO_COPY = {
     reserved: "reserved.",
   },
 };
+
+export const STUDIO_PREVIEW_SIZES = "(max-width: 1024px) 100vw, 900px";
 
 export const STUDIO_FRAME_CLASSES: Record<string, string> = {
   "16:9":

@@ -1,8 +1,5 @@
 import type { Transition } from "motion/react";
-import { mediaByIds } from "@/mocks/media";
 import type { LoginErrors } from "./types";
-
-export const loginThumbnails = mediaByIds(["02", "16", "11"]);
 
 export const CODE_LENGTH = 6;
 export const MAX_CODE_ATTEMPTS = 5;
@@ -41,8 +38,6 @@ export const CODE_BUSY_TONE = {
   backgroundColor: "rgba(116, 240, 28, 0.16)",
   boxShadow: "0 0 22px rgba(116, 240, 28, 0.24)",
 };
-
-export const loginHeroId = "09";
 
 export const loginErrors: LoginErrors = {
   callback: "Sign-in could not be completed. Try again.",

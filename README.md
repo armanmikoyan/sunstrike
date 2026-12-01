@@ -4,10 +4,8 @@ A dark-studio generative media interface. Generate cinematic video and stills
 from a prompt, pay as you go, and keep every frame.
 
 This is an npm-workspace monorepo. `apps/lab` is the Next.js App Router
-frontend, with every route, shell and studio screen built on the demo rows in
-`apps/lab/src/mocks`. `apps/engine` is the modular-monolith backend. The rest of
-the API is scaffolded, so no live product data serves the UI yet; prices, media
-and generation results are simulated.
+frontend; its pages read the engine on the server. `apps/engine` is the
+modular-monolith backend.
 
 Start with [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the repository shape and
 rules, [`ROADMAP.md`](./ROADMAP.md) for remaining work,

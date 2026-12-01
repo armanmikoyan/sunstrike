@@ -1,6 +1,6 @@
 import type { MediaItem } from "@/components/media-card/types";
-import { EXPLORE_GAP } from "./constants";
-import type { ExploreWallColumn, ExploreWallLayout, ExploreWallTile } from "./types";
+import { EXPLORE_GAP, EXPLORE_ROW_HEIGHT_MAX, EXPLORE_ROW_HEIGHT_MIN, EXPLORE_ROW_HEIGHT_RATIO } from "./constants";
+import type { ExploreGridLayout, ExploreGridTile } from "./types";
 
 export function aspectRatio(aspect: string): number {
   const [width, height] = aspect.split("/").map((part) => Number.parseFloat(part.trim()));
@@ -12,57 +12,72 @@ export function aspectRatio(aspect: string): number {
   return width / height;
 }
 
-export function columnCountFor(viewportWidth: number): number {
-  if (viewportWidth >= 1536) return 6;
-  if (viewportWidth >= 1280) return 5;
-  if (viewportWidth >= 1024) return 4;
-  if (viewportWidth >= 640) return 3;
-  return 2;
+/** One row height for the whole wall, scaled down on narrow screens. */
+export function rowHeightFor(containerWidth: number): number {
+  const preferred = containerWidth / EXPLORE_ROW_HEIGHT_RATIO;
+
+  return Math.round(Math.min(EXPLORE_ROW_HEIGHT_MAX, Math.max(EXPLORE_ROW_HEIGHT_MIN, preferred)));
 }
 
-export function layoutWall(
+/** The height a row needs to span `containerWidth` exactly, keeping every aspect ratio. */
+export function justifiedHeight(containerWidth: number, tileCount: number, aspectSum: number): number {
+  if (aspectSum <= 0) return 0;
+
+  return (containerWidth - EXPLORE_GAP * Math.max(0, tileCount - 1)) / aspectSum;
+}
+
+/**
+ * Justified rows: frames are added to a row until it is narrow enough to span
+ * the container at the target height. Every full row fills the width exactly,
+ * so the wall reads left to right, then top to bottom, with no gaps.
+ */
+export function layoutGrid(
   items: readonly MediaItem[],
   containerWidth: number,
-  columnCount: number,
-): ExploreWallLayout {
-  if (containerWidth <= 0 || columnCount <= 0) {
-    return { columns: [], columnWidth: 0, height: 0 };
+  targetHeight: number,
+): ExploreGridLayout {
+  if (containerWidth <= 0 || targetHeight <= 0 || items.length === 0) {
+    return { tiles: [], height: 0 };
   }
 
-  const columnWidth = (containerWidth - EXPLORE_GAP * (columnCount - 1)) / columnCount;
-  const columns: ExploreWallTile[][] = Array.from({ length: columnCount }, () => []);
-  const heights = Array.from({ length: columnCount }, () => 0);
+  const rows: { item: MediaItem; aspect: number }[][] = [];
+  let row: { item: MediaItem; aspect: number }[] = [];
+  let aspectSum = 0;
 
   for (const item of items) {
-    const height = columnWidth / aspectRatio(item.aspect);
-    let target = 0;
+    const aspect = aspectRatio(item.aspect);
+    row.push({ item, aspect });
+    aspectSum += aspect;
 
-    for (let index = 1; index < columnCount; index++) {
-      if (heights[index] < heights[target]) target = index;
+    if (justifiedHeight(containerWidth, row.length, aspectSum) <= targetHeight) {
+      rows.push(row);
+      row = [];
+      aspectSum = 0;
     }
-
-    columns[target].push({ item, height });
-    heights[target] += height + EXPLORE_GAP;
   }
 
-  const contentHeights = columns.map((tiles) => {
-    const total = tiles.reduce((sum, tile) => sum + tile.height, 0);
+  if (row.length > 0) rows.push(row);
 
-    return total + EXPLORE_GAP * Math.max(0, tiles.length - 1);
-  });
-  const height = Math.max(0, ...contentHeights);
-  const filled: ExploreWallColumn[] = columns
-    .map((tiles, index) => {
-      if (tiles.length === 0) return { tiles };
+  const tiles: ExploreGridTile[] = [];
+  let top = 0;
 
-      const extra = height - contentHeights[index];
-      if (extra <= 0) return { tiles };
+  for (const entries of rows) {
+    const rowAspectSum = entries.reduce((total, entry) => total + entry.aspect, 0);
+    const natural = justifiedHeight(containerWidth, entries.length, rowAspectSum);
+    // The trailing row is usually short; cap it, then widen its frames to still reach the edge.
+    const capped = Math.min(natural, targetHeight * 1.5);
+    const stretched = entries.length > 1 && capped < natural;
+    const scale = stretched ? (containerWidth - EXPLORE_GAP * (entries.length - 1)) / (rowAspectSum * capped) : 1;
+    let left = 0;
 
-      const bump = extra / tiles.length;
+    for (const entry of entries) {
+      const width = entry.aspect * capped * scale;
+      tiles.push({ item: entry.item, left, top, width, height: capped });
+      left += width + EXPLORE_GAP;
+    }
 
-      return { tiles: tiles.map((tile) => ({ ...tile, height: tile.height + bump })) };
-    })
-    .filter((column) => column.tiles.length > 0);
+    top += capped + EXPLORE_GAP;
+  }
 
-  return { columns: filled, columnWidth, height };
+  return { tiles, height: Math.max(0, top - EXPLORE_GAP) };
 }

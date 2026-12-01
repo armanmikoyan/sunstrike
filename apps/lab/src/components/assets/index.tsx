@@ -2,19 +2,18 @@
 
 import { useRef, useState } from "react";
 import { PageShell } from "@/ui/page-shell";
-import { assetItems } from "@/mocks/media";
 import { AssetsDropZone } from "./assets-drop-zone";
 import { AssetsGrid } from "./assets-grid";
 import { AssetsHeader } from "./assets-header";
 import { AssetsToolbar } from "./assets-toolbar";
 import { filterMedia } from "@/components/media-card/utils";
-import type { MediaFilter } from "@/components/media-card/types";
+import type { MediaFilter, MediaItem } from "@/components/media-card/types";
 
-export function Assets() {
+export function Assets({ assets = [] }: { assets?: MediaItem[] }) {
   const [filter, setFilter] = useState<MediaFilter>("all");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const visible = filterMedia(assetItems, filter);
+  const visible = filterMedia(assets, filter);
 
   return (
     <PageShell>

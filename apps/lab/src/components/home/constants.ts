@@ -1,30 +1,58 @@
-import { mediaByIds } from "@/mocks/media";
-
 export const PRICING_POINTS = ["No subscription", "Balance never expires", "Cost shown up front"];
 
-export const PRICING_MOSAIC_TILES = [
-  {
-    id: "01",
-    label: "16:9",
-    span: "col-span-2 row-span-2 lg:col-span-6 lg:row-span-2",
-  },
-  { id: "05", label: "3:4", span: "col-span-1 lg:col-span-3 lg:row-span-2" },
-  { id: "08", label: "1:1", span: "col-span-1 lg:col-span-3" },
-  { id: "10", label: "4:3", span: "col-span-1 lg:col-span-3" },
-  { id: "12", label: "9:16", span: "col-span-1 lg:col-span-2 lg:row-span-2" },
-  { id: "15", label: "21:9", span: "col-span-1 lg:col-span-4" },
-  { id: "17", label: "3:4", span: "col-span-1 lg:col-span-3 lg:row-span-2" },
-  { id: "18", label: "1:1", span: "col-span-1 lg:col-span-3" },
-  { id: "02", label: "16:9", span: "col-span-1 lg:col-span-4" },
-  { id: "07", label: "4:3", span: "col-span-2 lg:col-span-3" },
+/** Eight-cell image mosaic: two tall rails, a wide top band, and a three-up base. */
+export const IMAGE_GRID_CELLS = [
+  "lg:col-start-1 lg:row-start-1 lg:col-span-3 lg:row-span-7",
+  "lg:col-start-4 lg:row-start-1 lg:col-span-6 lg:row-span-4",
+  "lg:col-start-10 lg:row-start-1 lg:col-span-3 lg:row-span-7",
+  "lg:col-start-4 lg:row-start-5 lg:col-span-3 lg:row-span-3",
+  "lg:col-start-7 lg:row-start-5 lg:col-span-3 lg:row-span-3",
+  "lg:col-start-1 lg:row-start-8 lg:col-span-4 lg:row-span-3",
+  "lg:col-start-5 lg:row-start-8 lg:col-span-4 lg:row-span-3",
+  "lg:col-start-9 lg:row-start-8 lg:col-span-4 lg:row-span-3",
+];
+
+export const VIDEO_GRID_CELLS = [
+  "lg:col-start-3 lg:row-start-5 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-1 lg:row-start-5 lg:col-span-2 lg:row-span-7",
+  "lg:col-start-1 lg:row-start-1 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-5 lg:row-start-15 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-3 lg:row-start-19 lg:col-span-3 lg:row-span-3",
+  "lg:col-start-3 lg:row-start-1 lg:col-span-4 lg:row-span-4",
+  "lg:col-start-7 lg:row-start-1 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-7 lg:row-start-5 lg:col-span-2 lg:row-span-7",
+  "lg:col-start-3 lg:row-start-9 lg:col-span-4 lg:row-span-3",
+  "lg:col-start-5 lg:row-start-5 lg:col-span-2 lg:row-span-4",
+];
+
+/** Twelve-cell pricing mosaic filling the same 8 × 11 canvas on one medium. */
+export const PRICING_GRID_CELLS = [
+  "lg:col-start-3 lg:row-start-4 lg:col-span-2 lg:row-span-3",
+  "lg:col-start-1 lg:row-start-5 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-1 lg:row-start-1 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-7 lg:row-start-1 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-7 lg:row-start-5 lg:col-span-2 lg:row-span-4",
+  "lg:col-start-5 lg:row-start-4 lg:col-span-2 lg:row-span-3",
+  "lg:col-start-5 lg:row-start-1 lg:col-span-2 lg:row-span-3",
+  "lg:col-start-7 lg:row-start-9 lg:col-span-2 lg:row-span-3",
+  "lg:col-start-1 lg:row-start-9 lg:col-span-2 lg:row-span-3",
+  "lg:col-start-3 lg:row-start-1 lg:col-span-2 lg:row-span-3",
+  "lg:col-start-3 lg:row-start-7 lg:col-span-2 lg:row-span-5",
+  "lg:col-start-5 lg:row-start-7 lg:col-span-2 lg:row-span-5",
 ];
 
 export const HOME_COPY = {
-  gallery: {
+  images: {
     titleBefore: "Explore the inside of every ",
     titleAccent: "frame",
     description: "See the prompt, model, and settings behind each piece.",
     action: "Open gallery",
+  },
+  videos: {
+    titleBefore: "Every frame finds its ",
+    titleAccent: "shape",
+    description: "Motion across every ratio, without rebuilding the shot.",
+    action: "Explore more",
   },
   pricing: {
     titleBefore: "Pay for the ",
@@ -34,10 +62,6 @@ export const HOME_COPY = {
       "Top up once and spend the balance across every image and video model. No monthly plan, no seat minimum, and nothing expires.",
     primaryAction: "See pricing",
     secondaryAction: "Billing dashboard",
-    resultsTitle: "Results, priced up front",
-    resultsDescription: "A few outputs across every ratio, with the cost shown.",
-    resultsAction: "Open gallery",
+    action: "Open gallery",
   },
 };
-
-export const FEATURED = mediaByIds(["02", "09", "14", "17"]);

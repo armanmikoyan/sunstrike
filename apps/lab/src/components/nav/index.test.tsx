@@ -1,14 +1,17 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { testMediaItems, testNotifications } from "@/test/fixtures";
 import { TopNav } from ".";
+import { MEGA_MENUS } from "./constants";
+import type { SerializedMegaMenu } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
-import { routerMock } from "~/vitest.setup";
+import { markNotificationReadMock, routerMock } from "~/vitest.setup";
 
 function renderTopNav(onOpenMenu = vi.fn()) {
   const utils = render(
     <TooltipProvider>
-      <TopNav onOpenMenu={onOpenMenu} />
+      <TopNav onOpenMenu={onOpenMenu} balance={10.54} notifications={testNotifications} />
     </TooltipProvider>,
   );
   return { ...utils, onOpenMenu };
@@ -36,6 +39,23 @@ describe("top nav", () => {
     fireEvent.mouseEnter(image.parentElement as HTMLElement);
 
     expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
+  });
+
+  it("renders the preview stills from the hydrated menus", () => {
+    const menus: SerializedMegaMenu[] = MEGA_MENUS.map((menu) => ({
+      ...menu,
+      features: menu.features.map(({ name, description, href }) => ({ name, description, href, icon: "image" })),
+      previews: [testMediaItems[0]],
+    }));
+
+    render(
+      <TooltipProvider>
+        <TopNav onOpenMenu={vi.fn()} menus={menus} />
+      </TooltipProvider>,
+    );
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+
+    expect(screen.getAllByRole("link", { name: /Motion Clip 01/ })).toHaveLength(1);
   });
 
   it("cross-fades to the next menu in place, one menu at a time", () => {
@@ -127,16 +147,31 @@ describe("nav search", () => {
 });
 
 describe("notifications", () => {
-  it("opens a panel listing generation notifications", async () => {
+  it("opens a panel listing generation notifications and marks one read on select", async () => {
     renderTopNav();
     await userEvent.click(screen.getByRole("button", { name: "Notifications" }));
 
     const panel = await screen.findByRole("menu");
     expect(within(panel).getAllByText("Generation ready").length).toBeGreaterThan(0);
-    for (const item of within(panel).getAllByRole("menuitem", {
+    const items = within(panel).getAllByRole("menuitem", {
       name: /Generation (ready|failed)/i,
-    })) {
+    });
+    for (const item of items) {
       expect(item).toHaveAttribute("href", "/library");
     }
+
+    await userEvent.click(items[0]);
+    expect(markNotificationReadMock).toHaveBeenCalledWith("ntf_1");
+  });
+
+  it("shows an empty message when there are no notifications", async () => {
+    render(
+      <TooltipProvider>
+        <TopNav onOpenMenu={vi.fn()} balance={0} notifications={[]} />
+      </TooltipProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Notifications" }));
+
+    expect(await screen.findByText("You're all caught up.")).toBeInTheDocument();
   });
 });

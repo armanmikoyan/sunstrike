@@ -14,8 +14,3 @@ export type AuthSession = {
   expiresAt: number;
   user: SessionUser;
 };
-
-export type SessionTokens = {
-  accessToken: string | null;
-  refreshToken: string | null;
-};

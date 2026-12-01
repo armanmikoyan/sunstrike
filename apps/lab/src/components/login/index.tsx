@@ -12,14 +12,14 @@ import { LoginHero } from "./login-hero";
 import { LoginOAuthButtons } from "./login-oauth-buttons";
 import type { LoginProps } from "./types";
 
-export function Login({ next, initialError }: LoginProps) {
+export function Login({ next, initialError, hero = null, thumbnails = [] }: LoginProps) {
   const login = useLogin(next, initialError);
   const reduceMotion = useReducedMotion();
   const swap = reduceMotion ? { duration: 0 } : STEP_SWAP;
 
   return (
     <main className="min-h-screen lg:grid lg:grid-cols-[1.08fr_1fr]">
-      <LoginHero />
+      <LoginHero hero={hero} thumbnails={thumbnails} />
 
       <section className="flex min-h-screen flex-col">
         <div className="flex items-center justify-between p-5 lg:hidden">

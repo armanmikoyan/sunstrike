@@ -1,4 +1,5 @@
 import type { ElementType, ReactElement, ReactNode, RefObject } from "react";
+import type { SiteSidebarEntry } from "@/components/site/types";
 
 export type SidebarItemProps = {
   label: string;
@@ -23,6 +24,9 @@ export type AccountMenuProps = {
   align: "start" | "end";
   email: string | null;
   avatarUrl?: string | null;
+  balance?: number;
+  balanceSlot?: ReactNode;
+  accountLinks?: NavLink[];
   onSignOut: () => void;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
@@ -39,9 +43,13 @@ export type AccountRowLabelProps = {
   visible?: boolean;
 };
 
-export type SidebarProps = Pick<SidebarToggleProps, "expanded" | "onToggle">;
+export type SidebarProps = Pick<SidebarToggleProps, "expanded" | "onToggle"> & {
+  config?: SiteSidebarEntry | null;
+  balance?: number;
+  balanceSlot?: ReactNode;
+};
 
-export type SidebarBodyProps = Pick<SidebarProps, "expanded"> & {
+export type SidebarBodyProps = Pick<SidebarProps, "expanded" | "config" | "balance" | "balanceSlot"> & {
   showToggle?: boolean;
   onNavigate?: () => void;
   inlineAccount?: boolean;
@@ -51,6 +59,9 @@ export type MobileSidebarProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   returnFocusRef?: RefObject<HTMLButtonElement | null>;
+  config?: SiteSidebarEntry | null;
+  balance?: number;
+  balanceSlot?: ReactNode;
 };
 
 export type NavLink = Pick<SidebarItemProps, "label" | "href" | "icon" | "iconClassName">;
@@ -83,18 +94,31 @@ export type SidebarLinksProps = {
 
 export type SidebarInlineAccountProps = {
   onNavigate?: () => void;
+  balance?: number;
+  balanceSlot?: ReactNode;
+  accountLinks?: NavLink[];
 };
 
 export type SidebarInlinePaneProps = {
   pending: boolean;
+  balance?: number;
+  balanceSlot?: ReactNode;
+  accountLinks?: NavLink[];
   onNavigate?: () => void;
   onSignOut: () => void;
 };
 
-export type SidebarAccountTriggerProps = SidebarExpandedState;
+export type SidebarAccountTriggerProps = SidebarExpandedState & {
+  balance?: number;
+  balanceSlot?: ReactNode;
+  accountLinks?: NavLink[];
+};
 
 export type MobileSidebarPanelProps = {
   panelRef: RefObject<HTMLDivElement | null>;
   overlayRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
+  config?: SiteSidebarEntry | null;
+  balance?: number;
+  balanceSlot?: ReactNode;
 };

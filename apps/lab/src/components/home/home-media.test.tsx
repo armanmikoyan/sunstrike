@@ -1,0 +1,32 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { testMediaItems } from "@/test/fixtures";
+import { HomeMediaTile } from "./home-media-tile";
+
+const videoItem = testMediaItems.find((item) => item.kind === "video")!;
+const imageItem = testMediaItems.find((item) => item.kind === "image")!;
+
+describe("home media tile", () => {
+  it("labels a video and shows its cost when asked", () => {
+    render(<HomeMediaTile item={videoItem} showCost compact showBadges />);
+
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/create/video");
+    expect(screen.getByText("Video")).toBeInTheDocument();
+    expect(screen.getByText(/^\$\d\.\d{2}$/)).toBeInTheDocument();
+  });
+
+  it("labels a still and omits the cost by default", () => {
+    render(<HomeMediaTile item={imageItem} showBadges />);
+
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/create/image");
+    expect(screen.getByText("Image")).toBeInTheDocument();
+    expect(screen.queryByText(/^\$\d\.\d{2}$/)).not.toBeInTheDocument();
+  });
+
+  it("keeps every tile in a section on one forced ratio", () => {
+    render(<HomeMediaTile item={videoItem} ratio="3 / 4" showBadges />);
+
+    expect(screen.getByRole("link")).toHaveStyle({ aspectRatio: "3 / 4" });
+    expect(screen.getByText("3:4")).toBeInTheDocument();
+  });
+});

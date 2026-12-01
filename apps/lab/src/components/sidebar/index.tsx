@@ -5,7 +5,7 @@ import { SidebarBody } from "./sidebar-body";
 import { SidebarToggle } from "./sidebar-toggle";
 import type { SidebarProps } from "./types";
 
-export function Sidebar({ expanded, onToggle }: SidebarProps) {
+export function Sidebar({ expanded, onToggle, config, balance = 0, balanceSlot }: SidebarProps) {
   return (
     <div className="sticky top-0 z-50 hidden h-screen shrink-0 lg:block">
       <aside
@@ -14,7 +14,7 @@ export function Sidebar({ expanded, onToggle }: SidebarProps) {
           expanded ? "w-46" : "w-14.25",
         )}
       >
-        <SidebarBody expanded={expanded} />
+        <SidebarBody expanded={expanded} config={config} balance={balance} balanceSlot={balanceSlot} />
       </aside>
       <SidebarToggle expanded={expanded} onToggle={onToggle} />
     </div>

@@ -1,26 +1,25 @@
 "use client";
 
 import { Search } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { MediaCard } from "@/components/media-card";
-import { Button } from "@/ui/button";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+import { INSTANT_TRANSITION, LAYOUT_SPRING } from "@/motion/constants";
 import { PresenceList } from "@/motion/presence-list";
-import {
-  EXPLORE_FALLBACK_CLASS,
-  EXPLORE_GAP,
-  EXPLORE_RESULTS_COPY,
-  EXPLORE_TILE_CLASS,
-  EXPLORE_WALL_CLASS,
-} from "./constants";
-import { useExploreWall } from "./hooks";
+import { EXPLORE_FALLBACK_CLASS, EXPLORE_RESULTS_COPY, EXPLORE_TILE_CLASS, EXPLORE_WALL_CLASS } from "./constants";
+import { useExploreGrid } from "./hooks";
 import type { ExploreGalleryProps } from "./types";
 
-export function ExploreResults({ gallery: { filtered, kind, setKind, setQuery } }: ExploreGalleryProps) {
-  const { ref, layout } = useExploreWall(filtered);
-  const justified = layout.columns.length > 0;
-  const heights = new Map(
-    layout.columns.flatMap((column) => column.tiles.map((tile) => [tile.item.id, tile.height] as const)),
-  );
+export function ExploreResults({
+  gallery: { filtered, visible, hasMore, loadMore, kind, setKind, setQuery },
+}: ExploreGalleryProps) {
+  const { ref, layout } = useExploreGrid(visible);
+  const reduceMotion = useReducedMotion();
+  const sentinelRef = useInfiniteScroll(loadMore, { enabled: hasMore });
+  const justified = layout.tiles.length > 0;
+  const placements = new Map(layout.tiles.map((tile) => [tile.item.id, tile] as const));
 
   return (
     <div ref={ref} className="pt-6">
@@ -32,28 +31,32 @@ export function ExploreResults({ gallery: { filtered, kind, setKind, setQuery } 
       </div>
 
       {filtered.length ? (
-        <div
-          className={justified ? EXPLORE_WALL_CLASS : EXPLORE_FALLBACK_CLASS}
-          style={justified ? { gap: EXPLORE_GAP } : undefined}
-        >
-          {justified ? (
-            layout.columns.map((column, index) => (
-              <div key={index} className="flex flex-col" style={{ width: layout.columnWidth, gap: EXPLORE_GAP }}>
-                <PresenceList
-                  items={column.tiles.map((tile) => tile.item)}
-                  itemClassName="shrink-0"
-                  itemStyle={(item) => ({ height: heights.get(item.id) })}
-                >
-                  {(item) => <MediaCard item={item} fill className={EXPLORE_TILE_CLASS} />}
-                </PresenceList>
-              </div>
-            ))
-          ) : (
-            <PresenceList items={filtered} itemClassName="mb-3 break-inside-avoid">
+        justified ? (
+          <motion.div
+            initial={false}
+            animate={{ height: layout.height }}
+            transition={reduceMotion ? INSTANT_TRANSITION : LAYOUT_SPRING}
+            className={EXPLORE_WALL_CLASS}
+          >
+            <PresenceList
+              items={layout.tiles.map((tile) => tile.item)}
+              itemClassName="absolute"
+              itemStyle={(item) => {
+                const placement = placements.get(item.id);
+
+                return placement ?? { left: 0, top: 0, width: 0, height: 0 };
+              }}
+            >
+              {(item) => <MediaCard item={item} fill className={EXPLORE_TILE_CLASS} />}
+            </PresenceList>
+          </motion.div>
+        ) : (
+          <div className={EXPLORE_FALLBACK_CLASS}>
+            <PresenceList items={visible} itemClassName="mb-3 break-inside-avoid">
               {(item) => <MediaCard item={item} aspect={item.aspect} />}
             </PresenceList>
-          )}
-        </div>
+          </div>
+        )
       ) : (
         <EmptyState
           icon={Search}
@@ -74,16 +77,7 @@ export function ExploreResults({ gallery: { filtered, kind, setKind, setQuery } 
         />
       )}
 
-      {filtered.length ? (
-        <div className="mt-6 flex justify-center">
-          <Button
-            variant="outline"
-            className="h-10 border-white/8 bg-white/1.5 px-5 text-muted-foreground hover:bg-white/5 hover:text-foreground lg:h-9"
-          >
-            {EXPLORE_RESULTS_COPY.loadMore}
-          </Button>
-        </div>
-      ) : null}
+      {filtered.length ? <div ref={sentinelRef} aria-hidden className="h-10 w-full" /> : null}
     </div>
   );
 }

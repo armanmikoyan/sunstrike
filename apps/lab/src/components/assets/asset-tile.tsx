@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
+import { MediaStill } from "@/components/media-still";
 import { ASSETS_COPY } from "./constants";
 import type { AssetTileProps } from "./types";
 
@@ -7,14 +7,13 @@ export function AssetTile({ asset }: AssetTileProps) {
   const extension = asset.kind === "video" ? "mp4" : "jpg";
 
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-white/7 bg-secondary">
+    <div className="group relative overflow-hidden rounded-lg border border-white/7">
       <div className="relative aspect-square">
-        <Image
-          src={asset.poster}
+        <MediaStill
+          item={asset}
           alt={asset.title}
-          fill
           sizes="200px"
-          className="object-cover opacity-90 transition-opacity duration-300 group-hover:opacity-100"
+          className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/5" />
         <MediaKindBadge kind={asset.kind} className="absolute left-2 top-2" />

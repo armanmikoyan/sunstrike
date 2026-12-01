@@ -1,5 +1,7 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import type { LucideIcon } from "lucide-react";
+import type { MediaItem } from "@/components/media-card/types";
+import type { SiteNavFeatureSeed } from "@/components/site/types";
 import type { useMegaMenu } from "./hooks";
 
 export type OnCloseProps = {
@@ -21,6 +23,18 @@ export type MenuFeature = {
   icon: LucideIcon;
 };
 
+export type SerializedMegaMenu = {
+  key: string;
+  label: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  href: string;
+  cta: string;
+  features: SiteNavFeatureSeed[];
+  previews: MediaItem[];
+};
+
 export type MegaMenu = {
   key: string;
   label: string;
@@ -30,7 +44,7 @@ export type MegaMenu = {
   href: string;
   cta: string;
   features: MenuFeature[];
-  previews: string[];
+  previews: MediaItem[];
 };
 
 export type MegaMenuCloseProps = {
@@ -39,6 +53,7 @@ export type MegaMenuCloseProps = {
 };
 
 export type MegaMenuPanelProps = MegaMenuCloseProps & {
+  menus: MegaMenu[];
   left: number;
   width: number;
 };
@@ -46,6 +61,10 @@ export type MegaMenuPanelProps = MegaMenuCloseProps & {
 export type TopNavProps = {
   onOpenMenu: () => void;
   menuButtonRef?: Ref<HTMLButtonElement>;
+  menus?: SerializedMegaMenu[];
+  balance?: number;
+  notifications?: Notification[];
+  sessionSlot?: ReactNode;
 };
 
 export type MegaMenuIntroProps = MegaMenuCloseProps;
@@ -55,7 +74,7 @@ export type MegaMenuFeaturesProps = OnCloseProps & {
 };
 
 export type MegaMenuPreviewsProps = OnCloseProps & {
-  previews: string[];
+  previews: MediaItem[];
 };
 
 export type MegaMenuFooterProps = OnCloseProps;
@@ -63,5 +82,6 @@ export type MegaMenuFooterProps = OnCloseProps;
 export type MegaMenuControls = ReturnType<typeof useMegaMenu>;
 
 export type NavMenuLinksProps = {
+  menus: MegaMenu[];
   menu: MegaMenuControls;
 };

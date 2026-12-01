@@ -1,11 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import { Link } from "@/components/link";
 import { PanelLeft } from "lucide-react";
 import { BrandMark } from "@/components/brand";
 import { cn } from "cn";
-import { MEGA_MENUS, NAV_COPY } from "./constants";
-import { useMegaMenu } from "./hooks";
+import { NAV_COPY } from "./constants";
+import { hydrateMegaMenus, useMegaMenu } from "./hooks";
 import { MegaMenuPanel } from "./mega-menu-panel";
 import { NavBalance } from "./nav-balance";
 import { NavMenuLinks } from "./nav-menu-links";
@@ -13,9 +14,17 @@ import { NavNotifications } from "./nav-notifications";
 import { NavSearch } from "./nav-search";
 import type { TopNavProps } from "./types";
 
-export function TopNav({ onOpenMenu, menuButtonRef }: TopNavProps) {
-  const menu = useMegaMenu();
-  const activeMenu = MEGA_MENUS.find((item) => item.key === menu.openMenu) ?? null;
+export function TopNav({
+  onOpenMenu,
+  menuButtonRef,
+  menus: serialized,
+  balance = 0,
+  notifications = [],
+  sessionSlot,
+}: TopNavProps) {
+  const menus = useMemo(() => hydrateMegaMenus(serialized), [serialized]);
+  const menu = useMegaMenu(menus[0]?.key);
+  const activeMenu = menus.find((item) => item.key === menu.openMenu) ?? null;
 
   return (
     <>
@@ -45,18 +54,28 @@ export function TopNav({ onOpenMenu, menuButtonRef }: TopNavProps) {
             <BrandMark className="size-7 sm:size-8" />
           </Link>
 
-          <NavMenuLinks menu={menu} />
+          <NavMenuLinks menus={menus} menu={menu} />
 
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 lg:flex-none">
             <NavSearch />
-            <NavBalance />
-            <NavNotifications />
+            {sessionSlot ?? (
+              <>
+                <NavBalance balance={balance} />
+                <NavNotifications notifications={notifications} />
+              </>
+            )}
           </div>
         </div>
 
         {activeMenu ? (
           <div onMouseEnter={menu.cancelClose} onMouseLeave={menu.scheduleClose} className="hidden lg:block">
-            <MegaMenuPanel menu={activeMenu} onClose={menu.close} left={menu.panelLeft} width={menu.panelWidth} />
+            <MegaMenuPanel
+              menus={menus}
+              menu={activeMenu}
+              onClose={menu.close}
+              left={menu.panelLeft}
+              width={menu.panelWidth}
+            />
           </div>
         ) : null}
       </header>

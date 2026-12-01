@@ -15,7 +15,7 @@ export function StudioPreviewInfo({
   return (
     <div className="mx-auto mt-3 flex max-w-245 items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="truncate text-xs lg:text-[0.6875rem] font-medium">{active.title}</p>
+        <p className="truncate text-xs lg:text-[0.6875rem] font-medium">{active?.title ?? selectedModel.displayName}</p>
         <p className="mt-0.5 truncate text-xs lg:text-[0.6875rem] text-muted-foreground">
           {meta.filter(Boolean).join(" · ")} · <StudioCost cost={cost} />
         </p>

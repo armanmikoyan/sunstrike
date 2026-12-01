@@ -10,6 +10,26 @@ export type UsageTransaction = {
   status: string;
 };
 
+export type EngineBalance = {
+  availableMicros: number;
+  reservedMicros: number;
+  currency: string;
+};
+
+export type EngineTransactionType = "top_up" | "reserve" | "capture" | "release" | "refund";
+
+export type EngineTransaction = {
+  id: string;
+  generationId: string | null;
+  type: EngineTransactionType;
+  amountMicros: number;
+  createdAt: string;
+};
+
+export type TransactionDisplay = Pick<UsageTransaction, "kind" | "title" | "status"> & {
+  credit: boolean;
+};
+
 export type UsageTransactionRowProps = {
   transaction: UsageTransaction;
 };

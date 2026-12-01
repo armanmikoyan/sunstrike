@@ -6,14 +6,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
 import { useHoverIndicator } from "@/hooks/use-hover-indicator";
 import { INSTANT_TRANSITION, LAYOUT_SPRING } from "@/motion/constants";
-import { MEGA_MENUS, NAV_COPY } from "./constants";
+import { NAV_COPY } from "./constants";
 import type { NavMenuLinksProps } from "./types";
 
-export function NavMenuLinks({ menu }: NavMenuLinksProps) {
+export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
   const { containerRef, indicator, show } = useHoverIndicator();
   const reduceMotion = useReducedMotion();
   const pathname = usePathname();
-  const activeKey = MEGA_MENUS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
+  const activeKey = menus.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.key;
   const move = indicator.instant ? INSTANT_TRANSITION : LAYOUT_SPRING;
 
   return (
@@ -38,7 +38,7 @@ export function NavMenuLinks({ menu }: NavMenuLinksProps) {
           transition={reduceMotion ? INSTANT_TRANSITION : { x: move, width: move, opacity: { duration: 0.2 } }}
           className="pointer-events-none absolute top-1/2 left-0 h-8 rounded-lg bg-white/5"
         />
-        {MEGA_MENUS.map((item) => {
+        {menus.map((item) => {
           const open = menu.openMenu === item.key;
           const selected = item.key === activeKey;
           return (

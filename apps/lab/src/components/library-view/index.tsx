@@ -4,14 +4,16 @@ import { Search } from "lucide-react";
 import { EmptyState } from "@/ui/empty-state";
 import { MediaCard } from "@/components/media-card";
 import { MEDIA_FILTER_OPTIONS } from "@/components/media-card/constants";
+import type { MediaItem } from "@/components/media-card/types";
 import { SearchInput } from "@/ui/search-input";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { PresenceList } from "@/motion/presence-list";
-import { LIBRARY_ITEMS, LIBRARY_VIEW_COPY } from "./constants";
+import { LIBRARY_VIEW_COPY } from "./constants";
 import { useLibraryView } from "./hooks";
 
-export function LibraryView() {
-  const { tab, setTab, query, setQuery, filtered } = useLibraryView();
+export function LibraryView({ items = [] }: { items?: MediaItem[] }) {
+  const { tab, setTab, query, setQuery, filtered } = useLibraryView(items);
+
   return (
     <div className="mt-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -45,8 +47,7 @@ export function LibraryView() {
       ) : null}
 
       <p className="mt-5 text-center text-xs lg:text-[0.6875rem] text-muted-foreground">
-        {LIBRARY_VIEW_COPY.showing} {filtered.length} {LIBRARY_VIEW_COPY.of} {LIBRARY_ITEMS.length}{" "}
-        {LIBRARY_VIEW_COPY.frames}
+        {LIBRARY_VIEW_COPY.showing} {filtered.length} {LIBRARY_VIEW_COPY.of} {items.length} {LIBRARY_VIEW_COPY.frames}
       </p>
     </div>
   );

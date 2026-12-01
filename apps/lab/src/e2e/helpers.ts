@@ -1,9 +1,8 @@
 import { test as base, expect, type Page } from "@playwright/test";
-import { offeringsResponse, quoteResponse } from "../mocks/offerings";
+import { testQuoteResponse as quoteResponse } from "../test/fixtures";
 
 /** The e2e server runs without an engine, so engine-backed routes answer from the seeded fixture. */
 export async function stubEngine(page: Page) {
-  await page.route("**/api/offerings*", (route) => route.fulfill({ json: offeringsResponse }));
   await page.route("**/api/pricing/quote?*", (route) => {
     const quote = quoteResponse(new URL(route.request().url()).search);
 

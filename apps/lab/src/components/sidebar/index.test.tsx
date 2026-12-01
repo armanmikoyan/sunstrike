@@ -9,7 +9,7 @@ import { fetchMock, routerMock, setPathname } from "~/vitest.setup";
 function renderSidebar(expanded: boolean, onToggle: () => void = vi.fn()) {
   return render(
     <TooltipProvider>
-      <Sidebar expanded={expanded} onToggle={onToggle} />
+      <Sidebar expanded={expanded} onToggle={onToggle} balance={10.54} />
     </TooltipProvider>,
   );
 }
@@ -18,7 +18,7 @@ function renderDrawer(open = true) {
   const onOpenChange = vi.fn();
   const ui = (isOpen: boolean) => (
     <TooltipProvider>
-      <MobileSidebar open={isOpen} onOpenChange={onOpenChange} />
+      <MobileSidebar open={isOpen} onOpenChange={onOpenChange} balance={10.54} />
     </TooltipProvider>
   );
 

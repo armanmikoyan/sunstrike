@@ -1,9 +1,8 @@
 import { Link } from "@/components/link";
 import { Coins, Plus } from "lucide-react";
 import { formatUSD } from "@/components/pricing/utils";
-import { balance } from "@/mocks/billing";
 
-export function NavBalance() {
+export function NavBalance({ balance = 0 }: { balance?: number }) {
   return (
     <Link
       href="/settings/billing"

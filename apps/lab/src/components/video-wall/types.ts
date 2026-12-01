@@ -1,7 +1,13 @@
 import type { ComponentProps } from "react";
+import type { MediaItem } from "@/components/media-card/types";
+
+export type VideoWallProps = {
+  columns?: MediaItem[][];
+};
 
 export type VideoWallTileProps = {
-  id: string;
+  item: MediaItem;
   live: boolean;
   preload: ComponentProps<"video">["preload"];
+  priority?: boolean;
 };

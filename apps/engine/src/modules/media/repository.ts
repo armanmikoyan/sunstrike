@@ -35,6 +35,29 @@ export async function findById(id: string): Promise<MediaAsset | null> {
   return rows[0] ? mapAssetRow(rows[0]) : null;
 }
 
+/** A user's ready assets, newest first, starting after the asset a previous page ended on. */
+export async function listForOwner(ownerUserId: string, limit: number, afterId: string | null): Promise<MediaAsset[]> {
+  const rows = await query<AssetRow>(
+    `select ${columns}
+     from media_assets
+     where owner_user_id = $1
+       and completed_at is not null
+       and (
+         $3::uuid is null
+         or (created_at, id) < (
+           select previous.created_at, previous.id
+           from media_assets as previous
+           where previous.id = $3 and previous.owner_user_id = $1
+         )
+       )
+     order by created_at desc, id desc
+     limit $2`,
+    [ownerUserId, limit, afterId],
+  );
+
+  return rows.map(mapAssetRow);
+}
+
 /** Shared assets (no owner) whose upload has been checked. */
 export async function findSharedReady(ids: string[]): Promise<MediaAsset[]> {
   const rows = await query<AssetRow>(

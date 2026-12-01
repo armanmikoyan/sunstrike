@@ -1,11 +1,11 @@
 "use client";
 
-import { WALL_COLUMNS } from "./constants";
 import { wallColumnDuration } from "./utils";
 import { useWallLive } from "./hooks";
+import type { VideoWallProps } from "./types";
 import { VideoWallTile } from "./video-wall-tile";
 
-export function VideoWall() {
+export function VideoWall({ columns = [] }: VideoWallProps) {
   const live = useWallLive();
 
   return (
@@ -14,7 +14,7 @@ export function VideoWall() {
     <div aria-hidden className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0 flex justify-center">
         <div className="flex w-full min-w-180 gap-2 px-2">
-          {WALL_COLUMNS.map((column, columnIndex) => (
+          {columns.map((column, columnIndex) => (
             // `self-start` keeps the column at its content height: the loop
             // slides it exactly one repeat, and a stretched column would make
             // `-50%` shorter than the repeat and jump at the seam.
@@ -22,17 +22,18 @@ export function VideoWall() {
               key={columnIndex}
               className="wall-column flex w-1/5 flex-col self-start"
               style={{
-                animationDuration: `${wallColumnDuration(columnIndex)}s`,
+                animationDuration: `${wallColumnDuration(columnIndex, columns.length)}s`,
               }}
             >
               {[0, 1].map((repeat) => (
                 <div key={repeat} className="wall-column-group">
-                  {column.map((id, index) => (
+                  {column.map((item, index) => (
                     <VideoWallTile
-                      key={`${repeat}-${id}`}
-                      id={id}
+                      key={`${repeat}-${item.id}-${index}`}
+                      item={item}
                       live={live}
                       preload={columnIndex === 0 && index === 0 ? "auto" : "none"}
+                      priority={repeat === 0 && index === 0}
                     />
                   ))}
                 </div>

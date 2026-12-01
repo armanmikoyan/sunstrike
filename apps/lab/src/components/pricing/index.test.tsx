@@ -3,10 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "~/vitest.setup";
 import { Pricing } from ".";
+import { testModels } from "@/test/fixtures";
 
 describe("pricing", () => {
   it("opens on model rates billed by the second", () => {
-    renderWithProviders(<Pricing />);
+    renderWithProviders(<Pricing models={testModels} />);
 
     expect(
       screen.getByRole("heading", {
@@ -18,7 +19,7 @@ describe("pricing", () => {
   });
 
   it("filters the catalogue down to image models", async () => {
-    renderWithProviders(<Pricing />);
+    renderWithProviders(<Pricing models={testModels} />);
 
     await userEvent.click(screen.getByRole("tab", { name: "Image models" }));
 
@@ -28,7 +29,7 @@ describe("pricing", () => {
   });
 
   it("talks about balance and dollars, never credits", () => {
-    const { container } = renderWithProviders(<Pricing />);
+    const { container } = renderWithProviders(<Pricing models={testModels} />);
 
     expect(container.textContent).not.toMatch(/credit/i);
     expect(container.textContent).toMatch(/\$\d/);

@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import type { EngineAsset } from "./types";
+import { shortDate, toMediaItem } from "./utils";
+
+const asset: EngineAsset = {
+  id: "ast_1",
+  kind: "video",
+  contentType: "video/mp4",
+  width: 1920,
+  height: 1080,
+  durationMs: 5000,
+  aspectRatio: null,
+  createdAt: "2026-03-14T12:00:00.000Z",
+  url: "https://media.test/ast_1.mp4",
+};
+
+describe("shortDate", () => {
+  it("formats an ISO timestamp as month and day", () => {
+    expect(shortDate("2026-03-14T12:00:00.000Z")).toBe("Mar 14");
+  });
+});
+
+describe("toMediaItem", () => {
+  it("maps an uploaded asset to a card", () => {
+    expect(toMediaItem(asset)).toMatchObject({
+      id: "ast_1",
+      title: "Video upload",
+      prompt: "video/mp4",
+      kind: "video",
+      src: asset.url,
+      aspect: "1920 / 1080",
+      model: "Upload",
+      cost: 0,
+      createdAt: "Mar 14",
+    });
+  });
+
+  it("skips an asset without a URL", () => {
+    expect(toMediaItem({ ...asset, url: null })).toBeNull();
+  });
+});

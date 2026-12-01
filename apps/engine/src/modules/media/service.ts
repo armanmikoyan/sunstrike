@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { logger } from "@/infra/logger";
 import * as storage from "@/infra/storage";
+import type { PageQuery } from "@/shared/types";
 import {
   conflict,
   contentTooLarge,
   isoAfterSeconds,
   isUuid,
   notFound,
+  toPage,
   unprocessable,
   unsupportedMediaType,
 } from "@/shared/utils";
@@ -20,7 +22,7 @@ import {
   UPLOAD_URL_TTL_SECONDS,
 } from "./constants";
 import * as repository from "./repository";
-import type { AssetView, MediaAsset, OutputFile, UploadRequest, UploadTicket } from "./types";
+import type { AssetPage, AssetView, MediaAsset, OutputFile, UploadRequest, UploadTicket } from "./types";
 import {
   bucketFor,
   canView,
@@ -36,7 +38,12 @@ async function findAsset(assetId: string): Promise<MediaAsset | null> {
   return isUuid(assetId) ? repository.findById(assetId) : null;
 }
 
+/** A ready asset with a URL: the permanent public one when its bucket has it, else a signed one. */
 async function signedView(asset: MediaAsset, ttlSeconds = DOWNLOAD_URL_TTL_SECONDS): Promise<AssetView> {
+  const publicUrl = storage.publicObjectUrl(objectLocation(asset));
+
+  if (publicUrl) return toAssetView(asset, { url: publicUrl, expiresAt: null });
+
   const url = await storage.presignGetObject({ ...objectLocation(asset), expiresIn: ttlSeconds });
 
   return toAssetView(asset, { url, expiresAt: isoAfterSeconds(new Date(), ttlSeconds) });
@@ -98,6 +105,13 @@ export async function completeUpload(ownerUserId: string, assetId: string): Prom
   }
 
   return signedView(await repository.markCompleted(asset.id, stored.contentLength));
+}
+
+/** One page of the signed-in user's ready assets, newest first, each with a short-lived signed URL. */
+export async function listAssets(ownerUserId: string, query: PageQuery): Promise<AssetPage> {
+  const page = toPage(await repository.listForOwner(ownerUserId, query.limit + 1, query.cursor), query.limit);
+
+  return { assets: await Promise.all(page.items.map((asset) => signedView(asset))), nextCursor: page.nextCursor };
 }
 
 /** A ready asset with a short-lived URL; an owner also sees a pending upload, without one. */

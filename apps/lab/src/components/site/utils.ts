@@ -1,0 +1,113 @@
+import type { MediaItem } from "@/components/media-card/types";
+import { ENGINE_PATHS } from "@/lib/engine/constants";
+import type { AudioTake } from "@/components/studio/types";
+import type { SiteAsset, SiteAudioTakeSeed, SiteEntries, SiteMediaSeed } from "./types";
+
+/** The engine path for the given site entries. */
+export function sitePath(keys: readonly (keyof SiteEntries)[]): string {
+  return `${ENGINE_PATHS.site}?keys=${encodeURIComponent(keys.join(","))}`;
+}
+
+/** Convert a canonical ratio like `"9:16"` into CSS `aspect-ratio` (`"9 / 16"`). */
+export function cssAspectFor(asset: SiteAsset): string {
+  if (asset.aspectRatio && asset.aspectRatio.includes(":")) {
+    return asset.aspectRatio.replace(":", " / ");
+  }
+
+  if (asset.width && asset.height) return `${asset.width} / ${asset.height}`;
+
+  return "16 / 9";
+}
+
+/** Numeric width / height ratio used by masonry column balancing. */
+export function aspectRatioNumber(cssAspect: string): number {
+  const parts = cssAspect.split(/[/:]/).map((part) => Number.parseFloat(part.trim()));
+
+  if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1]) && parts[1] > 0) {
+    return parts[0] / parts[1];
+  }
+
+  return 1;
+}
+
+/** Canonical display badge for a CSS `aspect-ratio` string (`"9 / 16"` -> `"9:16"`). */
+export function aspectLabel(cssAspect: string): string {
+  return cssAspect.replace(/\s*\/\s*/, ":");
+}
+
+export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, SiteAsset>): MediaItem | null {
+  const main = assets[seed.assetId];
+  if (!main) return null;
+
+  const wall = seed.wallAssetId ? assets[seed.wallAssetId] : undefined;
+  const poster = seed.posterAssetId ? assets[seed.posterAssetId] : undefined;
+
+  return {
+    id: seed.id,
+    title: seed.title,
+    prompt: seed.prompt,
+    kind: seed.kind,
+    category: seed.category,
+    src: main.url,
+    wallSrc: wall?.url,
+    poster: poster?.url ?? (seed.kind === "image" ? main.url : undefined),
+    aspect: cssAspectFor(main),
+    model: seed.model,
+    cost: seed.cost,
+    duration: seed.duration,
+    createdAt: seed.createdAt,
+  };
+}
+
+export function resolveMediaItems(
+  seeds: readonly SiteMediaSeed[] | undefined,
+  assets: Record<string, SiteAsset>,
+): MediaItem[] {
+  if (!seeds) return [];
+
+  return seeds.map((seed) => resolveMediaItem(seed, assets)).filter((item): item is MediaItem => item !== null);
+}
+
+export function resolveAudioTakes(
+  seeds: readonly SiteAudioTakeSeed[] | undefined,
+  assets: Record<string, SiteAsset>,
+): AudioTake[] {
+  if (!seeds) return [];
+
+  return seeds
+    .map((seed): AudioTake | null => {
+      const poster = assets[seed.posterAssetId];
+      if (!poster) return null;
+
+      return {
+        id: seed.id,
+        kind: "audio",
+        title: seed.title,
+        poster: poster.url,
+        duration: seed.duration,
+        createdAt: seed.createdAt,
+      };
+    })
+    .filter((item): item is AudioTake => item !== null);
+}
+
+/** Distribute mixed-aspect items into equal-width columns by always picking the shortest column. */
+export function balanceColumns<T>(items: readonly T[], columnCount: number, aspectOf: (item: T) => number): T[][] {
+  const count = Math.max(1, columnCount);
+  const columns: T[][] = Array.from({ length: count }, () => []);
+  const heights = Array.from({ length: count }, () => 0);
+
+  for (const item of items) {
+    let shortest = 0;
+
+    for (let index = 1; index < count; index++) {
+      if (heights[index] < heights[shortest]) shortest = index;
+    }
+
+    columns[shortest].push(item);
+    const ratio = aspectOf(item);
+    heights[shortest] += ratio > 0 ? 1 / ratio : 1;
+  }
+
+  return columns;
+}

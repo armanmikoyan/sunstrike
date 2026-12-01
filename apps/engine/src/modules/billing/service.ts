@@ -1,12 +1,19 @@
 import { transaction } from "@/infra/database";
-import { paymentRequired } from "@/shared/utils";
+import type { PageQuery } from "@/shared/types";
+import { paymentRequired, toPage } from "@/shared/utils";
 import { BILLING_ERRORS } from "./constants";
 import * as repository from "./repository";
-import type { Balance, ReserveRequest, Settlement, TopUpCredit } from "./types";
-import { reserveKey, settleKey, topUpKey } from "./utils";
+import type { Balance, ReserveRequest, Settlement, TopUpCredit, TransactionPage } from "./types";
+import { reserveKey, settleKey, topUpKey, toTransactionView } from "./utils";
 
 export async function getBalance(userId: string): Promise<Balance> {
   return repository.getBalance(userId);
+}
+
+export async function listTransactions(userId: string, query: PageQuery): Promise<TransactionPage> {
+  const page = toPage(await repository.listForUser(userId, query.limit + 1, query.cursor), query.limit);
+
+  return { transactions: page.items.map(toTransactionView), nextCursor: page.nextCursor };
 }
 
 /** Credit a confirmed payment; the same reference never credits twice. */

@@ -1,12 +1,15 @@
 import { Link } from "@/components/link";
 import { Plus } from "lucide-react";
 import { LibraryView } from "@/components/library-view";
+import type { MediaItem } from "@/components/media-card/types";
 import { PageHeader } from "@/components/page-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
-import { LIBRARY_COPY, LIBRARY_STATS } from "./constants";
+import { LIBRARY_COPY, libraryStats } from "./constants";
 
-export function Library() {
+export function Library({ items = [] }: { items?: MediaItem[] }) {
+  const stats = libraryStats(items);
+
   return (
     <PageShell>
       <PageHeader
@@ -24,7 +27,7 @@ export function Library() {
       />
 
       <dl className="mt-5 grid grid-cols-3 gap-x-6 sm:max-w-md">
-        {LIBRARY_STATS.map((stat) => (
+        {stats.map((stat) => (
           <div key={stat.label}>
             <dt className="text-xs lg:text-[0.6875rem] text-muted-foreground">{stat.label}</dt>
             <dd className="mt-1 text-sm font-medium tracking-[-0.01em] tabular-nums text-foreground">{stat.value}</dd>
@@ -32,7 +35,7 @@ export function Library() {
         ))}
       </dl>
 
-      <LibraryView />
+      <LibraryView items={items} />
     </PageShell>
   );
 }

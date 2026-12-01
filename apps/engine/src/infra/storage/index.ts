@@ -102,6 +102,19 @@ export async function presignPutObject({
   }
 }
 
+/**
+ * The permanent public URL of a static object, or `null` when the static
+ * bucket has no public domain or the object is in a private bucket. A URL that
+ * never changes lets image optimisers, CDNs and browsers cache it for good.
+ */
+export function publicObjectUrl({ bucket, key }: ObjectLocation): string | null {
+  const base = bucket === STORAGE_BUCKETS.static ? config.r2StaticPublicUrl() : null;
+
+  if (!base) return null;
+
+  return `${base.replace(/\/+$/, "")}/${key.split("/").map(encodeURIComponent).join("/")}`;
+}
+
 /** A short-lived read URL. Signing is local, so batches cost no round trips. */
 export async function presignGetObject({ bucket, key, expiresIn }: PresignGetObjectInput): Promise<string> {
   try {

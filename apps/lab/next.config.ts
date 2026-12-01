@@ -29,9 +29,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // Model vendor logos come from the catalog, which syncs them from Runware.
+  // Model vendor logos come from Runware. Shared site media comes from the
+  // static bucket's public domain (r2.dev or STATIC_ASSETS_HOST); user media
+  // and the fallback for shared media are signed R2 links.
   images: {
-    remotePatterns: [new URL("https://assets.runware.ai/**")],
+    remotePatterns: [
+      new URL("https://assets.runware.ai/**"),
+      { protocol: "https", hostname: "**.r2.cloudflarestorage.com" },
+      { protocol: "https", hostname: "**.r2.dev" },
+      ...(process.env.STATIC_ASSETS_HOST
+        ? [{ protocol: "https" as const, hostname: process.env.STATIC_ASSETS_HOST }]
+        : []),
+    ],
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },

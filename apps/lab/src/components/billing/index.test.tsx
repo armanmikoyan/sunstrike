@@ -1,14 +1,16 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { testTransactions } from "@/test/fixtures";
 import { BillingPane } from ".";
-import { transactions } from "@/mocks/billing";
+import { BillingSkeleton, UsageSkeleton } from "./billing-skeleton";
 import { UsagePane } from "./usage-pane";
 
 describe("billing pane", () => {
   it("shows the balance, the refill card and the payment method", () => {
-    render(<BillingPane />);
+    render(<BillingPane balance={10.54} />);
 
     expect(screen.getByText("Available balance")).toBeInTheDocument();
+    expect(screen.getByText("$10.54")).toBeInTheDocument();
     expect(screen.getByText("Auto top-up")).toBeInTheDocument();
     expect(screen.getByText("•••• 4242")).toBeInTheDocument();
   });
@@ -16,21 +18,29 @@ describe("billing pane", () => {
 
 describe("usage pane", () => {
   it("prints every ledger entry with its signed amount", () => {
-    render(<UsagePane />);
+    render(<UsagePane transactions={testTransactions} />);
 
-    for (const transaction of transactions) {
+    for (const transaction of testTransactions) {
       expect(screen.getAllByText(transaction.title).length).toBeGreaterThan(0);
     }
 
     const rows = screen.getAllByText(/^[+−]\$/);
-    expect(rows).toHaveLength(transactions.length);
+    expect(rows).toHaveLength(testTransactions.length);
   });
 
   it("styles refunds differently from charges", () => {
-    render(<UsagePane />);
+    render(<UsagePane transactions={testTransactions} />);
     const refund = screen.getByText("Failed generation refund").closest("div")?.parentElement as HTMLElement;
     const refunded = within(refund).getByText("Refunded");
 
     expect(refunded.className).toContain("text-foreground");
+  });
+
+  it("renders matching loading skeletons for billing and usage", () => {
+    const billing = render(<BillingSkeleton />);
+    expect(billing.container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+
+    const usage = render(<UsageSkeleton />);
+    expect(usage.container.firstElementChild).toHaveAttribute("aria-hidden", "true");
   });
 });

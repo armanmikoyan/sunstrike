@@ -15,6 +15,7 @@
     "worker": "tsx --env-file-if-exists=.env src/worker.ts",
     "dev:worker": "tsx watch --env-file-if-exists=.env src/worker.ts",
     "db:migrate": "tsx --env-file-if-exists=.env src/infra/database/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env src/seed.ts",
     "catalog:sync": "tsx --env-file-if-exists=.env src/sync.ts"
   },
   "dependencies": {

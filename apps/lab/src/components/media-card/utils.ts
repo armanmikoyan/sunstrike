@@ -1,4 +1,29 @@
-import type { MediaFilter, MediaItem, MediaSearchField } from "./types";
+import { cssAspectFor } from "@/components/site/utils";
+import { MEDIA_CARD_COPY, MEDIA_DATE_LOCALE, UPLOAD_CATEGORY } from "./constants";
+import type { EngineAsset, MediaFilter, MediaItem, MediaSearchField } from "./types";
+
+export function shortDate(iso: string): string {
+  return new Intl.DateTimeFormat(MEDIA_DATE_LOCALE, { month: "short", day: "numeric" }).format(new Date(iso));
+}
+
+/** An uploaded engine asset as a card; null until it has a signed URL. */
+export function toMediaItem(asset: EngineAsset): MediaItem | null {
+  if (!asset.url) return null;
+
+  return {
+    id: asset.id,
+    title: `${asset.kind.charAt(0).toUpperCase()}${asset.kind.slice(1)} ${MEDIA_CARD_COPY.upload}`,
+    prompt: asset.contentType,
+    kind: asset.kind,
+    category: UPLOAD_CATEGORY,
+    src: asset.url,
+    poster: asset.kind === "image" ? asset.url : undefined,
+    aspect: cssAspectFor({ ...asset, url: asset.url }),
+    model: MEDIA_CARD_COPY.uploadModel,
+    cost: 0,
+    createdAt: shortDate(asset.createdAt),
+  };
+}
 
 export function mixMediaByKind(items: readonly MediaItem[]): MediaItem[] {
   const videos = items.filter((item) => item.kind === "video");

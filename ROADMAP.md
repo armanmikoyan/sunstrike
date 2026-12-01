@@ -8,7 +8,7 @@ the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 ### Done
 
 - Every route, shell and page: studio, library, explore, pricing, settings and
-  legal, on `src/mocks`.
+  legal.
 - Design tokens, primitives in `src/ui`, motion primitives and shared control
   sizing.
 - **Auth UI.** Google and GitHub sign-in plus email OTP: six auto-submitting
@@ -16,19 +16,27 @@ the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
   own wait and the project email cap shown as copy instead of a fake clock, a
   blinking caret and a reduced-motion path. Session refresh, a session-aware
   account menu with the provider avatar, and the `/settings` gate.
-- **Studio on Offerings.** The studio and home composer list models from
-  `/api/offerings` and default to the first in catalog order; the studio shows
-  the price from `/api/pricing/quote` for the current settings. Both routes forward to
-  the engine; e2e answers them from `src/mocks/offerings.ts`.
+- **Studio on Offerings.** The studio and home composer list models the page
+  reads from the engine's offerings and default to the first in catalog order;
+  the studio shows the price from `/api/pricing/quote` for the current
+  settings.
 - **Pricing page on Offerings.** Model rates, vendor logos, volume tiers, the
-  per-clip example and the top-up estimate come from `/api/offerings`; the
-  engine prices the example clip. Only the top-up packs are still copy.
+  per-clip example and the top-up estimate come from the offerings the page
+  reads; the engine prices the example clip. Only the top-up packs are still
+  copy.
+- **Server-side data.** `src/lib/engine` is the only engine client; pages and
+  layouts fetch directly, writes are server actions, and `proxy.ts` is the one
+  place a session refreshes. Library, assets, billing, settings and
+  notifications read engine rows; `src/mocks` is gone.
 
 ### Next
 
 - **Draft resume.** A signed-out generate resumes its draft after sign-in.
-- **Real data.** Library, assets, billing, settings and notifications read
-  engine rows, with no mock on a product screen.
+- **Composed library.** The library page fetches each generation's output asset
+  to get its URL. The engine should return the output URL in `GET
+  /generations`, so the lab stops joining two responses.
+- **E2E against an engine.** Pages read the engine on the server, so browser
+  route stubs no longer reach them; e2e needs a seeded engine.
 - **End-to-end.** Sign in, upload, quote, generate, notify, history and top up,
   plus the failure path and a worker restart.
 
@@ -131,6 +139,9 @@ the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
 #### Catalog and media
 
+- **Static custom domain (before launch).** The `static` bucket is served from
+  its development `r2.dev` URL. Connect a custom domain, then point
+  `R2_STATIC_PUBLIC_URL` (engine) and `STATIC_ASSETS_HOST` (lab) at it.
 - **Scheduled sync.** Run the catalog sync as a worker job on a schedule, keep
   an admin's disable separate from upstream availability so a sync never
   re-enables it, and flag a synced cost that rises above the selling price.

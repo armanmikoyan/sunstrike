@@ -9,7 +9,9 @@ import { PricingFaq } from "./pricing-faq";
 import { PricingModelRates } from "./pricing-model-rates";
 import { PricingTopUps } from "./pricing-top-ups";
 
-export function Pricing() {
+import type { PricingModelsProps, TopUpPack } from "./types";
+
+export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPacks?: TopUpPack[] }) {
   return (
     <PageShell className="py-8 sm:py-10">
       <section className="flex flex-col justify-between gap-8 border-b border-border pb-8 lg:flex-row lg:items-end">
@@ -40,11 +42,11 @@ export function Pricing() {
       </section>
 
       <section className="mt-12">
-        <PricingTopUps />
+        <PricingTopUps packs={topUpPacks} models={models} />
       </section>
 
       <div id="model-rates" className="mt-14 scroll-mt-20">
-        <PricingModelRates />
+        <PricingModelRates models={models} />
       </div>
 
       <section className="mt-14 border-t border-border pt-10">

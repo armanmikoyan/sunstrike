@@ -1,11 +1,3 @@
-export const WALL_COLUMNS = [
-  ["01", "02", "03"],
-  ["04", "07", "08"],
-  ["09", "11", "14"],
-  ["16", "01", "03"],
-  ["02", "09", "16"],
-];
-
 /** Five columns over a wall that never shrinks below 720px (`min-w-180`). */
 export const WALL_TILE_SIZES = "(max-width: 720px) 144px, 20vw";
 

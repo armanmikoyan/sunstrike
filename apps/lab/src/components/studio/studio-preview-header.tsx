@@ -12,10 +12,12 @@ export function StudioPreviewHeader({ studio }: StudioScopedProps) {
       <div className="flex items-center gap-2">
         <span className="text-xs lg:text-[0.6875rem] font-medium">{STUDIO_COPY.preview.title}</span>
         {studio.isAudio ? null : <CountBadge>{studio.aspect}</CountBadge>}
-        <span className="hidden items-center gap-1 text-xs lg:text-[0.6875rem] text-muted-foreground sm:flex">
-          <Clock3 className="size-2.5" />
-          {studio.active.createdAt}
-        </span>
+        {studio.active ? (
+          <span className="hidden items-center gap-1 text-xs lg:text-[0.6875rem] text-muted-foreground sm:flex">
+            <Clock3 className="size-2.5" />
+            {studio.active.createdAt}
+          </span>
+        ) : null}
       </div>
       <div className="flex items-center gap-1">
         <span className="hidden rounded border border-white/8 px-1.5 py-0.5 font-mono text-xs lg:text-[0.6875rem] text-muted-foreground sm:inline">

@@ -1,6 +1,6 @@
 import { S3Client } from "@aws-sdk/client-s3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deleteObject, headObject, presignGetObject, presignPutObject, putObject } from ".";
+import { deleteObject, headObject, presignGetObject, presignPutObject, publicObjectUrl, putObject } from ".";
 
 const SIGNATURE_PARAMS = /^X-Amz-(Algorithm|Content-Sha256|Credential|Date|Expires|Signature|SignedHeaders)$|^x-id$/;
 
@@ -48,6 +48,23 @@ describe("storage", () => {
       );
 
       expect([...url.searchParams.keys()].filter((name) => !SIGNATURE_PARAMS.test(name))).toEqual([]);
+    });
+  });
+
+  describe("publicObjectUrl", () => {
+    it("builds a permanent URL for a static object on the bucket's public domain", () => {
+      vi.stubEnv("R2_STATIC_PUBLIC_URL", "https://static.test/");
+
+      expect(publicObjectUrl({ bucket: "static", key: "site/videos/a b.mp4" })).toBe(
+        "https://static.test/site/videos/a%20b.mp4",
+      );
+    });
+
+    it("has none for a private bucket or before the static domain is set", () => {
+      expect(publicObjectUrl({ bucket: "static", key: "site/a.png" })).toBeNull();
+
+      vi.stubEnv("R2_STATIC_PUBLIC_URL", "https://static.test");
+      expect(publicObjectUrl({ bucket: "media", key: "owner/a.png" })).toBeNull();
     });
   });
 

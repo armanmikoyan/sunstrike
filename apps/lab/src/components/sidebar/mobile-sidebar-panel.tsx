@@ -5,7 +5,14 @@ import { SIDEBAR_COPY } from "./constants";
 import { SidebarBody } from "./sidebar-body";
 import type { MobileSidebarPanelProps } from "./types";
 
-export function MobileSidebarPanel({ panelRef, overlayRef, onClose }: MobileSidebarPanelProps) {
+export function MobileSidebarPanel({
+  panelRef,
+  overlayRef,
+  onClose,
+  config,
+  balance = 0,
+  balanceSlot,
+}: MobileSidebarPanelProps) {
   return (
     <div className="fixed inset-0 z-90 lg:hidden">
       <button
@@ -36,7 +43,15 @@ export function MobileSidebarPanel({ panelRef, overlayRef, onClose }: MobileSide
         </button>
 
         <div className="flex min-h-0 flex-1 flex-col px-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-2.5">
-          <SidebarBody expanded showToggle={false} inlineAccount onNavigate={onClose} />
+          <SidebarBody
+            expanded
+            showToggle={false}
+            inlineAccount
+            onNavigate={onClose}
+            config={config}
+            balance={balance}
+            balanceSlot={balanceSlot}
+          />
         </div>
       </div>
     </div>

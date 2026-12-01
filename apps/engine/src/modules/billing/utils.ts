@@ -1,6 +1,6 @@
 import { toIsoString, toSafeInteger } from "@/shared/utils";
 import { CURRENCY } from "./constants";
-import type { Balance, BalanceRow, LedgerEntry, TransactionRow } from "./types";
+import type { Balance, BalanceRow, LedgerEntry, TransactionRow, TransactionView } from "./types";
 
 /** The ledger key that holds a generation's price once. */
 export function reserveKey(generationId: string): string {
@@ -34,5 +34,15 @@ export function mapTransactionRow(row: TransactionRow): LedgerEntry {
     amountMicros: toSafeInteger(row.amount_micros),
     idempotencyKey: row.idempotency_key,
     createdAt: toIsoString(row.created_at),
+  };
+}
+
+export function toTransactionView(entry: LedgerEntry): TransactionView {
+  return {
+    id: entry.id,
+    generationId: entry.generationId,
+    type: entry.type,
+    amountMicros: entry.amountMicros,
+    createdAt: entry.createdAt,
   };
 }

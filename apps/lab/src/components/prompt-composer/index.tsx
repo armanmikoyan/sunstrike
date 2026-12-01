@@ -8,8 +8,8 @@ import { ComposerPrompt } from "./composer-prompt";
 import { ComposerToolbar } from "./composer-toolbar";
 import { usePromptComposer } from "./hooks";
 
-export function PromptComposer({ className }: PromptComposerProps) {
-  const composer = usePromptComposer();
+export function PromptComposer({ className, models = [] }: PromptComposerProps) {
+  const composer = usePromptComposer(models);
 
   return (
     <form

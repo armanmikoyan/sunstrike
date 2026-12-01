@@ -7,17 +7,15 @@ export type ExploreGalleryProps = {
   gallery: ExploreGalleryState;
 };
 
-export type ExploreWallTile = {
+export type ExploreGridTile = {
   item: MediaItem;
+  left: number;
+  top: number;
+  width: number;
   height: number;
 };
 
-export type ExploreWallColumn = {
-  tiles: ExploreWallTile[];
-};
-
-export type ExploreWallLayout = {
-  columns: ExploreWallColumn[];
-  columnWidth: number;
+export type ExploreGridLayout = {
+  tiles: ExploreGridTile[];
   height: number;
 };

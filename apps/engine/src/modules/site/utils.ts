@@ -30,7 +30,7 @@ export function parseKeysQuery(query: unknown): ParseResult<string[] | null> {
   return { ok: true, value: unique };
 }
 
-/** Walk a site entry payload and collect every unique `assetId` UUID referenced anywhere inside it. */
+/** Walk a site entry payload and collect every unique `*AssetId` / `assetId` UUID referenced anywhere inside it. */
 export function collectAssetIds(value: unknown, into = new Set<string>()): string[] {
   if (Array.isArray(value)) {
     for (const item of value) collectAssetIds(item, into);
@@ -39,7 +39,7 @@ export function collectAssetIds(value: unknown, into = new Set<string>()): strin
 
   if (isRecord(value)) {
     for (const [key, child] of Object.entries(value)) {
-      if (key === "assetId" && typeof child === "string" && isUuid(child)) {
+      if ((key === "assetId" || key.endsWith("AssetId")) && typeof child === "string" && isUuid(child)) {
         into.add(child);
       } else {
         collectAssetIds(child, into);

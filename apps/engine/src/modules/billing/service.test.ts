@@ -6,6 +6,7 @@ const repositoryMock = vi.hoisted(() => ({
   getBalance: vi.fn(),
   findByKey: vi.fn(),
   insertEntry: vi.fn(),
+  listForUser: vi.fn(),
 }));
 
 const tx = vi.hoisted(() => ({ query: vi.fn() }));
@@ -116,6 +117,29 @@ describe("billing service", () => {
       await service.capture(GENERATION);
 
       expect(repositoryMock.insertEntry).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("listTransactions", () => {
+    it("returns a cursor-paginated list of transaction views without private fields", async () => {
+      const older: LedgerEntry = { ...hold, id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd" };
+      repositoryMock.listForUser.mockResolvedValue([hold, older]);
+
+      const page = await service.listTransactions(USER, { limit: 1, cursor: null });
+
+      expect(repositoryMock.listForUser).toHaveBeenCalledWith(USER, 2, null);
+      expect(page).toEqual({
+        transactions: [
+          {
+            id: hold.id,
+            generationId: hold.generationId,
+            type: hold.type,
+            amountMicros: hold.amountMicros,
+            createdAt: hold.createdAt,
+          },
+        ],
+        nextCursor: hold.id,
+      });
     });
   });
 });
