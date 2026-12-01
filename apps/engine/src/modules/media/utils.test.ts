@@ -19,6 +19,10 @@ const asset: MediaAsset = {
   contentType: "image/png",
   sizeBytes: 2048,
   storageKey: "11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png",
+  width: null,
+  height: null,
+  durationMs: null,
+  aspectRatio: null,
   completedAt: null,
   createdAt: "2026-11-26T09:00:00.000Z",
 };
@@ -79,7 +83,7 @@ describe("parseUploadRequest", () => {
 });
 
 describe("mapAssetRow", () => {
-  it("converts bigint strings and dates", () => {
+  it("converts bigint strings, dates and technical metadata", () => {
     expect(
       mapAssetRow({
         id: asset.id,
@@ -88,10 +92,22 @@ describe("mapAssetRow", () => {
         content_type: "video/mp4",
         size_bytes: "52428800",
         storage_key: "shared/clip.mp4",
+        width: 1080,
+        height: 1920,
+        duration_ms: 15000,
+        aspect_ratio: "9:16",
         completed_at: new Date("2026-11-26T09:05:00.000Z"),
         created_at: "2026-11-26T09:00:00.000Z",
       }),
-    ).toMatchObject({ ownerUserId: null, sizeBytes: 52_428_800, completedAt: "2026-11-26T09:05:00.000Z" });
+    ).toMatchObject({
+      ownerUserId: null,
+      sizeBytes: 52_428_800,
+      width: 1080,
+      height: 1920,
+      durationMs: 15000,
+      aspectRatio: "9:16",
+      completedAt: "2026-11-26T09:05:00.000Z",
+    });
   });
 });
 
@@ -104,11 +120,19 @@ describe("toAssetView", () => {
     expect(view).not.toHaveProperty("ownerUserId");
   });
 
-  it("shows a ready asset with its signed URL", () => {
+  it("shows a ready asset with its signed URL and dimensions", () => {
     const download = { url: "https://storage.test/signed", expiresAt: "2026-11-26T09:10:00.000Z" };
 
-    expect(toAssetView({ ...asset, completedAt: "2026-11-26T09:05:00.000Z" }, download)).toMatchObject({
+    expect(
+      toAssetView(
+        { ...asset, width: 1080, height: 1920, aspectRatio: "9:16", completedAt: "2026-11-26T09:05:00.000Z" },
+        download,
+      ),
+    ).toMatchObject({
       status: "ready",
+      width: 1080,
+      height: 1920,
+      aspectRatio: "9:16",
       url: download.url,
       urlExpiresAt: download.expiresAt,
     });

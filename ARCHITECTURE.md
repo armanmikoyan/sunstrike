@@ -38,6 +38,7 @@ and `sync.ts` syncs the catalog from its providers once.
 | `billing`       | Balances, top-ups (Lemon Squeezy), reserve/capture/release, refunds; no pricing deps    |
 | `generations`   | Validate via `catalog`, quote via `pricing`, snapshot price, reserve via `billing`, run |
 | `media`         | Uploaded assets, short-lived signed Storage URLs, registered generation outputs         |
+| `site`          | Seeded static site config (nav, sidebar, footer, media blocks) with hydrated asset URLs |
 | `templates`     | Curated source templates and their customisation options                                |
 | `notifications` | Terminal job updates, unread list and read state                                        |
 | `fake`          | Temporary, dev only: placeholder provider and unpaid top-ups until the real ones exist  |
@@ -165,6 +166,25 @@ the lab never sees a key or a raw storage path.
   from the lab's origins (CORS) and nothing is public. R2 has no type or size
   limits of its own; the signed headers and the completion check enforce
   them.
+
+### Site config
+
+Static site configuration — navigation, sidebar, footer, hero wall, ratio
+mosaics, login hero and other seeded entries — lives in `site_entries (key,
+data, updated_at)` and is served read-only by the `site` module at
+`/api/v1/site`. Entries are seeded directly for now with no editorial workflow.
+
+- **One batch per page.** `GET /api/v1/site` returns all entries (or a subset
+  via `?keys=nav,sidebar,footer`), and `GET /api/v1/site/{key}` returns one.
+- **Automatic asset hydration.** Any `assetId` UUID nested inside `data` is
+  collected and signed in one batch through `media.getSharedAssets` (6-day
+  TTL, returned as `urlsExpireAt`), carrying real dimensions and canonical
+  `aspectRatio` from `media_assets`.
+- **Uniform grids and ratio-driven masonry.** Fixed-ratio surfaces (video
+  wall, mega-menu previews) use one uniform cell shape; mixed-ratio surfaces
+  (mosaics) use equal-width column masonry where each tile takes its shape
+  from the asset's own `aspectRatio`, preventing aspect mismatches without
+  hand-built coordinate canvases.
 
 ### Generations, ledger and events
 

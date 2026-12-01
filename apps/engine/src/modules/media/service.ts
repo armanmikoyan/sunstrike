@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import * as storage from "@/infra/storage";
 import { logger } from "@/infra/logger";
+import * as storage from "@/infra/storage";
 import {
   conflict,
   contentTooLarge,
@@ -36,10 +36,10 @@ async function findAsset(assetId: string): Promise<MediaAsset | null> {
   return isUuid(assetId) ? repository.findById(assetId) : null;
 }
 
-async function signedView(asset: MediaAsset): Promise<AssetView> {
-  const url = await storage.presignGetObject({ ...objectLocation(asset), expiresIn: DOWNLOAD_URL_TTL_SECONDS });
+async function signedView(asset: MediaAsset, ttlSeconds = DOWNLOAD_URL_TTL_SECONDS): Promise<AssetView> {
+  const url = await storage.presignGetObject({ ...objectLocation(asset), expiresIn: ttlSeconds });
 
-  return toAssetView(asset, { url, expiresAt: isoAfterSeconds(new Date(), DOWNLOAD_URL_TTL_SECONDS) });
+  return toAssetView(asset, { url, expiresAt: isoAfterSeconds(new Date(), ttlSeconds) });
 }
 
 /** Check the declared type and size, then sign a one-time upload to a path the server picks. */
@@ -132,18 +132,15 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
   return toAssetView(asset);
 }
 
-/**
- * Ready shared assets, such as template sources, each with a short-lived URL.
- * Ids that are not shared, not ready or unknown are left out.
- */
-export async function getSharedAssets(assetIds: string[]): Promise<AssetView[]> {
+/** Ready shared assets, such as template sources and seeded site media, each with a signed URL. */
+export async function getSharedAssets(assetIds: string[], ttlSeconds = DOWNLOAD_URL_TTL_SECONDS): Promise<AssetView[]> {
   const ids = [...new Set(assetIds)].filter(isUuid);
 
   if (ids.length === 0) return [];
 
   const assets = await repository.findSharedReady(ids);
 
-  return Promise.all(assets.map(signedView));
+  return Promise.all(assets.map((asset) => signedView(asset, ttlSeconds)));
 }
 
 /**

@@ -9,6 +9,10 @@ const columns = `
   content_type,
   size_bytes,
   storage_key,
+  width,
+  height,
+  duration_ms,
+  aspect_ratio,
   completed_at,
   created_at
 `;

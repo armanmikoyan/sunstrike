@@ -35,6 +35,10 @@ const pending: MediaAsset = {
   contentType: "image/png",
   sizeBytes: 2048,
   storageKey: `${OWNER}/${ASSET_ID}.png`,
+  width: null,
+  height: null,
+  durationMs: null,
+  aspectRatio: null,
   completedAt: null,
   createdAt: "2026-11-26T09:00:00.000Z",
 };
@@ -45,9 +49,13 @@ describe("media service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     storageMock.presignPutObject.mockResolvedValue("https://storage.test/upload?sig=u");
-    storageMock.presignGetObject.mockResolvedValue("https://storage.test/download?sig=d");
+    storageMock.presignGetObject.mockImplementation(async ({ key }) => `https://storage.test/${key}?sig=d`);
     repositoryMock.insert.mockImplementation(async (asset, completed = false) => ({
       ...asset,
+      width: null,
+      height: null,
+      durationMs: null,
+      aspectRatio: null,
       completedAt: completed ? ready.completedAt : null,
       createdAt: pending.createdAt,
     }));
@@ -137,7 +145,11 @@ describe("media service", () => {
         key: pending.storageKey,
         expiresIn: 300,
       });
-      expect(asset).toMatchObject({ status: "ready", sizeBytes: 4096, url: "https://storage.test/download?sig=d" });
+      expect(asset).toMatchObject({
+        status: "ready",
+        sizeBytes: 4096,
+        url: `https://storage.test/${pending.storageKey}?sig=d`,
+      });
     });
 
     it("returns 404 for another user's asset and never reads storage", async () => {
@@ -192,7 +204,7 @@ describe("media service", () => {
 
       const asset = await service.getAsset(OWNER, ASSET_ID);
 
-      expect(asset.url).toBe("https://storage.test/download?sig=d");
+      expect(asset.url).toBe(`https://storage.test/${pending.storageKey}?sig=d`);
       expect(Date.parse(asset.urlExpiresAt ?? "") - Date.now()).toBeLessThanOrEqual(300_000);
     });
 
@@ -225,22 +237,35 @@ describe("media service", () => {
   });
 
   describe("getSharedAssets", () => {
-    const shared: MediaAsset = { ...ready, ownerUserId: null, storageKey: `shared/${ASSET_ID}.png` };
+    const shared: MediaAsset = {
+      ...ready,
+      ownerUserId: null,
+      kind: "video",
+      contentType: "video/mp4",
+      storageKey: `shared/${ASSET_ID}.mp4`,
+      width: 1080,
+      height: 1920,
+      aspectRatio: "9:16",
+    };
 
-    it("signs every ready shared asset from the static bucket", async () => {
+    it("signs every ready shared asset from the static bucket with the requested TTL", async () => {
       repositoryMock.findSharedReady.mockResolvedValue([shared]);
-      storageMock.presignGetObject.mockResolvedValue("https://storage.test/s");
 
-      const assets = await service.getSharedAssets([ASSET_ID, ASSET_ID, "not-a-uuid"]);
+      const assets = await service.getSharedAssets([ASSET_ID, ASSET_ID, "not-a-uuid"], 518_400);
 
       expect(repositoryMock.findSharedReady).toHaveBeenCalledWith([ASSET_ID]);
       expect(storageMock.presignGetObject).toHaveBeenCalledWith({
         bucket: "static",
         key: shared.storageKey,
-        expiresIn: 300,
+        expiresIn: 518_400,
       });
       expect(assets).toEqual([
-        expect.objectContaining({ id: ASSET_ID, status: "ready", url: "https://storage.test/s" }),
+        expect.objectContaining({
+          id: ASSET_ID,
+          status: "ready",
+          aspectRatio: "9:16",
+          url: `https://storage.test/${shared.storageKey}?sig=d`,
+        }),
       ]);
     });
 

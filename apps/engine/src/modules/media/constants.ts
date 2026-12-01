@@ -2,6 +2,8 @@ import type { MediaKind } from "./types";
 
 export const MEDIA_KINDS = ["image", "video", "audio"] as const;
 
+export const ASPECT_RATIOS = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"] as const;
+
 /** Each accepted content type, the kind it records and the file extension it is stored under. */
 export const MEDIA_TYPES: Record<string, { kind: MediaKind; extension: string }> = {
   "image/png": { kind: "image", extension: "png" },
@@ -25,6 +27,9 @@ export const MAX_UPLOAD_BYTES: Record<MediaKind, number> = {
 
 /** How long a download URL works. */
 export const DOWNLOAD_URL_TTL_SECONDS = 300;
+
+/** How long a signed shared site asset URL works (6 days, under the 7-day S3 limit). */
+export const SHARED_DOWNLOAD_URL_TTL_SECONDS = 6 * 24 * 60 * 60;
 
 /** How long a signed upload URL works; the client uploads right after asking. */
 export const UPLOAD_URL_TTL_SECONDS = 900;

@@ -76,8 +76,14 @@ the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
   path; `POST /api/v1/media/{id}/complete` checks the stored object's real
   type and size, removing a mismatch; `GET /api/v1/media/{id}` returns the
   asset with a five-minute signed URL, and a foreign id returns 404. The worker
-  sweeps uploads that were signed but never completed. R2 keys stay
-  server-side.
+  sweeps uploads that were signed but never completed. Shared rows also store
+  measured dimensions and canonical `aspect_ratio`. R2 keys stay server-side.
+- Site: `site_entries (key, data, updated_at)` migration for seeded static
+  site config (nav, sidebar, footer, hero wall, mosaics, login hero).
+  `GET /api/v1/site` (with optional `?keys=…`) and `GET /api/v1/site/{key}`
+  return seeded entries with every nested `assetId` hydrated in one batch
+  through `media.getSharedAssets` (6-day signed URLs plus dimensions and
+  `aspectRatio`).
 - Templates: `templates` migration (a shared source asset, customisation
   options for input roles, resolutions, clip lengths and aspect ratios, and an
   `active` flag). `GET /api/v1/templates` pages active templates newest first

@@ -1,6 +1,8 @@
-import type { ASSET_STATUS, MEDIA_KINDS } from "./constants";
+import type { ASPECT_RATIOS, ASSET_STATUS, MEDIA_KINDS } from "./constants";
 
 export type MediaKind = (typeof MEDIA_KINDS)[number];
+
+export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
 export type AssetStatus = (typeof ASSET_STATUS)[keyof typeof ASSET_STATUS];
 
@@ -11,6 +13,10 @@ export interface MediaAsset {
   contentType: string;
   sizeBytes: number;
   storageKey: string;
+  width: number | null;
+  height: number | null;
+  durationMs: number | null;
+  aspectRatio: AspectRatio | null;
   completedAt: string | null;
   createdAt: string;
 }
@@ -22,6 +28,10 @@ export interface AssetRow {
   content_type: string;
   size_bytes: string | number;
   storage_key: string;
+  width: number | null;
+  height: number | null;
+  duration_ms: number | null;
+  aspect_ratio: AspectRatio | null;
   completed_at: Date | string | null;
   created_at: Date | string;
 }
@@ -41,13 +51,8 @@ export interface NewAsset {
 }
 
 /** An asset as the API returns it; `url` is set only once it is ready. */
-export interface AssetView {
-  id: string;
-  kind: MediaKind;
-  contentType: string;
-  sizeBytes: number;
+export interface AssetView extends Omit<MediaAsset, "ownerUserId" | "storageKey" | "completedAt"> {
   status: AssetStatus;
-  createdAt: string;
   url: string | null;
   urlExpiresAt: string | null;
 }
