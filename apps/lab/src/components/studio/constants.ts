@@ -46,7 +46,7 @@ export const STUDIO_COPY = {
     video: "Video",
     image: "Image",
     audio: "Audio",
-    library: "Library",
+    library: "Assets",
   },
   controls: {
     prompt: "Prompt",
@@ -58,7 +58,7 @@ export const STUDIO_COPY = {
     template: "Template",
     noTemplate: "No template",
     references: "References",
-    library: "Library",
+    library: "Assets",
     dropReference: "Drop a frame or reference",
     dropAudioReference: "Drop an audio reference",
     referenceAlt: "Reference",
@@ -114,26 +114,25 @@ export const STUDIO_COPY = {
   queue: {
     title: "Generation queued",
     keepDirecting: "Keep directing",
-    openLibrary: "Open library",
+    openLibrary: "Open assets",
     recipe: "Recipe",
     reserved: "reserved.",
   },
 };
 
-export const STUDIO_PREVIEW_SIZES = "(max-width: 1024px) 100vw, 900px";
+export const STUDIO_PREVIEW_SIZES = "(max-width: 1024px) 100vw, 1600px";
 
+/* The stage takes the whole preview column; the max-width only kicks in when
+   the viewport is too short to show the frame plus the info and takes. */
 export const STUDIO_FRAME_CLASSES: Record<string, string> = {
-  "16:9":
-    "aspect-video max-w-[min(47.5rem,calc((100dvh_-_9.5rem)_*_1.7778))] lg:max-w-[min(47.5rem,calc((100dvh_-_16rem)_*_1.7778))]",
+  "16:9": "aspect-video max-w-[calc((100dvh_-_9.5rem)_*_1.7778)] lg:max-w-[calc((100dvh_-_16rem)_*_1.7778)]",
   "9:16":
     "aspect-9/16 max-w-[min(22.5rem,calc((100dvh_-_9.5rem)_*_0.5625))] lg:max-w-[min(22.5rem,calc((100dvh_-_16rem)_*_0.5625))]",
-  "1:1": "aspect-square max-w-[min(47.5rem,calc(100dvh_-_9.5rem))] lg:max-w-[min(47.5rem,calc(100dvh_-_16rem))]",
-  "4:3":
-    "aspect-4/3 max-w-[min(47.5rem,calc((100dvh_-_9.5rem)_*_1.3333))] lg:max-w-[min(47.5rem,calc((100dvh_-_16rem)_*_1.3333))]",
+  "1:1": "aspect-square max-w-[calc(100dvh_-_9.5rem)] lg:max-w-[calc(100dvh_-_16rem)]",
+  "4:3": "aspect-4/3 max-w-[calc((100dvh_-_9.5rem)_*_1.3333)] lg:max-w-[calc((100dvh_-_16rem)_*_1.3333)]",
   "3:4":
     "aspect-3/4 max-w-[min(22.5rem,calc((100dvh_-_9.5rem)_*_0.75))] lg:max-w-[min(22.5rem,calc((100dvh_-_16rem)_*_0.75))]",
-  "21:9":
-    "aspect-21/9 max-w-[min(61.25rem,calc((100dvh_-_9.5rem)_*_2.3333))] lg:max-w-[min(61.25rem,calc((100dvh_-_16rem)_*_2.3333))]",
+  "21:9": "aspect-21/9 max-w-[calc((100dvh_-_9.5rem)_*_2.3333)] lg:max-w-[calc((100dvh_-_16rem)_*_2.3333)]",
 };
 
 export const TEMPLATE_NONE = "none";

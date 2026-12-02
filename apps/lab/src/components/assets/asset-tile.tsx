@@ -18,11 +18,11 @@ export function AssetTile({ asset }: AssetTileProps) {
         <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/5" />
         <MediaKindBadge kind={asset.kind} className="absolute left-2 top-2" />
         <div className="absolute inset-x-2 bottom-2">
-          <p className="truncate font-mono text-xs lg:text-[0.6875rem] text-white/90">
+          <p className="truncate font-mono text-xs text-white/90">
             {ASSETS_COPY.storagePrefix}
             {asset.id}.{extension}
           </p>
-          <p className="mt-0.5 text-xs lg:text-[0.6875rem] text-white/60">{asset.createdAt}</p>
+          <p className="mt-0.5 text-xs text-white/60">{asset.createdAt}</p>
         </div>
       </div>
     </div>

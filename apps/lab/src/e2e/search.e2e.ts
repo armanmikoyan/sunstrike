@@ -7,7 +7,7 @@ test.describe("nav search", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("shows a hotkey hint while empty", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     const field = search(page);
     await expect(field).toBeVisible();
     await expect(field).toHaveValue("");
@@ -17,7 +17,7 @@ test.describe("nav search", () => {
   });
 
   test("swaps the hint for a clear button in the same slot", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     const badge = page.locator("form[role=search] kbd");
     const badgeBox = await badge.boundingBox();
 
@@ -35,7 +35,7 @@ test.describe("nav search", () => {
   });
 
   test("clears the field and keeps focus", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     await search(page).fill("neon alley");
     await page.getByRole("button", { name: "Clear search" }).click();
 
@@ -45,7 +45,7 @@ test.describe("nav search", () => {
   });
 
   test("submits to the explore feed", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     await search(page).fill("neon alley");
     await search(page).press("Enter");
 
@@ -54,13 +54,13 @@ test.describe("nav search", () => {
   });
 
   test("focuses from the keyboard shortcut", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     await page.keyboard.press(process.platform === "darwin" ? "Meta+k" : "Control+k");
     await expect(search(page)).toBeFocused();
   });
 
   test("clears with escape", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     await search(page).fill("neon");
     await search(page).press("Escape");
 
@@ -73,7 +73,7 @@ test.describe("nav search on small screens", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("is reachable without a keyboard", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     const field = search(page);
     await expect(field).toBeVisible();
 
@@ -87,7 +87,7 @@ test.describe("nav search on small screens", () => {
   });
 
   test("submits on the mobile keyboard", async ({ page }) => {
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     await search(page).fill("portrait");
     await search(page).press("Enter");
 

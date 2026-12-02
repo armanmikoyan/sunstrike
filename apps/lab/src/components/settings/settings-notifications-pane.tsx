@@ -20,7 +20,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
       <PaneHeader title={SETTINGS_COPY.notifications.title} description={SETTINGS_COPY.notifications.description} />
       <div className="p-5">
         {notifications.length === 0 ? (
-          <p className="text-xs lg:text-[0.6875rem] text-muted-foreground">{SETTINGS_COPY.notifications.empty}</p>
+          <p className="text-xs text-muted-foreground">{SETTINGS_COPY.notifications.empty}</p>
         ) : (
           <div className="divide-y divide-white/6 rounded-xl border border-white/7">
             {notifications.map((notification) => (
@@ -28,7 +28,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
                 key={notification.id}
                 type="button"
                 onClick={() => void markRead(notification.id)}
-                className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-white/2"
+                className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover"
               >
                 <span
                   className={cn(
@@ -39,17 +39,15 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
                   <Bell className="size-3.5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs lg:text-[0.6875rem] font-medium">
+                  <p className="text-xs font-medium">
                     {NOTIFICATION_TYPE_LABELS[notification.type] ?? notification.type}
                   </p>
-                  <p className="mt-0.5 font-mono text-xs lg:text-[0.6875rem] text-muted-foreground">
-                    {notification.generationId}
-                  </p>
-                  <p className="mt-0.5 text-xs lg:text-[0.6875rem] text-muted-foreground">
+                  <p className="mt-0.5 font-mono text-xs text-muted-foreground">{notification.generationId}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {formatter.format(new Date(notification.createdAt))}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs lg:text-[0.6875rem] text-muted-foreground">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {notification.readAt ? SETTINGS_COPY.notifications.read : SETTINGS_COPY.notifications.unread}
                 </span>
               </button>

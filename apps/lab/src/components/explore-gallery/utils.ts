@@ -81,3 +81,27 @@ export function layoutGrid(
 
   return { tiles, height: Math.max(0, top - EXPLORE_GAP) };
 }
+
+/** How many justified rows a layout contains. */
+export function countRows(layout: ExploreGridLayout): number {
+  return new Set(layout.tiles.map((tile) => tile.top)).size;
+}
+
+/**
+ * Keep only the first `rowCount` rows. Rows are laid out independently, so a
+ * revealed prefix keeps its geometry when later rows are appended: the wall
+ * grows downwards and nothing above it moves.
+ */
+export function sliceRows(layout: ExploreGridLayout, rowCount: number): ExploreGridLayout {
+  if (rowCount <= 0) return { tiles: [], height: 0 };
+
+  const tops = [...new Set(layout.tiles.map((tile) => tile.top))];
+
+  if (rowCount >= tops.length) return layout;
+
+  const revealed = new Set(tops.slice(0, rowCount));
+  const tiles = layout.tiles.filter((tile) => revealed.has(tile.top));
+  const last = tiles[tiles.length - 1];
+
+  return { tiles, height: last ? last.top + last.height : 0 };
+}

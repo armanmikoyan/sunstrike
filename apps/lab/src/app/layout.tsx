@@ -57,8 +57,8 @@ export const viewport: Viewport = {
 function NavSessionSkeleton() {
   return (
     <div aria-hidden="true" className="flex animate-pulse items-center gap-1.5">
-      <span className="h-8 w-24 rounded-lg border border-white/8 bg-white/3.5 sm:w-32" />
-      <span className="size-8 rounded-lg bg-white/4" />
+      <span className="h-8 w-24 rounded-lg border border-white/8 bg-surface-raised sm:w-32" />
+      <span className="size-8 rounded-lg bg-surface-raised" />
     </div>
   );
 }

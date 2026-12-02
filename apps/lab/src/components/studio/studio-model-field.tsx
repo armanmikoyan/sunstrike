@@ -1,7 +1,8 @@
 "use client";
 
+import { ModelLogo } from "@/components/model/model-logo";
+import { ModelOption } from "@/components/model";
 import { STUDIO_COPY } from "./constants";
-import { StudioModelLogo } from "./studio-model-logo";
 import { StudioSelectField } from "./studio-select-field";
 import type { StudioScopedProps } from "./types";
 import { formatRate } from "./utils";
@@ -17,12 +18,12 @@ export function StudioModelField({ studio }: StudioScopedProps) {
         options={studio.activeModels.map((item) => ({
           value: item.id,
           label: item.displayName,
-          icon: <StudioModelLogo vendor={item.vendor} />,
-          hint: <span className="tabular-nums font-normal">{formatRate(item)}</span>,
+          icon: <ModelLogo vendor={item.vendor} />,
+          row: <ModelOption vendor={item.vendor} name={item.displayName} price={formatRate(item)} />,
         }))}
         onChange={studio.setModel}
       />
-      <div className="mt-1.5 flex items-center justify-between gap-3 text-xs lg:text-[0.6875rem]">
+      <div className="mt-1.5 flex items-center justify-between gap-3 text-xs">
         <span className="min-w-0 truncate text-muted-foreground" title={model.summary}>
           {model.summary}
         </span>

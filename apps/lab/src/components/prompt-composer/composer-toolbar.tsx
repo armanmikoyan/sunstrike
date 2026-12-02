@@ -10,19 +10,36 @@ import type { ComposerProps } from "./types";
 export function ComposerToolbar({ composer }: ComposerProps) {
   return (
     <div className="flex flex-wrap items-center gap-1 px-0.5 pb-0.5">
-      <div className="flex w-full min-w-0 items-center gap-1 sm:contents">
+      {/* DOM order is the desktop order; mobile order puts the model first. */}
+      <div className="order-2 flex min-w-0 items-center gap-1 sm:order-none sm:contents">
         <ComposerAttachMenu composer={composer} />
+      </div>
+
+      <span className="hidden h-3.5 w-px shrink-0 bg-white/8 sm:block" />
+
+      <div className="order-1 flex w-full min-w-0 items-center gap-1 sm:order-none sm:contents">
         <ComposerModelMenu composer={composer} />
       </div>
 
-      <div className="flex w-full items-center gap-1 sm:contents">
-        <span className="mx-0.5 hidden h-3.5 w-px bg-white/8 sm:block" />
-        {composer.mode === "audio" ? null : <ComposerAspectMenu composer={composer} />}
+      <span className="order-3 h-3.5 w-px shrink-0 bg-white/8 sm:order-none" />
+
+      <div className="order-4 flex min-w-0 items-center gap-1 sm:order-none sm:contents">
+        {composer.mode === "audio" ? null : (
+          <>
+            <ComposerAspectMenu composer={composer} />
+            {composer.durationOptions.length > 0 ? (
+              <span aria-hidden className="h-3.5 w-px shrink-0 bg-white/8" />
+            ) : null}
+          </>
+        )}
         {composer.durationOptions.length > 0 ? (
           <ComposerDurationMenu composer={composer} />
         ) : (
           <span aria-hidden className="h-9 w-14 shrink-0" />
         )}
+      </div>
+
+      <div className="order-5 ml-auto flex items-center gap-1 sm:order-none sm:contents">
         <ComposerSubmit />
       </div>
     </div>

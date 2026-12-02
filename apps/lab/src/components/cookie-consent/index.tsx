@@ -25,15 +25,13 @@ export function CookieConsent() {
       <div className="flex items-start gap-3 p-4">
         <span
           aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/8 bg-white/3.5 text-foreground/70"
+          className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/8 bg-surface-raised text-foreground/70"
         >
           <Cookie className="size-4" />
         </span>
         <div className="min-w-0">
           <p className="text-sm font-medium tracking-[-0.02em]">{COOKIE_CONSENT_COPY.title}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground lg:text-[0.6875rem]">
-            {COOKIE_CONSENT_COPY.description}
-          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{COOKIE_CONSENT_COPY.description}</p>
         </div>
       </div>
 
@@ -46,10 +44,10 @@ export function CookieConsent() {
         </Button>
       </div>
 
-      <div className="mt-4 border-t border-white/6 bg-white/2.5 px-4 py-2.5">
+      <div className="mt-4 border-t border-white/6 bg-surface-raised px-4 py-2.5">
         <Link
           href="/privacy#cookies"
-          className="text-xs text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline lg:text-[0.6875rem]"
+          className="text-xs text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline"
         >
           {COOKIE_CONSENT_COPY.policyLink}
         </Link>

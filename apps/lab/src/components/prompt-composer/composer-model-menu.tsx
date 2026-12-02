@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/ui/button";
 import { cn } from "cn";
 import {
@@ -12,7 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu";
-import { StudioModelLogo } from "@/components/studio/studio-model-logo";
+import { ModelLogo } from "@/components/model/model-logo";
+import { ModelOption } from "@/components/model";
 import { formatRate } from "@/components/studio/utils";
 import { COMPOSER_COPY } from "./constants";
 import type { ComposerProps } from "./types";
@@ -23,16 +24,16 @@ export function ComposerModelMenu({
   const modelCopy = COMPOSER_COPY.modelLabels[mode];
 
   return (
-    <div className="w-43 shrink-0">
+    <div className="min-w-0 shrink-0">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             type="button"
             variant="ghost"
             size="lg"
-            className="max-w-full gap-1.5 font-medium text-foreground/80 hover:bg-white/5.5 hover:text-foreground"
+            className="max-w-43 gap-1.5 font-medium text-foreground/80 hover:bg-surface-hover hover:text-foreground"
           >
-            <StudioModelLogo vendor={selectedModel?.vendor ?? null} />
+            <ModelLogo vendor={selectedModel?.vendor ?? null} />
             <span className="min-w-0 truncate" title={modelLabel}>
               {modelLabel}
             </span>
@@ -41,21 +42,25 @@ export function ComposerModelMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-71.5 p-1">
           <DropdownMenuLabel className="flex items-center justify-between">{modelCopy}</DropdownMenuLabel>
-          {activeModels.map((item) => (
-            <DropdownMenuItem
-              key={item.id}
-              onSelect={() => setModel(item.id)}
-              className={cn("items-start gap-2", selectedModel?.id === item.id && "bg-white/8 text-foreground")}
-            >
-              <StudioModelLogo vendor={item.vendor} className="mt-px" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-1.5 font-medium">{item.displayName}</span>
-                <span className="mt-0.5 block text-muted-foreground">
-                  <span className="tabular-nums font-normal">{formatRate(item)}</span> · {item.summary}
-                </span>
-              </span>
-            </DropdownMenuItem>
-          ))}
+          {activeModels.map((item) => {
+            const selected = selectedModel?.id === item.id;
+
+            return (
+              <DropdownMenuItem
+                key={item.id}
+                onSelect={() => setModel(item.id)}
+                className={cn("gap-2 rounded-xl py-0.5 pl-2 pr-2", selected && "bg-white/8 text-foreground")}
+              >
+                <ModelOption vendor={item.vendor} name={item.displayName} price={formatRate(item)} />
+                <Check
+                  className={cn(
+                    "ml-auto size-4 shrink-0 text-brand transition-opacity",
+                    selected ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              </DropdownMenuItem>
+            );
+          })}
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild className="text-muted-foreground">
             <Link href="/pricing">{COMPOSER_COPY.compareModels}</Link>

@@ -20,22 +20,22 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
           asChild
           variant="ghost"
           size="icon-sm"
-          className="text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
         >
           <Link href="/" aria-label={STUDIO_COPY.header.backHome}>
             <ArrowLeft className="size-3.5" />
           </Link>
         </Button>
         <span className="h-4 w-px bg-border" />
-        <span className="w-19 truncate text-xs lg:text-[0.6875rem] font-medium">{STUDIO_LABELS[mode]}</span>
-        <div className="ml-1 hidden items-center gap-0.5 rounded-lg border border-white/6 bg-white/2.5 p-0.5 sm:flex">
+        <span className="shrink-0 whitespace-nowrap text-xs font-medium">{STUDIO_LABELS[mode]}</span>
+        <div className="ml-1 hidden items-center gap-0.5 rounded-lg border border-white/6 bg-surface-raised p-0.5 sm:flex">
           {STUDIO_TABS.map((tab) => (
             <Link
               key={tab.mode}
               href={tab.href}
               aria-current={mode === tab.mode ? "page" : undefined}
               className={cn(
-                "flex h-6 items-center rounded-md px-2.5 text-xs lg:text-[0.6875rem] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
+                "flex h-6 items-center rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
                 mode === tab.mode && "bg-white/8 text-foreground",
               )}
             >
@@ -46,16 +46,16 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        <span className="hidden rounded-md border border-white/7 px-2 py-1 text-xs lg:text-[0.6875rem] text-muted-foreground md:block">
+        <span className="hidden rounded-md border border-white/7 px-2 py-1 text-xs text-muted-foreground md:block">
           <span className="tabular-nums font-normal">{formatUSD(credits)}</span>
         </span>
         <Button
           asChild
           variant="outline"
           size="sm"
-          className="border-white/9 bg-white/2.5 px-2.5 text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          className="border-white/9 bg-surface-raised px-2.5 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
         >
-          <Link href="/library">
+          <Link href="/assets">
             {STUDIO_COPY.header.library}
             <ArrowUpRight className="size-3" />
           </Link>

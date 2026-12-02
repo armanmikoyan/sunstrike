@@ -55,7 +55,7 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         className={cn(
-          "h-9 w-full min-w-0 appearance-none rounded-lg border border-white/8 bg-white/3.5 pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-white/15 focus-visible:border-white/8 focus-visible:bg-white/5 focus-visible:ring-0 lg:h-8 lg:text-[0.6875rem] [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+          "h-9 w-full min-w-0 appearance-none rounded-lg border border-white/8 bg-surface-raised pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-white/15 focus-visible:border-white/8 focus-visible:bg-white/5 focus-visible:ring-0 lg:h-8 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
           value ? "pr-9" : showHint ? "pr-2.5 lg:pr-11" : "pr-2.5",
         )}
       />
@@ -74,7 +74,7 @@ export function SearchInput({
           ) : (
             <kbd
               aria-hidden
-              className="pointer-events-none hidden items-center rounded border border-white/8 bg-white/5 px-1.5 py-0.5 font-mono text-xs lg:text-[0.6875rem] leading-none text-muted-foreground lg:flex"
+              className="pointer-events-none hidden items-center rounded border border-white/8 bg-white/5 px-1.5 py-0.5 font-mono text-xs leading-none text-muted-foreground lg:flex"
             >
               {hint}
             </kbd>

@@ -42,14 +42,14 @@ export function TopNav({
             ref={menuButtonRef}
             onClick={onOpenMenu}
             aria-label={NAV_COPY.openNavigation}
-            className="-ml-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground lg:hidden"
+            className="-ml-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
           >
             <PanelLeft className="size-4.5" strokeWidth={1.8} />
           </button>
           <Link
             href="/"
             aria-label={NAV_COPY.home}
-            className="-ml-3 shrink-0 rounded-lg py-1 pr-1.5 pl-2.5 outline-none transition-colors hover:bg-white/6 focus-visible:ring-2 focus-visible:ring-white/30"
+            className="-ml-3 shrink-0 rounded-lg py-1 pr-1.5 pl-2.5 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-white/30"
           >
             <BrandMark className="size-7 sm:size-8" />
           </Link>

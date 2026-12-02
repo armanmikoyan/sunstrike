@@ -51,13 +51,13 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
       />
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-white/8">
-        <div className="hidden grid-cols-[1fr_14rem] border-b border-white/6 bg-white/1.5 px-5 py-3 font-mono text-xs lg:text-[0.6875rem] uppercase tracking-[0.1em] text-muted-foreground md:grid">
+        <div className="hidden grid-cols-[1fr_14rem] border-b border-white/6 bg-surface px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground md:grid">
           <span>Model</span>
           <span className="text-right">Rate</span>
         </div>
 
         {models.length === 0 ? (
-          <p role="status" className="bg-card px-5 py-6 text-xs lg:text-[0.6875rem] text-muted-foreground">
+          <p role="status" className="bg-card px-5 py-6 text-xs text-muted-foreground">
             {PRICING_COPY.rates.unavailable}
           </p>
         ) : null}

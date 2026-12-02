@@ -49,18 +49,18 @@ describe("sidebar rail", () => {
   it("lists the primary destinations", () => {
     renderSidebar(false);
     const hrefs = railNavLinks().map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/create/video", "/explore", "/library", "/assets", "/favorites"]);
+    expect(hrefs).toEqual(["/create/video", "/explore", "/assets", "/favorites"]);
   });
 
   it("fades the labels out when collapsed and back in when expanded", () => {
     const { unmount } = renderSidebar(false);
-    expect(screen.getByRole("link", { name: "Library" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Assets" })).toBeInTheDocument();
     // The label stays mounted so the rail can fade it instead of snapping.
-    expect(screen.getByText("Library")).toHaveClass("opacity-0");
+    expect(screen.getByText("Assets")).toHaveClass("opacity-0");
     unmount();
 
     renderSidebar(true);
-    expect(screen.getByText("Library")).toHaveClass("opacity-100");
+    expect(screen.getByText("Assets")).toHaveClass("opacity-100");
     expect(screen.getByText("Favorites")).toHaveClass("opacity-100");
   });
 
@@ -86,10 +86,10 @@ describe("sidebar rail", () => {
   });
 
   it("marks the current section", () => {
-    setPathname("/library");
+    setPathname("/assets");
     renderSidebar(true);
-    expect(screen.getByRole("link", { name: "Library" })).toHaveClass("bg-secondary");
-    expect(screen.getByRole("link", { name: "Assets" })).not.toHaveClass("bg-secondary");
+    expect(screen.getByRole("link", { name: "Assets" })).toHaveClass("bg-secondary");
+    expect(screen.getByRole("link", { name: "Explore" })).not.toHaveClass("bg-secondary");
   });
 
   it("treats every create route as the create destination", () => {
@@ -170,10 +170,10 @@ describe("sidebar profile menu", () => {
   });
 
   it("returns to the current page after login", async () => {
-    setPathname("/library");
+    setPathname("/assets");
     renderSidebar(true);
 
-    expect(await screen.findByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login?next=%2Flibrary");
+    expect(await screen.findByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login?next=%2Fassets");
   });
 
   it("shows a neutral placeholder while the session is loading", async () => {
@@ -197,7 +197,7 @@ describe("sidebar profile menu", () => {
   });
 
   it("signs out through the BFF and stays on a public page", async () => {
-    setPathname("/library");
+    setPathname("/assets");
     mockSession();
     renderSidebar(true);
     await screen.findByText("arman@wildscape.ai");
@@ -234,7 +234,7 @@ describe("mobile drawer", () => {
     const dialog = await screen.findByRole("dialog");
 
     expect(within(dialog).getByRole("link", { name: "Create" })).toBeVisible();
-    expect(within(dialog).getByRole("link", { name: "Library" })).toBeVisible();
+    expect(within(dialog).getByRole("link", { name: "Assets" })).toBeVisible();
     expect(within(dialog).getByRole("link", { name: /New generation/ })).toBeInTheDocument();
   });
 
@@ -296,13 +296,13 @@ describe("mobile drawer", () => {
   });
 
   it("returns to the current page after login", async () => {
-    setPathname("/library");
+    setPathname("/assets");
     renderDrawer(true);
     const dialog = await screen.findByRole("dialog");
 
     expect(await within(dialog).findByRole("link", { name: "Log in" })).toHaveAttribute(
       "href",
-      "/login?next=%2Flibrary",
+      "/login?next=%2Fassets",
     );
   });
 
@@ -315,9 +315,9 @@ describe("mobile drawer", () => {
 describe("collapsed rail tooltip", () => {
   it("names an icon-only destination on hover", async () => {
     renderSidebar(false);
-    await userEvent.hover(screen.getByRole("link", { name: "Library" }));
+    await userEvent.hover(screen.getByRole("link", { name: "Assets" }));
 
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("Library");
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Assets");
   });
 
   it("names the signed-out account action on hover", async () => {
@@ -329,7 +329,7 @@ describe("collapsed rail tooltip", () => {
 
   it("stays quiet while the rail is expanded", async () => {
     renderSidebar(true);
-    await userEvent.hover(screen.getByRole("link", { name: "Library" }));
+    await userEvent.hover(screen.getByRole("link", { name: "Assets" }));
 
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });

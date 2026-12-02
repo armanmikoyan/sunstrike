@@ -1,11 +1,12 @@
 import type { MediaItem } from "@/components/media-card/types";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import type { AudioTake } from "@/components/studio/types";
+import { SITE_CACHE_VERSION } from "./constants";
 import type { SiteAsset, SiteAudioTakeSeed, SiteEntries, SiteMediaSeed } from "./types";
 
 /** The engine path for the given site entries. */
 export function sitePath(keys: readonly (keyof SiteEntries)[]): string {
-  return `${ENGINE_PATHS.site}?keys=${encodeURIComponent(keys.join(","))}`;
+  return `${ENGINE_PATHS.site}?v=${SITE_CACHE_VERSION}&keys=${encodeURIComponent(keys.join(","))}`;
 }
 
 /** Convert a canonical ratio like `"9:16"` into CSS `aspect-ratio` (`"9 / 16"`). */

@@ -18,13 +18,13 @@ const buttonVariants = cva(
         outline: OUTLINE,
         subtle: cn(
           OUTLINE,
-          "border-white/9 bg-white/1.5 text-muted-foreground hover:bg-white/4.5 hover:text-foreground",
+          "border-white/9 bg-surface text-muted-foreground hover:bg-surface-hover hover:text-foreground",
         ),
-        line: cn(OUTLINE, "border-white/10 bg-transparent text-foreground hover:bg-white/4"),
+        line: cn(OUTLINE, "border-white/10 bg-transparent text-foreground hover:bg-surface-hover"),
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost: GHOST,
-        quiet: cn(GHOST, "text-muted-foreground hover:bg-white/4 hover:text-foreground"),
+        quiet: cn(GHOST, "text-muted-foreground hover:bg-surface-hover hover:text-foreground"),
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",

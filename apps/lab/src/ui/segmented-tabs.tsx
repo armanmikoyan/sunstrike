@@ -18,6 +18,8 @@ type SegmentedTabsProps<T extends string> = {
   options: readonly SegmentedTabsOption<T>[];
   ariaLabel: string;
   className?: string;
+  /** Background for the tab rail; defaults to the container surface. */
+  listClassName?: string;
   fullWidth?: boolean;
   scrollable?: boolean;
 };
@@ -28,6 +30,7 @@ export function SegmentedTabs<T extends string>({
   options,
   ariaLabel,
   className,
+  listClassName,
   fullWidth = false,
   scrollable = false,
 }: SegmentedTabsProps<T>) {
@@ -37,8 +40,9 @@ export function SegmentedTabs<T extends string>({
     <TabsList
       aria-label={ariaLabel}
       className={cn(
-        "group-data-horizontal/tabs:h-9 gap-0 rounded-lg border border-white/7 bg-white/1.5 p-0.5 lg:group-data-horizontal/tabs:h-8",
+        "group-data-horizontal/tabs:h-9 gap-0 rounded-lg border border-white/7 bg-surface p-0.5 lg:group-data-horizontal/tabs:h-8",
         fullWidth && "flex w-full",
+        listClassName,
       )}
     >
       {options.map((option) => {

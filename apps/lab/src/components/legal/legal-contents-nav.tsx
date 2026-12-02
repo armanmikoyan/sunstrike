@@ -17,7 +17,7 @@ export function LegalContentsNav({ sections, activeId, onSelect }: LegalContents
             aria-current={active ? "location" : undefined}
             onClick={() => onSelect(section.id)}
             className={cn(
-              "-ml-2 border-l-2 py-0.5 pl-2 text-xs leading-snug transition-colors lg:text-[0.6875rem]",
+              "-ml-2 border-l-2 py-0.5 pl-2 text-xs leading-snug transition-colors",
               active
                 ? "border-white/30 font-medium text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",

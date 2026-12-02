@@ -548,9 +548,9 @@ describe("login", () => {
   });
 
   it("keeps the return path when clearing a callback error", async () => {
-    render(<Login next="/library" initialError="callback" />);
+    render(<Login next="/assets" initialError="callback" />);
 
-    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/login?next=%2Flibrary", { scroll: false }));
+    await waitFor(() => expect(routerMock.replace).toHaveBeenCalledWith("/login?next=%2Fassets", { scroll: false }));
   });
 
   it("links terms and privacy to their pages", () => {

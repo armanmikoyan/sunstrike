@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Compass, Heart } from "lucide-react";
 import { Link } from "@/components/link";
 import { MediaCard } from "@/components/media-card";
 import type { MediaItem } from "@/components/media-card/types";
@@ -27,6 +27,14 @@ export function Favorites({ items = [] }: { items?: MediaItem[] }) {
           icon={Heart}
           title={FAVORITES_COPY.emptyTitle}
           description={FAVORITES_COPY.emptyDescription}
+          action={
+            <Button asChild size="cta-xs">
+              <Link href="/explore">
+                <Compass className="size-3.5" />
+                {FAVORITES_COPY.browseExplore}
+              </Link>
+            </Button>
+          }
           className="mt-6"
         />
       ) : (

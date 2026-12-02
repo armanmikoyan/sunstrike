@@ -18,7 +18,6 @@ export const test = base.extend({
 });
 
 export const appRoutes = [
-  { path: "/library", heading: "Library" },
   { path: "/explore", heading: "The feed" },
   { path: "/assets", heading: "Assets" },
   { path: "/favorites", heading: "Favorites" },

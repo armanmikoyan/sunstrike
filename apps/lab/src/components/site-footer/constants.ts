@@ -5,7 +5,7 @@ export const FOOTER_GROUPS = [
       { label: "Video studio", href: "/create/video" },
       { label: "Image studio", href: "/create/image" },
       { label: "Explore", href: "/explore" },
-      { label: "Library", href: "/library" },
+      { label: "Assets", href: "/assets" },
     ],
   },
   {

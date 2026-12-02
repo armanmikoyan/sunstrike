@@ -172,12 +172,9 @@ export type StudioSelectOption = {
   value: string;
   label: string;
   icon?: ReactNode;
+  /** Full menu row; defaults to the icon, label and hint. */
+  row?: ReactNode;
   hint?: ReactNode;
-};
-
-export type StudioModelLogoProps = {
-  vendor: ModelVendor | null;
-  className?: string;
 };
 
 export type StudioSelectFieldProps = {

@@ -1,32 +1,6 @@
 import { expect } from "@playwright/test";
 import { openApp, test } from "./helpers";
 
-test.describe("library", () => {
-  test("filters by tab and search", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await openApp(page, "/library");
-
-    const cards = page.getByRole("article");
-    const total = await cards.count();
-    expect(total).toBeGreaterThan(4);
-
-    await page.getByRole("tab", { name: "Video" }).click();
-    await expect(cards).not.toHaveCount(total);
-    await expect(cards.first()).toContainText("Video");
-
-    await page.getByPlaceholder("Search your library").fill("zzzz-no-match");
-    await expect(page.getByText("Nothing here yet")).toBeVisible();
-  });
-
-  test("opens a work item's remix route", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 1000 });
-    await openApp(page, "/library");
-
-    const remix = page.getByRole("link", { name: /Remix/ }).first();
-    await expect(remix).toHaveAttribute("href", "/create/video");
-  });
-});
-
 test.describe("explore", () => {
   test("filters the feed", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });

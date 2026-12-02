@@ -14,7 +14,7 @@ export function LoginOAuthButtons({ pending, onSelect }: LoginOAuthButtonsProps)
             key={provider}
             type="button"
             variant="outline"
-            className="relative h-10 w-full rounded-lg border-white/9 bg-white/1.5 px-4 text-sm font-normal text-foreground hover:bg-white/5 lg:text-[0.8125rem]"
+            className="relative h-10 w-full rounded-lg border-white/9 bg-surface px-4 text-sm font-normal text-foreground hover:bg-surface-hover lg:text-[0.8125rem]"
             onClick={() => onSelect(provider)}
             disabled={pending !== null}
             aria-busy={pending === provider}

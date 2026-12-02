@@ -157,7 +157,7 @@ describe("notifications", () => {
       name: /Generation (ready|failed)/i,
     });
     for (const item of items) {
-      expect(item).toHaveAttribute("href", "/library");
+      expect(item).toHaveAttribute("href", "/assets");
     }
 
     await userEvent.click(items[0]);

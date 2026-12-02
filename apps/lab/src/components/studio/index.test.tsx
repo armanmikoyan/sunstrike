@@ -6,7 +6,7 @@ import { testMediaItems, testModels, testTemplates } from "@/test/fixtures";
 import { Studio } from ".";
 import type { GenerationMode } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
-import { fetchMock } from "~/vitest.setup";
+import { fetchMock, setSearchParams } from "~/vitest.setup";
 
 const GENERATE_LABEL: Record<GenerationMode, string> = {
   video: "Generate video",
@@ -56,6 +56,13 @@ describe("studio", () => {
     expect(screen.getByRole("button", { name: "Generate audio" })).toBeInTheDocument();
     expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
     expect(screen.getByText("Format")).toBeInTheDocument();
+  });
+
+  it("seeds the prompt from a shared hook", async () => {
+    setSearchParams("prompt=A%20freediver%20descends%20through%20sunlight");
+    await renderStudio("video");
+
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("A freediver descends through sunlight");
   });
 
   it("links to the other studio", async () => {

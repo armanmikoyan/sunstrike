@@ -13,23 +13,21 @@ export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }
   if (takes.length === 0) return null;
 
   return (
-    <div className="mx-auto mt-7 max-w-245">
+    <div className="mt-7">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-xs lg:text-[0.6875rem] font-medium text-muted-foreground">
-            {STUDIO_COPY.takes.title}
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">{STUDIO_COPY.takes.title}</span>
           <CountBadge>{takes.length}</CountBadge>
         </div>
         <Link
-          href="/library"
-          className="flex items-center gap-1 text-xs lg:text-[0.6875rem] text-muted-foreground transition-colors hover:text-foreground"
+          href="/assets"
+          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           {STUDIO_COPY.takes.viewAll}
           <ArrowUpRight className="size-2.5" />
         </Link>
       </div>
-      <div className="mt-2.5 grid grid-cols-4 gap-2">
+      <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
         {takes.map((item) => (
           <button
             key={item.id}
@@ -53,9 +51,7 @@ export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }
                 <Check className="size-2.5" />
               </span>
             ) : null}
-            <span className="absolute inset-x-1.5 bottom-1.5 truncate text-xs lg:text-[0.6875rem] text-white/80">
-              {item.title}
-            </span>
+            <span className="absolute inset-x-1.5 bottom-1.5 truncate text-xs text-white/80">{item.title}</span>
           </button>
         ))}
       </div>

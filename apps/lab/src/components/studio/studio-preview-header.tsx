@@ -10,23 +10,23 @@ export function StudioPreviewHeader({ studio }: StudioScopedProps) {
   return (
     <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border px-3 sm:px-4">
       <div className="flex items-center gap-2">
-        <span className="text-xs lg:text-[0.6875rem] font-medium">{STUDIO_COPY.preview.title}</span>
+        <span className="text-xs font-medium">{STUDIO_COPY.preview.title}</span>
         {studio.isAudio ? null : <CountBadge>{studio.aspect}</CountBadge>}
         {studio.active ? (
-          <span className="hidden items-center gap-1 text-xs lg:text-[0.6875rem] text-muted-foreground sm:flex">
+          <span className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
             <Clock3 className="size-2.5" />
             {studio.active.createdAt}
           </span>
         ) : null}
       </div>
       <div className="flex items-center gap-1">
-        <span className="hidden rounded border border-white/8 px-1.5 py-0.5 font-mono text-xs lg:text-[0.6875rem] text-muted-foreground sm:inline">
+        <span className="hidden rounded border border-white/8 px-1.5 py-0.5 font-mono text-xs text-muted-foreground sm:inline">
           {studio.resolution}
         </span>
         <Button
           variant="ghost"
           size="icon-sm"
-          className="text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           aria-label={STUDIO_COPY.preview.downloadPreview}
         >
           <Download className="size-3" />
@@ -34,7 +34,7 @@ export function StudioPreviewHeader({ studio }: StudioScopedProps) {
         <Button
           variant="ghost"
           size="icon-sm"
-          className="text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           aria-label={STUDIO_COPY.preview.moreOptions}
         >
           <MoreHorizontal className="size-3.5" />

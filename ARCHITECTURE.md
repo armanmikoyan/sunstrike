@@ -203,7 +203,10 @@ data, updated_at)` and is served read-only by the `site` module at
   row is scaled to span the container, and a short trailing row is widened to
   the edge, so the wall reads left to right then top to bottom with no gaps.
   The home mosaics place tiles on an explicit grid canvas. Explore reveals its
-  catalogue in pages as a sentinel enters the viewport and stops at the end.
+  catalogue a whole row at a time as a sentinel enters the viewport: because a
+  row's geometry never depends on the rows after it, appending frames can only
+  grow the wall downwards. Until the container is measured the gallery shows a
+  neutral skeleton, never real frames in a temporary layout.
 
 ### Generations, ledger and events
 
@@ -311,6 +314,30 @@ feature component and its logic, and nothing else.
 - The primitive owns height, radius and text scale; call sites override layout
   only. A different size is a change to the primitive, not to one page.
 - A primitive grows through named props.
+- **Type is readable at arm's length.** Body copy stays at 14px and metadata at
+  13px on every breakpoint; there is no desktop-only shrink to 11–12px. Page
+  titles run 32px → 40px, and hierarchy comes from weight and
+  `text-muted-foreground`, not from ever-smaller type.
+- **Surfaces come from tokens.** Container fills use `bg-surface`, raised
+  cards and tiles use `bg-surface-raised`, and hover states use
+  `bg-surface-hover`. Never paint a container with a raw `bg-white/*`; the
+  variables in `globals.css` own the surface tint.
+- **A model looks the same everywhere.** `ModelOption` is the only model row
+  (boxed mark, name, price chip) in every picker, and `ModelLogo` is the bare
+  mark for a closed trigger or inline mention. Never hand-roll a logo + text
+  pair in a dropdown.
+- **Empty surfaces point forward.** A page with no data explains the next
+  action and offers example prompts/hooks that open the studio with the prompt
+  prefilled. A filter that hides everything offers a one-click reset instead of
+  a blank grid.
+- **One list skeleton, everywhere.** Every page that renders media items loads
+  through the same `MediaGridSkeleton`: a uniform grid of small landscape
+  placeholder frames. One shape across assets and explore, so the
+  loading state feels like the same product everywhere.
+- **Workspace pages fill their column.** A tool surface takes all the width the
+  shell gives it; never center the studio body inside a `max-w-*` box. The
+  preview stage only caps itself when the viewport is too short to keep the
+  info row and takes in view.
 
 ### Performance and motion
 

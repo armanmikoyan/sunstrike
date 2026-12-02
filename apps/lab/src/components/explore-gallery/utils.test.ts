@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { testMediaItems as mediaItems } from "@/test/fixtures";
 import { EXPLORE_GAP } from "./constants";
-import { aspectRatio, justifiedHeight, layoutGrid, rowHeightFor } from "./utils";
+import { aspectRatio, countRows, justifiedHeight, layoutGrid, rowHeightFor, sliceRows } from "./utils";
 
 describe("aspect ratio", () => {
   it("parses the gallery aspect strings", () => {
@@ -91,5 +91,27 @@ describe("explore grid layout", () => {
   it("returns an empty layout before the container is measured", () => {
     expect(layoutGrid(mediaItems, 0, 240)).toEqual({ tiles: [], height: 0 });
     expect(layoutGrid([], 1024, 240)).toEqual({ tiles: [], height: 0 });
+  });
+
+  it("counts the justified rows", () => {
+    expect(countRows(layout)).toBe(rows.size);
+    expect(countRows({ tiles: [], height: 0 })).toBe(0);
+  });
+
+  it("reveals rows as a stable prefix", () => {
+    const first = sliceRows(layout, 1);
+    const second = sliceRows(layout, 2);
+
+    expect(first.tiles.length).toBeGreaterThan(0);
+    expect(second.tiles.length).toBeGreaterThan(first.tiles.length);
+    // Appending a row leaves every frame above it exactly where it was.
+    expect(second.tiles.slice(0, first.tiles.length)).toEqual(first.tiles);
+    expect(first.height).toBeLessThan(second.height);
+  });
+
+  it("slices to nothing, to a prefix, and to the whole wall", () => {
+    expect(sliceRows(layout, 0)).toEqual({ tiles: [], height: 0 });
+    expect(sliceRows(layout, rows.size)).toBe(layout);
+    expect(sliceRows(layout, rows.size + 5)).toBe(layout);
   });
 });

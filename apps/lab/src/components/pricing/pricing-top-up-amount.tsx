@@ -58,7 +58,7 @@ export function PricingTopUpAmount({ amount, onAmountChange }: PricingTopUpAmoun
         label={PRICING_COPY.topUps.custom.amountLabel}
         className="mt-4"
       />
-      <div className="mt-2 flex justify-between text-xs lg:text-[0.6875rem] font-normal tracking-normal text-muted-foreground">
+      <div className="mt-2 flex justify-between text-xs font-normal tracking-normal text-muted-foreground">
         <span>{amountLabel(PRICING_COPY.topUps.custom.min)}</span>
         <span>{amountLabel(PRICING_COPY.topUps.custom.max)}</span>
       </div>

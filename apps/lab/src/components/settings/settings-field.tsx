@@ -3,11 +3,11 @@ import type { FieldProps } from "./types";
 export function SettingsField({ label, hint, htmlFor, children }: FieldProps) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="text-xs lg:text-[0.6875rem] font-medium text-foreground/80">
+      <label htmlFor={htmlFor} className="text-xs font-medium text-foreground/80">
         {label}
       </label>
       {children}
-      {hint ? <p className="mt-1.5 text-xs lg:text-[0.6875rem] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

@@ -12,7 +12,7 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
         title={document.title}
         description={document.description}
         action={
-          <p className="text-xs lg:text-[0.6875rem] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {LEGAL_COPY.updatedPrefix} <time dateTime={document.updatedIso}>{document.updated}</time>
           </p>
         }
@@ -29,13 +29,13 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
               <h2 className="text-base font-medium tracking-[-0.035em]">{section.title}</h2>
               <div className="mt-3 flex flex-col gap-3">
                 {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground lg:text-xs">
+                  <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">
                     {paragraph}
                   </p>
                 ))}
               </div>
               {section.bullets ? (
-                <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-white/25 lg:text-xs">
+                <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-white/25">
                   {section.bullets.map((bullet) => (
                     <li key={bullet}>{bullet}</li>
                   ))}

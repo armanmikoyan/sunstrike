@@ -24,7 +24,7 @@ export function PricingTopUps({
         title={PRICING_COPY.topUps.title}
         description={PRICING_COPY.topUps.description}
         action={
-          <span className="flex items-center gap-1.5 text-xs lg:text-[0.6875rem] text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <ShieldCheck className="size-3.5" />
             {PRICING_COPY.topUps.secure}
           </span>
@@ -33,7 +33,7 @@ export function PricingTopUps({
 
       <PricingTopUpPacks packs={effectivePacks} amount={amount} onSelect={setAmount} />
 
-      <p className="mt-2.5 text-xs lg:text-[0.6875rem] text-muted-foreground">
+      <p className="mt-2.5 text-xs text-muted-foreground">
         {PRICING_COPY.topUps.balance} · {PRICING_COPY.topUps.neverExpires}
       </p>
 
@@ -44,7 +44,7 @@ export function PricingTopUps({
         onAmountChange={setAmount}
       />
 
-      <p className="mt-3 text-xs lg:text-[0.6875rem] text-muted-foreground">{PRICING_COPY.topUps.capacityNote}</p>
+      <p className="mt-3 text-xs text-muted-foreground">{PRICING_COPY.topUps.capacityNote}</p>
     </>
   );
 }

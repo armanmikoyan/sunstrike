@@ -1,11 +1,10 @@
-import { CircleHelp, Compass, Film, FolderOpen, Heart, Layers, Settings } from "lucide-react";
+import { CircleHelp, Compass, Film, FolderOpen, Heart, Settings } from "lucide-react";
 import { PricingIcon } from "./pricing-icon";
 import type { NavLink } from "./types";
 
 export const SIDEBAR_ICONS: Record<string, { icon: NavLink["icon"]; iconClassName?: string }> = {
   film: { icon: Film },
   compass: { icon: Compass },
-  layers: { icon: Layers },
   "folder-open": { icon: FolderOpen },
   heart: { icon: Heart },
   pricing: {
@@ -50,7 +49,6 @@ export const SIDEBAR_COPY = {
 export const PRIMARY_LINKS: NavLink[] = [
   { label: "Create", href: "/create/video", icon: Film },
   { label: "Explore", href: "/explore", icon: Compass },
-  { label: "Library", href: "/library", icon: Layers },
   { label: "Assets", href: "/assets", icon: FolderOpen },
   { label: "Favorites", href: "/favorites", icon: Heart },
 ];

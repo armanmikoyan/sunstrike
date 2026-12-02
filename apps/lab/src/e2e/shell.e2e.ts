@@ -4,7 +4,7 @@ import { collectErrors, openApp, test } from "./helpers";
 test.describe("app shell", () => {
   test("expands and collapses the desktop rail", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     const expand = page.getByRole("button", { name: "Expand sidebar" });
     await expect(expand).toBeVisible();
@@ -23,7 +23,7 @@ test.describe("app shell", () => {
 
   test("animates the rail open instead of snapping", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     const rail = page.locator("aside").first();
     expect((await rail.boundingBox())!.width).toBeCloseTo(57, 0);
@@ -68,7 +68,7 @@ test.describe("app shell", () => {
 
   test("grows the rail out of one axis instead of shifting its controls", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     // The collapsed rail is the 36px control plus the same 10px inset the open
     // rail uses, so a nav pill sits at x=10 in both states and must not move
@@ -150,7 +150,7 @@ test.describe("app shell", () => {
 
   test("keeps every collapsed control inside the rail", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     const rail = await page.locator("aside").first().boundingBox();
     const item = page.getByRole("link", { name: "Explore" });
@@ -194,7 +194,7 @@ test.describe("app shell", () => {
 
   test("keeps the rail's contents still between the two states", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     const controls = [
       page.locator('aside a[aria-label="New generation"]'),
@@ -223,7 +223,7 @@ test.describe("app shell", () => {
 
   test("does not resurrect a tooltip when the rail collapses under the pointer", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     await page.getByRole("button", { name: "Expand sidebar" }).click();
     await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
@@ -244,7 +244,7 @@ test.describe("app shell", () => {
 
   test("keeps balance and settings inside the profile menu", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     await page.getByRole("button", { name: "Expand sidebar" }).click();
 
     await page.getByRole("button", { name: "Account menu" }).click();
@@ -257,7 +257,7 @@ test.describe("app shell", () => {
 
   test("the rail does not repeat billing or settings", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     // Pricing and Help sit below the primary nav but still in the rail.
     const hrefs = await page.locator("aside a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
@@ -269,7 +269,7 @@ test.describe("app shell", () => {
 
   test("navigates from the rail", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     await page.getByRole("link", { name: "Explore" }).click();
     await expect(page).toHaveURL(/\/explore$/);
@@ -278,7 +278,7 @@ test.describe("app shell", () => {
 
   test("drawer opens over the page, not full screen", async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     await page.getByRole("button", { name: "Open navigation" }).click();
 
@@ -299,19 +299,19 @@ test.describe("app shell", () => {
 
   test("drawer closes with escape and keeps the page behind it", async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     await page.getByRole("button", { name: "Open navigation" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
-    await expect(page.getByRole("heading", { level: 1, name: "Library" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Assets" })).toBeVisible();
   });
 
   test("drawer navigation closes the drawer", async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     await page.getByRole("button", { name: "Open navigation" }).click();
     await page.getByRole("dialog").getByRole("link", { name: "Explore" }).click();
@@ -322,7 +322,7 @@ test.describe("app shell", () => {
 
   test("drawer exposes the account panel", async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     await page.getByRole("button", { name: "Open navigation" }).click();
     await page.getByRole("button", { name: "Account menu" }).click();
@@ -334,7 +334,7 @@ test.describe("app shell", () => {
 
   test("no console errors while moving through the shell", async ({ page }) => {
     const errors = collectErrors(page);
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
     await page.getByRole("link", { name: "Pricing" }).click();
     await expect(page).toHaveURL(/\/pricing$/);
     expect(errors).toEqual([]);

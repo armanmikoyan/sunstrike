@@ -3,7 +3,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MediaFilter, MediaItem } from "@/components/media-card/types";
 import { filterMedia, mixMediaByKind } from "@/components/media-card/utils";
-import { EXPLORE_PAGE_SIZE, EXPLORE_SEARCH_FIELDS } from "./constants";
+import { EXPLORE_SEARCH_FIELDS } from "./constants";
 import { layoutGrid, rowHeightFor } from "./utils";
 
 export function useExploreGallery(items: readonly MediaItem[] = []) {
@@ -18,12 +18,8 @@ export function useExploreGallery(items: readonly MediaItem[] = []) {
 
   const filter = `${kind}\u0000${query}`;
   const pages = paging.filter === filter ? paging.pages : 1;
-  const visible = useMemo(() => filtered.slice(0, pages * EXPLORE_PAGE_SIZE), [filtered, pages]);
-  const hasMore = visible.length < filtered.length;
 
   const loadMore = () => {
-    if (!hasMore) return;
-
     setPaging({ filter, pages: pages + 1 });
   };
 
@@ -33,8 +29,7 @@ export function useExploreGallery(items: readonly MediaItem[] = []) {
     query,
     setQuery,
     filtered,
-    visible,
-    hasMore,
+    pages,
     loadMore,
   };
 }
@@ -65,5 +60,5 @@ export function useExploreGrid(items: readonly MediaItem[]) {
 
   const layout = useMemo(() => layoutGrid(items, width, rowHeightFor(width)), [items, width]);
 
-  return { ref, layout };
+  return { ref, layout, measured: width > 0 };
 }

@@ -82,7 +82,7 @@ describe("session refresh", () => {
   it("keeps the cookies when the engine is down", async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
 
-    const response = await proxy(request("/library", { [REFRESH_COOKIE]: "old-refresh" }));
+    const response = await proxy(request("/assets", { [REFRESH_COOKIE]: "old-refresh" }));
 
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.cookies.get(REFRESH_COOKIE)).toBeUndefined();
@@ -107,6 +107,6 @@ describe("studio routing", () => {
 
   it("leaves deeper paths and other sections alone", async () => {
     expect((await proxy(request("/create/video/abc"))).headers.get("x-middleware-next")).toBe("1");
-    expect((await proxy(request("/library"))).headers.get("x-middleware-next")).toBe("1");
+    expect((await proxy(request("/assets"))).headers.get("x-middleware-next")).toBe("1");
   });
 });

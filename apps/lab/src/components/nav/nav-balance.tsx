@@ -6,7 +6,7 @@ export function NavBalance({ balance = 0 }: { balance?: number }) {
   return (
     <Link
       href="/settings/billing"
-      className="group flex h-8 items-center gap-2 rounded-lg border border-white/8 bg-white/3.5 px-2 transition-colors hover:border-white/20 hover:bg-white/6"
+      className="group flex h-8 items-center gap-2 rounded-lg border border-white/8 bg-surface-raised px-2 transition-colors hover:border-white/20 hover:bg-surface-hover"
     >
       <Coins className="hidden size-3.5 text-muted-foreground sm:block" />
       <span className="tabular-nums font-normal text-[0.8125rem]">{formatUSD(balance)}</span>

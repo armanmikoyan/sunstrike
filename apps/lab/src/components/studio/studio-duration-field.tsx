@@ -11,7 +11,7 @@ export function StudioDurationField({ studio }: StudioScopedProps) {
   return (
     <StudioField label={STUDIO_COPY.controls.duration}>
       <StudioDurationMenu
-        className="mt-2 w-full border border-white/8 bg-white/1.5 font-normal hover:bg-white/3.5"
+        className="mt-2 w-full border border-white/8 bg-surface font-normal hover:bg-surface-hover"
         options={studio.durationOptions}
         value={studio.duration}
         onValueChange={studio.setDuration}

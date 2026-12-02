@@ -32,4 +32,29 @@ describe("assets", () => {
   it("renders a matching loading skeleton", () => {
     expect(render(<AssetsSkeleton />).container.firstElementChild).toHaveAttribute("aria-hidden", "true");
   });
+
+  it("points an empty assets page at upload and generation", () => {
+    const trending = testMediaItems.filter((item) => item.kind === "video").slice(0, 3);
+    render(<Assets assets={[]} trending={trending} />);
+
+    expect(screen.getByText("No assets yet")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Generate a video/ })).toHaveAttribute("href", "/create/video");
+    expect(screen.getByRole("link", { name: /Generate an image/ })).toHaveAttribute("href", "/create/image");
+    expect(screen.getByText("Trending now")).toBeInTheDocument();
+    expect(screen.getAllByRole("link").filter((link) => link.getAttribute("href")?.includes("prompt="))).toHaveLength(
+      3,
+    );
+    expect(screen.getByRole("button", { name: "Upload" })).toBeInTheDocument();
+  });
+
+  it("offers a way back when a filter hides every asset", async () => {
+    render(<Assets assets={assetItems.filter((asset) => asset.kind === "image")} />);
+
+    await userEvent.click(screen.getByRole("tab", { name: "Video" }));
+
+    expect(screen.getByText("No assets in this filter")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show all assets" }));
+
+    expect(screen.getAllByRole("img").length).toBeGreaterThan(0);
+  });
 });

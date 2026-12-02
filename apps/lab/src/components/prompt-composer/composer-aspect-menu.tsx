@@ -23,7 +23,7 @@ export function ComposerAspectMenu({ composer: { aspect, setAspect, aspectOption
           type="button"
           variant="ghost"
           size="lg"
-          className="gap-1.5 font-medium text-muted-foreground hover:bg-white/5.5 hover:text-foreground"
+          className="gap-1.5 font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground"
         >
           <span className={cn("rounded-xs border border-current opacity-80", shape)} />
           {aspect}

@@ -25,7 +25,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
         <Button
           variant="ghost"
           size="icon"
-          className="relative size-8 rounded-lg text-muted-foreground hover:bg-white/5 hover:text-foreground"
+          className="relative size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           aria-label={NOTIFICATIONS_COPY.label}
         >
           <Bell className="size-4.25" />
@@ -42,7 +42,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
         ) : (
           notifications.map((item) => (
             <DropdownMenuItem key={item.id} asChild onSelect={() => void markRead(item.id)}>
-              <Link href="/library" className="items-start gap-2.5">
+              <Link href="/assets" className="items-start gap-2.5">
                 <span
                   className={cn(
                     "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-white/5",

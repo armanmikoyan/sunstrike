@@ -24,7 +24,7 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
       <section className="flex min-h-screen flex-col">
         <div className="flex items-center justify-between p-5 lg:hidden">
           <LogoLockup compact className="w-56" />
-          <Link href="/" className="text-xs text-muted-foreground lg:text-[0.6875rem]">
+          <Link href="/" className="text-xs text-muted-foreground">
             {loginCopy.backToStudio}
           </Link>
         </div>
@@ -78,9 +78,7 @@ export function Login({ next, initialError, hero = null, thumbnails = [] }: Logi
           </div>
         </div>
 
-        <div className="p-5 text-center text-xs text-muted-foreground lg:hidden lg:text-[0.6875rem]">
-          {loginCopy.footer}
-        </div>
+        <div className="p-5 text-center text-xs text-muted-foreground lg:hidden">{loginCopy.footer}</div>
       </section>
     </main>
   );

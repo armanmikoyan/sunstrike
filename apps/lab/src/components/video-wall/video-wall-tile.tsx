@@ -16,8 +16,8 @@ export function VideoWallTile({ item, live, preload, priority = false }: VideoWa
       ) : null}
       <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
       <div className="absolute inset-x-0 bottom-0 p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:p-4">
-        <p className="truncate text-xs font-medium text-white lg:text-[0.6875rem]">{item.title}</p>
-        <p className="mt-0.5 truncate text-xs lg:text-[0.6875rem] text-white/60">{item.model}</p>
+        <p className="truncate text-xs font-medium text-white">{item.title}</p>
+        <p className="mt-0.5 truncate text-xs text-white/60">{item.model}</p>
       </div>
     </div>
   );

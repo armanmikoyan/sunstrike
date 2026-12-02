@@ -22,13 +22,13 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
         <LogoLockup className="w-96" />
 
         <div className="max-w-125">
-          <p className="text-xs text-white/70 lg:text-[0.6875rem]">{loginCopy.brand}</p>
+          <p className="text-xs text-white/70">{loginCopy.brand}</p>
           <h1 className="mt-4 text-[clamp(2.25rem,4vw,3.5rem)] font-medium leading-[0.98] tracking-[-0.06em] text-white">
             {loginCopy.heroTitleBefore}
             <br />
             <span className="font-display font-normal">{loginCopy.heroTitleAccent}</span>
           </h1>
-          <p className="mt-4 max-w-90 text-sm leading-relaxed text-white/55 lg:text-xs">{loginCopy.heroDescription}</p>
+          <p className="mt-4 max-w-90 text-sm leading-relaxed text-white/55">{loginCopy.heroDescription}</p>
 
           <div className="mt-7 flex items-end gap-2">
             {thumbnails.map((item, index) => (
@@ -42,17 +42,15 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
               >
                 <MediaStill item={item} alt={item.title} sizes="120px" />
                 <div className="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
-                <span className="absolute bottom-1.5 left-1.5 text-xs text-white/70 lg:text-[0.6875rem]">
-                  {item.title}
-                </span>
+                <span className="absolute bottom-1.5 left-1.5 text-xs text-white/70">{item.title}</span>
               </div>
             ))}
             <div className="ml-1 flex flex-col gap-2 pb-1">
-              <span className="flex items-center gap-1.5 text-xs text-white/70 lg:text-[0.6875rem]">
+              <span className="flex items-center gap-1.5 text-xs text-white/70">
                 <Clapperboard className="size-3 text-white/70" />
                 {loginCopy.motion}
               </span>
-              <span className="flex items-center gap-1.5 text-xs text-white/70 lg:text-[0.6875rem]">
+              <span className="flex items-center gap-1.5 text-xs text-white/70">
                 <Maximize className="size-3 text-white/70" />
                 {loginCopy.upscale}
               </span>
@@ -60,7 +58,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
           </div>
         </div>
 
-        <p className="text-xs text-white/60 lg:text-[0.6875rem]">{loginCopy.copyright}</p>
+        <p className="text-xs text-white/60">{loginCopy.copyright}</p>
       </div>
     </section>
   );

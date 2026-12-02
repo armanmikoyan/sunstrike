@@ -23,7 +23,7 @@ export function SettingsNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-white/3.5 hover:text-foreground lg:gap-2 lg:px-2.5 lg:text-[0.6875rem]",
+              "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:gap-2 lg:px-2.5",
               active && "bg-white/5.5 text-foreground",
             )}
           >

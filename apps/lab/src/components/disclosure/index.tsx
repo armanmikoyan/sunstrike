@@ -31,7 +31,7 @@ export function Disclosure({
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
         className={cn(
-          "flex w-full cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-sm lg:text-xs font-medium",
+          "flex w-full cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-sm font-medium",
           questionClassName,
         )}
       >
@@ -59,7 +59,7 @@ export function Disclosure({
         <div className="overflow-hidden">
           <p
             className={cn(
-              "max-w-120 pb-4 pt-2 text-sm lg:text-xs leading-relaxed text-muted-foreground transition-opacity duration-200 motion-reduce:transition-none",
+              "max-w-120 pb-4 pt-2 text-sm leading-relaxed text-muted-foreground transition-opacity duration-200 motion-reduce:transition-none",
               open ? "opacity-100" : "opacity-0",
               answerClassName,
             )}

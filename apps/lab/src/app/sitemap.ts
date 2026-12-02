@@ -5,8 +5,8 @@ const SITE_URL = process.env.SITE_URL ?? "https://wildscape.ai";
 const updated = new Date(`${LEGAL_UPDATED.iso}T00:00:00.000Z`);
 
 /**
- * Only the marketing and legal pages belong here. The studio, the library and
- * the settings tabs sit behind an account and stay out of search results.
+ * Only the marketing and legal pages belong here. The studio, assets and the
+ * settings tabs sit behind an account and stay out of search results.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

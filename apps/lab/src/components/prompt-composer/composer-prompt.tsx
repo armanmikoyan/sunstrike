@@ -17,7 +17,7 @@ export function ComposerPrompt({ composer: { prompt, setPrompt, submit, mode } }
             submit();
           }
         }}
-        className="min-h-19.5 resize-none border-0 bg-transparent px-3 py-2 text-sm lg:text-[0.8125rem] leading-relaxed shadow-none placeholder:text-muted-foreground/80 focus-visible:ring-0 dark:bg-transparent"
+        className="h-19.5 resize-none overflow-y-auto border-0 bg-transparent px-3 py-2 text-sm lg:text-[0.8125rem] leading-relaxed shadow-none field-sizing-fixed placeholder:text-muted-foreground/80 focus-visible:ring-0 dark:bg-transparent"
         aria-label={COMPOSER_COPY.promptLabel}
       />
       {prompt.length === 0 ? <ComposerTypingHint mode={mode} /> : null}

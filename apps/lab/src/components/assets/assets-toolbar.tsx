@@ -9,7 +9,7 @@ export function AssetsToolbar({ filter, count, onFilterChange }: AssetsToolbarPr
   return (
     <div className="mt-8 flex items-center justify-between">
       <div className="flex items-center gap-2">
-        <h2 className="text-sm lg:text-xs font-medium">{ASSETS_COPY.recentTitle}</h2>
+        <h2 className="text-sm font-medium">{ASSETS_COPY.recentTitle}</h2>
         <CountBadge>{count}</CountBadge>
       </div>
       <SegmentedTabs

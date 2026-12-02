@@ -4,21 +4,19 @@ import { BILLING_COPY } from "./constants";
 
 export function BillingBalanceCard({ balance = 0 }: { balance?: number }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/1.5 p-4">
+    <div className="rounded-xl border border-white/10 bg-surface p-4">
       <div>
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 text-xs lg:text-[0.6875rem] text-muted-foreground">
+          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Coins className="size-3 text-muted-foreground" />
             {BILLING_COPY.balance.label}
           </span>
-          <span className="font-mono text-xs lg:text-[0.6875rem] text-muted-foreground">
-            {BILLING_COPY.balance.tag}
-          </span>
+          <span className="font-mono text-xs text-muted-foreground">{BILLING_COPY.balance.tag}</span>
         </div>
         <span className="tabular-nums font-normal mt-4 block text-[2rem] leading-none tracking-[-0.03em]">
           {formatUSD(balance)}
         </span>
-        <div className="mt-3 flex items-center justify-between text-xs lg:text-[0.6875rem]">
+        <div className="mt-3 flex items-center justify-between text-xs">
           <span className="text-muted-foreground">{BILLING_COPY.balance.currency}</span>
           <span className="text-muted-foreground">{BILLING_COPY.balance.note}</span>
         </div>

@@ -13,7 +13,7 @@ export function MegaMenuPreviews({ previews, onClose }: MegaMenuPreviewsProps) {
           key={`${item.id}-${index}`}
           href="/explore"
           onClick={onClose}
-          className="group overflow-hidden rounded-xl border border-white/6 bg-white/3 p-1.5 transition-colors hover:border-white/10 hover:bg-white/6"
+          className="group overflow-hidden rounded-xl border border-white/6 bg-surface-raised p-1.5 transition-colors hover:border-white/10 hover:bg-surface-hover"
         >
           <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
             <MediaStill
@@ -26,7 +26,7 @@ export function MegaMenuPreviews({ previews, onClose }: MegaMenuPreviewsProps) {
             <MediaKindBadge kind={item.kind} className="absolute right-1.5 top-1.5" />
           </div>
           <p className="mt-2 truncate px-0.5 text-[0.8125rem] font-medium text-foreground">{item.title}</p>
-          <p className="truncate px-0.5 pb-0.5 text-[0.6875rem] text-muted-foreground">{item.model}</p>
+          <p className="truncate px-0.5 pb-0.5 text-xs text-muted-foreground">{item.model}</p>
         </Link>
       ))}
     </div>

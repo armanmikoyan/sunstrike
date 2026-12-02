@@ -43,7 +43,7 @@ export const COMPOSER_COPY = {
     menuLabel: "Reference",
     upload: "Upload from device",
     paste: "Paste from clipboard",
-    fromLibrary: "Choose from library",
+    fromLibrary: "Choose from assets",
     remove: "Remove attachment",
     pastedName: "pasted-reference.png",
   },

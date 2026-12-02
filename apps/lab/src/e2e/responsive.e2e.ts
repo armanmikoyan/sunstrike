@@ -6,7 +6,7 @@ const widths = [320, 390, 768, 1024, 1280, 1440];
 for (const width of widths) {
   test(`layout holds at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await openApp(page, "/library");
+    await openApp(page, "/assets");
 
     await expectNoHorizontalOverflow(page);
     await expect(page.getByRole("searchbox", { name: "Search the studio" })).toBeVisible();
@@ -27,7 +27,7 @@ for (const width of widths) {
 test("every page fits the viewport on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
 
-  for (const path of ["/", "/library", "/explore", "/pricing", "/settings/billing"]) {
+  for (const path of ["/", "/assets", "/explore", "/pricing", "/settings/billing"]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expectNoHorizontalOverflow(page);
   }
@@ -36,7 +36,7 @@ test("every page fits the viewport on a phone", async ({ page }) => {
 test("every page fits the viewport on a tablet", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
 
-  for (const path of ["/", "/library", "/explore", "/pricing", "/settings/billing"]) {
+  for (const path of ["/", "/assets", "/explore", "/pricing", "/settings/billing"]) {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     await expectNoHorizontalOverflow(page);
   }
@@ -44,7 +44,7 @@ test("every page fits the viewport on a tablet", async ({ page }) => {
 
 test("the drawer leaves the page visible behind it", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await openApp(page, "/library");
+  await openApp(page, "/assets");
 
   await page.getByRole("button", { name: "Open navigation" }).click();
   const box = await page.getByRole("dialog").boundingBox();

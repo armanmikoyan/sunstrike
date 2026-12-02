@@ -44,9 +44,11 @@
   --brand-secondary: #9cf25e;
   --brand-tertiary: #c6f9a1;
   --danger: #f6a091;
-  --surface: #0f1113;
-  --surface-raised: #0f1113;
-  --surface-inset: #0f1113;
+  --surface: #15171a;
+  --surface-raised: #1a1d21;
+  --surface-inset: #0d0f11;
+  --surface-hover: #20242a;
+  --surface-glass: rgba(255, 255, 255, 0.06);
   --chrome: var(--sidebar);
 }
 
@@ -119,11 +121,15 @@
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-inset: var(--surface-inset);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-glass: var(--surface-glass);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-space-mono);
   --font-grotesk: var(--font-space-grotesk), sans-serif;
   --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
   --font-display: var(--font-instrument-serif);
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
   --radius-sm: calc(var(--radius) * 0.5);
   --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
@@ -198,7 +204,7 @@
      than another. Borders, not a second background shade, define the edge. */
   .glass-panel,
   .glass-card {
-    background-color: rgba(255, 255, 255, 0.015);
+    background-color: var(--surface);
   }
 
   .glass-card {

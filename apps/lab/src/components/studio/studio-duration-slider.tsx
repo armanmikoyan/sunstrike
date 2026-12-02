@@ -116,7 +116,7 @@ export function StudioDurationSlider({ options, value, onValueChange, label, cla
           );
         })}
       </div>
-      <div className="mt-0.5 flex items-center justify-between font-mono text-[0.6875rem] text-muted-foreground lg:text-[0.625rem]">
+      <div className="mt-0.5 flex items-center justify-between font-mono text-xs text-muted-foreground">
         <span>{formatDurationRange(options)}</span>
         <span className="text-foreground">{formatDuration(value)}</span>
       </div>

@@ -7,8 +7,8 @@ export function BillingHeader() {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-white/6 px-5 py-4">
       <div>
-        <h2 className="text-sm lg:text-xs font-medium">{BILLING_COPY.title}</h2>
-        <p className="mt-0.5 text-xs lg:text-[0.6875rem] text-muted-foreground">{BILLING_COPY.description}</p>
+        <h2 className="text-sm font-medium">{BILLING_COPY.title}</h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">{BILLING_COPY.description}</p>
       </div>
       <Button asChild size="cta-xs" className="shrink-0">
         <Link href="/pricing">

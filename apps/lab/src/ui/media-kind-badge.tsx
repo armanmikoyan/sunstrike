@@ -38,7 +38,7 @@ export function MediaKindBadge({ kind, label, time, iconOnly = false, className 
   return (
     <span
       className={cn(
-        "flex items-center gap-1.5 rounded-md border border-white/15 bg-black/45 px-2 py-1 text-xs leading-4 text-white/85 backdrop-blur-md lg:text-[0.6875rem]",
+        "flex items-center gap-1.5 rounded-md border border-white/15 bg-black/45 px-2 py-1 text-xs leading-4 text-white/85 backdrop-blur-md",
         className,
       )}
     >

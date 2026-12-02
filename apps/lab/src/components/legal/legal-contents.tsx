@@ -11,7 +11,7 @@ export function LegalContents({ sections, contactEmail }: LegalContentsProps) {
 
   return (
     <aside className="hidden h-fit rounded-xl border border-white/8 glass-card p-4 lg:sticky lg:top-16 lg:block">
-      <p className="text-xs font-medium lg:text-[0.6875rem]">{LEGAL_COPY.contentsLabel}</p>
+      <p className="text-xs font-medium">{LEGAL_COPY.contentsLabel}</p>
       <LegalContentsNav sections={sections} activeId={activeId} onSelect={select} />
       <LegalContentsContact contactEmail={contactEmail} />
     </aside>

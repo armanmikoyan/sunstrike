@@ -12,12 +12,10 @@ export function StudioReferencesField({
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between">
-        <p className="text-xs lg:text-[0.6875rem] font-medium text-muted-foreground">
-          {STUDIO_COPY.controls.references}
-        </p>
+        <p className="text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.references}</p>
         <Link
-          href="/library"
-          className="flex items-center gap-1 text-xs lg:text-[0.6875rem] text-muted-foreground transition-colors hover:text-foreground"
+          href="/assets"
+          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <Layers3 className="size-2.5" />
           {STUDIO_COPY.controls.library}
@@ -37,15 +35,15 @@ export function StudioReferencesField({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="flex h-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/11 bg-white/1.5 text-muted-foreground transition-colors hover:border-white/20 hover:bg-white/3 hover:text-foreground"
+          className="flex h-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/11 bg-surface text-muted-foreground transition-colors hover:border-white/20 hover:bg-surface-hover hover:text-foreground"
         >
           <Upload className="size-3.5" />
-          <span className="text-xs lg:text-[0.6875rem]">
+          <span className="text-xs">
             {isAudio ? STUDIO_COPY.controls.dropAudioReference : STUDIO_COPY.controls.dropReference}
           </span>
         </button>
         {attachment ? (
-          <div className="group relative flex h-17.5 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white/3">
+          <div className="group relative flex h-17.5 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-surface-raised">
             {referencePoster ? (
               <Image
                 src={referencePoster}
@@ -68,16 +66,16 @@ export function StudioReferencesField({
           </div>
         ) : (
           <Link
-            href="/library"
-            className="flex h-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-white/8 bg-white/1.5 text-muted-foreground transition-colors hover:bg-white/4 hover:text-foreground"
+            href="/assets"
+            className="flex h-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-white/8 bg-surface text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
           >
             <ImagePlus className="size-3.5" />
-            <span className="text-xs lg:text-[0.6875rem]">{STUDIO_COPY.controls.library}</span>
+            <span className="text-xs">{STUDIO_COPY.controls.library}</span>
           </Link>
         )}
       </div>
       {attachment ? (
-        <div className="mt-1.5 flex items-center justify-between text-xs lg:text-[0.6875rem]">
+        <div className="mt-1.5 flex items-center justify-between text-xs">
           <span className="max-w-55 truncate text-muted-foreground">{attachment}</span>
           <button type="button" onClick={() => setAttachment(null)} className="text-foreground">
             {STUDIO_COPY.controls.clear}

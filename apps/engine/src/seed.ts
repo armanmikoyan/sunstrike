@@ -507,7 +507,6 @@ const SITE_ENTRIES: Record<string, unknown> = {
     primaryLinks: [
       { label: "Create", href: "/create/video", icon: "film" },
       { label: "Explore", href: "/explore", icon: "compass" },
-      { label: "Library", href: "/library", icon: "layers" },
       { label: "Assets", href: "/assets", icon: "folder-open" },
       { label: "Favorites", href: "/favorites", icon: "heart" },
     ],
@@ -525,7 +524,7 @@ const SITE_ENTRIES: Record<string, unknown> = {
           { label: "Video studio", href: "/create/video" },
           { label: "Image studio", href: "/create/image" },
           { label: "Explore", href: "/explore" },
-          { label: "Library", href: "/library" },
+          { label: "Assets", href: "/assets" },
         ],
       },
       {

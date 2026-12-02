@@ -65,7 +65,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
         {pack.popular ? (
           <span
             className={cn(
-              "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-xs lg:text-[0.6875rem] leading-none",
+              "shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-xs leading-none",
               selected ? "bg-white/10 text-foreground" : "bg-white/6 text-foreground/70",
             )}
           >
@@ -74,7 +74,7 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
         ) : null}
       </div>
       <div className="relative mt-auto flex items-end justify-between gap-1.5 pt-3">
-        <span className="text-xs text-muted-foreground lg:text-[0.6875rem]">{pack.note}</span>
+        <span className="text-xs text-muted-foreground">{pack.note}</span>
         {selected ? (
           <Check className="size-3.5 shrink-0" strokeWidth={2.2} style={{ color: pack.accent }} />
         ) : (

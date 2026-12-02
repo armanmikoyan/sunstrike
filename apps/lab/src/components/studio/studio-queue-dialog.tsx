@@ -37,36 +37,35 @@ export function StudioQueueDialog({
     <Dialog open={queued} onOpenChange={setQueued}>
       <DialogContent className="border-white/10 sm:max-w-100">
         <DialogHeader>
-          <div className="mb-1 flex size-10 items-center justify-center rounded-lg border border-white/15 bg-white/4 text-muted-foreground">
+          <div className="mb-1 flex size-10 items-center justify-center rounded-lg border border-white/15 bg-surface-raised text-muted-foreground">
             <Clock3 className="size-4" />
           </div>
           <DialogTitle className="text-base tracking-[-0.03em]">{STUDIO_COPY.queue.title}</DialogTitle>
-          <DialogDescription className="text-xs lg:text-[0.6875rem] leading-relaxed">
-            Your {noun} is in the queue. This prototype holds the shot in the library while the real renderer is wired
-            up.
+          <DialogDescription className="text-xs leading-relaxed">
+            Your {noun} is in the queue. This prototype holds the shot in assets while the real renderer is wired up.
             <StudioCost cost={cost} /> {STUDIO_COPY.queue.reserved}
           </DialogDescription>
         </DialogHeader>
-        <div className="rounded-lg border border-white/8 bg-white/1.5 p-3">
-          <p className="text-xs lg:text-[0.6875rem] text-muted-foreground">{STUDIO_COPY.queue.recipe}</p>
-          <p className="mt-1.5 line-clamp-2 text-xs lg:text-[0.6875rem] leading-relaxed text-foreground/75">
+        <div className="rounded-lg border border-white/8 bg-surface p-3">
+          <p className="text-xs text-muted-foreground">{STUDIO_COPY.queue.recipe}</p>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-foreground/75">
             {prompt || STARTER_PROMPTS[mode]}
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {chips.map((chip) => (
               <span
                 key={chip}
-                className="rounded border border-white/8 bg-black/20 px-1.5 py-0.5 font-mono text-xs lg:text-[0.6875rem] text-muted-foreground"
+                className="rounded border border-white/8 bg-black/20 px-1.5 py-0.5 font-mono text-xs text-muted-foreground"
               >
                 {chip}
               </span>
             ))}
-            <span className="rounded border border-white/8 bg-black/20 px-1.5 py-0.5 font-mono text-xs lg:text-[0.6875rem] text-muted-foreground">
+            <span className="rounded border border-white/8 bg-black/20 px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
               <StudioCost cost={cost} />
             </span>
           </div>
         </div>
-        <DialogFooter className="border-white/7 bg-white/1.5">
+        <DialogFooter className="border-white/7 bg-surface">
           <Button
             variant="outline"
             className="h-8 rounded-lg border-white/10 bg-transparent"
@@ -75,7 +74,7 @@ export function StudioQueueDialog({
             {STUDIO_COPY.queue.keepDirecting}
           </Button>
           <Button asChild size="cta-xs">
-            <Link href="/library">{STUDIO_COPY.queue.openLibrary}</Link>
+            <Link href="/assets">{STUDIO_COPY.queue.openLibrary}</Link>
           </Button>
         </DialogFooter>
       </DialogContent>

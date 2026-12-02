@@ -35,7 +35,7 @@ export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachme
                 type="button"
                 variant="ghost"
                 size="icon-lg"
-                className="text-muted-foreground hover:bg-white/5.5 hover:text-foreground"
+                className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                 aria-label={COMPOSER_COPY.attach.ariaLabel}
               >
                 <Paperclip className="size-3.75" />
@@ -55,7 +55,7 @@ export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachme
             {COMPOSER_COPY.attach.paste}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link href="/library">
+            <Link href="/assets">
               <Layers3 className="text-muted-foreground" />
               {COMPOSER_COPY.attach.fromLibrary}
             </Link>

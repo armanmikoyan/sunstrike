@@ -10,7 +10,7 @@ export function Settings({ children }: SettingsProps) {
       <PageHeader eyebrow={SETTINGS_COPY.eyebrow} title={SETTINGS_COPY.title} description={SETTINGS_COPY.description} />
       <div className="mt-5 grid gap-4 lg:grid-cols-[9.75rem_1fr]">
         <SettingsNav />
-        <div className="min-w-0 overflow-hidden rounded-xl border border-white/8 bg-white/1.5">{children}</div>
+        <div className="min-w-0 overflow-hidden rounded-xl border border-white/8 bg-surface">{children}</div>
       </div>
     </PageShell>
   );

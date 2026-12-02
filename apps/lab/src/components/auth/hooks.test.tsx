@@ -137,7 +137,7 @@ describe("useSignOut", () => {
   });
 
   it("clears the session through the BFF and stays on a public page", async () => {
-    setPathname("/library");
+    setPathname("/assets");
     const { result } = renderHook(() => useSignOut());
 
     await act(async () => {
@@ -150,7 +150,7 @@ describe("useSignOut", () => {
 
   it("drives the navigation bar and holds it for a moment before settling", async () => {
     vi.useFakeTimers();
-    setPathname("/library");
+    setPathname("/assets");
     const events: string[] = [];
     const record = (event: Event) => events.push(event.type);
     window.addEventListener(NAVIGATION_START_EVENT, record);
@@ -196,10 +196,10 @@ describe("useSignOut", () => {
 
 describe("useLoginHref", () => {
   it("keeps the current page for the return trip", () => {
-    setPathname("/library");
+    setPathname("/assets");
     const { result } = renderHook(() => useLoginHref());
 
-    expect(result.current).toBe("/login?next=%2Flibrary");
+    expect(result.current).toBe("/login?next=%2Fassets");
   });
 });
 

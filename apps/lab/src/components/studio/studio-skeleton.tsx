@@ -11,14 +11,14 @@ export function StudioSkeleton() {
     >
       <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="size-7 rounded-md bg-white/4" />
+          <span className="size-7 rounded-md bg-surface-raised" />
           <span className="h-4 w-px bg-border" />
           <span className={cn(SKELETON_BAR, "h-2 w-19")} />
-          <span className="ml-1 hidden h-7 w-29 rounded-lg border border-white/6 bg-white/2.5 sm:block" />
+          <span className="ml-1 hidden h-7 w-29 rounded-lg border border-white/6 bg-surface-raised sm:block" />
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <span className="hidden h-6 w-14 rounded-md border border-white/7 md:block" />
-          <span className="h-7 w-19 rounded-md border border-white/9 bg-white/2.5" />
+          <span className="h-7 w-19 rounded-md border border-white/9 bg-surface-raised" />
         </div>
       </div>
 
@@ -33,8 +33,8 @@ export function StudioSkeleton() {
               <StudioSkeletonLine width="w-11" />
             </div>
             <div className="mt-2 grid grid-cols-[1fr_3.625rem] gap-2">
-              <div className="h-17.5 rounded-xl border border-dashed border-white/11 bg-white/1.5" />
-              <div className="h-17.5 rounded-xl border border-white/8 bg-white/1.5" />
+              <div className="h-17.5 rounded-xl border border-dashed border-white/11 bg-surface" />
+              <div className="h-17.5 rounded-xl border border-white/8 bg-surface" />
             </div>
 
             <StudioSkeletonLine width="w-13" className="mt-5" />
@@ -79,7 +79,7 @@ export function StudioSkeleton() {
             </div>
           </div>
 
-          <div className="border-t border-border bg-white/1.5 p-4">
+          <div className="border-t border-border bg-surface p-4">
             <div className="mb-2.5 flex items-center justify-between">
               <StudioSkeletonLine width="w-20" />
               <StudioSkeletonLine width="w-9" />
@@ -93,17 +93,17 @@ export function StudioSkeleton() {
           <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-border px-3 sm:px-4">
             <div className="flex items-center gap-2">
               <StudioSkeletonLine width="w-11" />
-              <span className="h-4.5 w-9 rounded-md bg-white/4" />
+              <span className="h-4.5 w-9 rounded-md bg-surface-raised" />
             </div>
             <div className="flex items-center gap-1">
               <span className="hidden h-5 w-11 rounded border border-white/8 sm:block" />
-              <span className="size-7 rounded-md bg-white/3" />
-              <span className="size-7 rounded-md bg-white/3" />
+              <span className="size-7 rounded-md bg-surface-raised" />
+              <span className="size-7 rounded-md bg-surface-raised" />
             </div>
           </div>
 
           <div className="min-h-0 flex-1 overflow-hidden p-4 sm:p-6">
-            <div className="mx-auto max-w-245">
+            <div className="">
               <div
                 className={cn(
                   "mx-auto w-full rounded-xl border border-white/10 bg-secondary",
@@ -111,7 +111,7 @@ export function StudioSkeleton() {
                 )}
               />
 
-              <div className="mx-auto mt-3 flex max-w-245 items-center justify-between gap-3">
+              <div className="mt-3 flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <StudioSkeletonLine width="w-24" />
                   <StudioSkeletonLine width="w-52" />
@@ -119,19 +119,19 @@ export function StudioSkeleton() {
                 <span className="h-7 w-22 rounded-md border border-white/8" />
               </div>
 
-              <div className="mx-auto mt-7 max-w-245">
+              <div className="mt-7">
                 <div className="flex h-4.5 items-center justify-between">
                   <StudioSkeletonLine width="w-22" />
                   <StudioSkeletonLine width="w-14" />
                 </div>
-                <div className="mt-2.5 grid grid-cols-4 gap-2">
+                <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
                   {slots(SKELETON_SLOTS.takes).map((slot) => (
                     <div key={slot} className="aspect-3/4 rounded-lg border border-white/7 bg-secondary" />
                   ))}
                 </div>
               </div>
 
-              <div className="mx-auto mt-7 grid max-w-245 gap-2 sm:grid-cols-3">
+              <div className="mt-7 grid gap-2 sm:grid-cols-3">
                 {slots(SKELETON_SLOTS.facts).map((slot) => (
                   <div key={slot} className={cn(SKELETON_SURFACE, "flex items-center gap-2.5 px-3 py-2.5")}>
                     <span className="size-3 rounded-sm bg-white/6" />
@@ -143,7 +143,7 @@ export function StudioSkeleton() {
                 ))}
               </div>
 
-              <div className={cn(SKELETON_SURFACE, "mx-auto mt-2.5 max-w-245 p-3")}>
+              <div className={cn(SKELETON_SURFACE, "mt-2.5 p-3")}>
                 <StudioSkeletonLine width="w-22" />
                 <StudioSkeletonLine width="w-full" className="mt-1.5 h-4.5" />
               </div>

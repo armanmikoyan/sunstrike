@@ -7,8 +7,8 @@ the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
 ### Done
 
-- Every route, shell and page: studio, library, explore, pricing, settings and
-  legal.
+- Every route, shell and page: studio, explore, assets, favorites, pricing,
+  settings and legal.
 - Design tokens, primitives in `src/ui`, motion primitives and shared control
   sizing.
 - **Auth UI.** Google and GitHub sign-in plus email OTP: six auto-submitting
@@ -26,15 +26,12 @@ the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
   copy.
 - **Server-side data.** `src/lib/engine` is the only engine client; pages and
   layouts fetch directly, writes are server actions, and `proxy.ts` is the one
-  place a session refreshes. Library, assets, billing, settings and
+  place a session refreshes. Assets, billing, settings and
   notifications read engine rows; `src/mocks` is gone.
 
 ### Next
 
 - **Draft resume.** A signed-out generate resumes its draft after sign-in.
-- **Composed library.** The library page fetches each generation's output asset
-  to get its URL. The engine should return the output URL in `GET
-  /generations`, so the lab stops joining two responses.
 - **E2E against an engine.** Pages read the engine on the server, so browser
   route stubs no longer reach them; e2e needs a seeded engine.
 - **End-to-end.** Sign in, upload, quote, generate, notify, history and top up,

@@ -11,7 +11,7 @@ export function HelpGuides() {
             {guide.title}
             <ArrowUpRight className="size-3 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </p>
-          <p className="mt-1 text-xs lg:text-[0.6875rem] leading-relaxed text-muted-foreground">{guide.description}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{guide.description}</p>
         </Link>
       ))}
     </div>

@@ -13,21 +13,19 @@ export function SiteFooter({ footer }: { footer?: SiteFooterEntry | null }) {
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div>
             <LogoLockup compact className="w-68" />
-            <p className="mt-3 max-w-70 text-xs lg:text-[0.6875rem] leading-relaxed text-muted-foreground">
-              {copy.description}
-            </p>
-            <div className="mt-4 text-xs lg:text-[0.6875rem] text-muted-foreground">{copy.status}</div>
+            <p className="mt-3 max-w-70 text-xs leading-relaxed text-muted-foreground">{copy.description}</p>
+            <div className="mt-4 text-xs text-muted-foreground">{copy.status}</div>
           </div>
           <div className="grid grid-cols-2 gap-12 sm:gap-20">
             {groups.map((group) => (
               <div key={group.title}>
-                <p className="text-xs lg:text-[0.6875rem] font-medium text-muted-foreground">{group.title}</p>
+                <p className="text-xs font-medium text-muted-foreground">{group.title}</p>
                 <div className="mt-3 flex flex-col gap-2.5">
                   {group.links.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="w-fit text-xs lg:text-[0.6875rem] text-foreground/70 transition-colors hover:text-foreground"
+                      className="w-fit text-xs text-foreground/70 transition-colors hover:text-foreground"
                     >
                       {link.label}
                     </Link>
@@ -37,7 +35,7 @@ export function SiteFooter({ footer }: { footer?: SiteFooterEntry | null }) {
             ))}
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-3 border-t border-white/6 pt-5 text-xs lg:text-[0.6875rem] text-muted-foreground sm:flex-row">
+        <div className="flex flex-col justify-between gap-3 border-t border-white/6 pt-5 text-xs text-muted-foreground sm:flex-row">
           <p>{copy.copyright}</p>
           <div className="flex items-center gap-5">
             <Link href="/terms" className="transition-colors hover:text-foreground">

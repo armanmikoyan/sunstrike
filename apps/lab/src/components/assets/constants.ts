@@ -10,6 +10,9 @@ export const ASSETS_COPY = {
   dropHint: "Images, video or audio · up to 50 MB per file",
   recentTitle: "Recent assets",
   filterLabel: "Filter assets",
+  filteredEmptyTitle: "No assets in this filter",
+  filteredEmptyDescription: "Nothing in your account matches this kind. Show everything to keep browsing.",
+  showAll: "Show all assets",
   filters: {
     all: "All",
     image: "Images",

@@ -10,7 +10,7 @@ export function StudioUnavailable({ initialMode, balance = 0 }: StudioProps) {
       <StudioHeader mode={initialMode} credits={balance} />
       <div role="status" className="flex flex-1 flex-col items-center justify-center gap-1.5 p-6 text-center">
         <p className="text-sm font-medium text-foreground">{STUDIO_COPY.unavailable.title}</p>
-        <p className="max-w-80 text-xs lg:text-[0.6875rem] text-muted-foreground">{STUDIO_COPY.unavailable.body}</p>
+        <p className="max-w-80 text-xs text-muted-foreground">{STUDIO_COPY.unavailable.body}</p>
       </div>
     </div>
   );
