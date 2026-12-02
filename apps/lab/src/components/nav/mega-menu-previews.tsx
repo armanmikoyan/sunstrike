@@ -1,34 +1,47 @@
 import { Link } from "@/components/link";
-import { MediaStill } from "@/components/media-still";
-import { MediaKindBadge } from "@/ui/media-kind-badge";
+import { MediaPoster } from "@/components/media-poster";
+import { VideoPlayer } from "@/components/video-player";
+import type { MediaItem } from "@/components/media-card/types";
 import type { MegaMenuPreviewsProps } from "./types";
 
-export function MegaMenuPreviews({ previews, onClose }: MegaMenuPreviewsProps) {
+const ACTION_LABEL: Record<MediaItem["kind"], string> = {
+  image: "Create image",
+  video: "Create video",
+  audio: "Create audio",
+};
+
+export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMenuPreviewsProps) {
   if (previews.length === 0) return null;
 
   return (
     <div className="grid grid-cols-4 gap-2 p-3">
-      {previews.map((item, index) => (
-        <Link
-          key={`${item.id}-${index}`}
-          href="/explore"
-          onClick={onClose}
-          className="group overflow-hidden rounded-xl border border-white/6 bg-surface-raised p-1.5 transition-colors hover:border-white/10 hover:bg-surface-hover"
-        >
-          <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
-            <MediaStill
-              item={item}
-              alt={item.title}
-              sizes="160px"
-              className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-            />
-            <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/0 to-transparent opacity-70" />
-            <MediaKindBadge kind={item.kind} className="absolute right-1.5 top-1.5" />
-          </div>
-          <p className="mt-2 truncate px-0.5 text-[0.8125rem] font-medium text-foreground">{item.title}</p>
-          <p className="truncate px-0.5 pb-0.5 text-xs text-muted-foreground">{item.model}</p>
-        </Link>
-      ))}
+      {previews.map((item, index) => {
+        const feature = features[index];
+        const label = index === 0 ? ACTION_LABEL[item.kind] : (feature?.name ?? ACTION_LABEL[item.kind]);
+
+        return (
+          <Link
+            key={`${item.id}-${index}`}
+            href={feature?.href ?? `/create/${item.kind}`}
+            onClick={onClose}
+            className="group block"
+          >
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl transition-[scale] duration-300 ease-out group-hover:scale-[1.03]">
+              <MediaPoster
+                item={item}
+                alt={item.title}
+                sizes="160px"
+                className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
+              />
+              {active && item.kind === "video" ? (
+                <VideoPlayer src={item.wallSrc ?? item.src} className="absolute inset-0 size-full object-cover" />
+              ) : null}
+              <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/0 to-transparent opacity-70" />
+            </div>
+            <p className="mt-2 truncate px-0.5 text-center text-[0.8125rem] font-medium text-foreground">{label}</p>
+          </Link>
+        );
+      })}
     </div>
   );
 }

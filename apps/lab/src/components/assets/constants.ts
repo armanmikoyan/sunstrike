@@ -1,5 +1,4 @@
-import { Film, Image as ImageIcon, LayoutGrid, type LucideIcon } from "lucide-react";
-import type { MediaFilter } from "@/components/media-card/types";
+import type { MediaSourceFilter } from "@/components/media-card/types";
 
 export const ASSETS_COPY = {
   eyebrow: "Studio",
@@ -8,22 +7,24 @@ export const ASSETS_COPY = {
   upload: "Upload",
   dropTitle: "Drop files here or click to upload",
   dropHint: "Images, video or audio · up to 50 MB per file",
-  recentTitle: "Recent assets",
-  filterLabel: "Filter assets",
+  sourceLabel: "Source",
+  sourceFilterLabel: "Filter by source",
   filteredEmptyTitle: "No assets in this filter",
-  filteredEmptyDescription: "Nothing in your account matches this kind. Show everything to keep browsing.",
+  filteredEmptyDescription: "Nothing in your account matches this source. Show everything to keep browsing.",
   showAll: "Show all assets",
-  filters: {
+  today: "Today",
+  yesterday: "Yesterday",
+  undated: "Earlier",
+  sources: {
     all: "All",
-    image: "Images",
-    video: "Video",
-    audio: "Audio",
+    generated: "Generated",
+    uploaded: "Uploaded",
   },
   storagePrefix: "assets/",
 } as const;
 
-export const FILTERS: { value: MediaFilter; label: string; icon: LucideIcon }[] = [
-  { value: "all", label: ASSETS_COPY.filters.all, icon: LayoutGrid },
-  { value: "video", label: ASSETS_COPY.filters.video, icon: Film },
-  { value: "image", label: ASSETS_COPY.filters.image, icon: ImageIcon },
+export const SOURCE_FILTERS: { value: MediaSourceFilter; label: string }[] = [
+  { value: "all", label: ASSETS_COPY.sources.all },
+  { value: "generated", label: ASSETS_COPY.sources.generated },
+  { value: "uploaded", label: ASSETS_COPY.sources.uploaded },
 ];

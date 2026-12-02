@@ -43,21 +43,23 @@ export const PRICING_GRID_CELLS = [
 
 export const HOME_COPY = {
   images: {
-    titleBefore: "Explore the inside of every ",
-    titleAccent: "frame",
-    description: "See the prompt, model, and settings behind each piece.",
+    titleBefore: "",
+    titleAccent: "Image",
+    titleAfter: " generation",
+    description: "Generate images from a prompt and keep every result in your library.",
     action: "Open gallery",
   },
   videos: {
-    titleBefore: "Every frame finds its ",
-    titleAccent: "shape",
-    description: "Motion across every ratio, without rebuilding the shot.",
+    titleBefore: "",
+    titleAccent: "Video",
+    titleAfter: " generation",
+    description: "Turn a prompt into motion across every ratio, without rebuilding the shot.",
     action: "Explore more",
   },
   pricing: {
-    titleBefore: "Pay for the ",
-    titleAccent: "output",
-    titleAfter: ", not the plan",
+    titleBefore: "",
+    titleAccent: "Pricing",
+    titleAfter: " per output",
     description:
       "Top up once and spend the balance across every image and video model. No monthly plan, no seat minimum, and nothing expires.",
     primaryAction: "See pricing",

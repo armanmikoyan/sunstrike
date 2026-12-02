@@ -66,6 +66,25 @@ export async function headObject({ bucket, key }: ObjectLocation): Promise<Objec
   }
 }
 
+/** The object's bytes and stored type, or `null` when nothing is there. */
+export async function getObject({
+  bucket,
+  key,
+}: ObjectLocation): Promise<{ body: Uint8Array; contentType: string | null } | null> {
+  try {
+    const object = await getClient().send(new GetObjectCommand({ Bucket: bucketName(bucket), Key: key }));
+
+    return {
+      body: object.Body ? await object.Body.transformToByteArray() : new Uint8Array(),
+      contentType: object.ContentType ?? null,
+    };
+  } catch (error) {
+    if (isNotFound(error)) return null;
+
+    throw storageError("get an object", error);
+  }
+}
+
 /** Deleting a missing key succeeds, so callers can retry freely. */
 export async function deleteObject({ bucket, key }: ObjectLocation): Promise<void> {
   try {

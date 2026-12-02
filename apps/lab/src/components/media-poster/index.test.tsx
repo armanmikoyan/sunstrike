@@ -1,17 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { MediaStill } from ".";
+import { MediaPoster } from ".";
 
-describe("media still", () => {
+describe("media poster", () => {
   it("shows the poster image", () => {
-    render(<MediaStill item={{ kind: "image", title: "Neon Crossing", poster: "/media/01.jpg" }} sizes="200px" />);
+    render(<MediaPoster item={{ kind: "image", title: "Neon Crossing", poster: "/media/01.jpg" }} sizes="200px" />);
 
     expect(screen.getByRole("img", { name: "Neon Crossing" })).toBeInTheDocument();
   });
 
   it("shows a video's first frame when it has no poster", () => {
     const { container } = render(
-      <MediaStill item={{ kind: "video", title: "Upload", src: "/media/01.mp4" }} sizes="200px" />,
+      <MediaPoster item={{ kind: "video", title: "Upload", src: "/media/01.mp4" }} sizes="200px" />,
     );
 
     const video = container.querySelector("video");
@@ -20,7 +20,7 @@ describe("media still", () => {
   });
 
   it("renders nothing without a poster or a clip", () => {
-    const { container } = render(<MediaStill item={{ kind: "audio", title: "Voice" }} sizes="200px" />);
+    const { container } = render(<MediaPoster item={{ kind: "audio", title: "Voice" }} sizes="200px" />);
 
     expect(container).toBeEmptyDOMElement();
   });

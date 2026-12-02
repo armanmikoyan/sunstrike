@@ -75,6 +75,9 @@ export type MegaMenuFeaturesProps = OnCloseProps & {
 
 export type MegaMenuPreviewsProps = OnCloseProps & {
   previews: MediaItem[];
+  features: MenuFeature[];
+  /** Only the visible menu plays clips; the stacked hidden menus stay on posters. */
+  active: boolean;
 };
 
 export type MegaMenuFooterProps = OnCloseProps;

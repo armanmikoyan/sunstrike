@@ -1,7 +1,7 @@
 import { ArrowUpRight, Clapperboard, Image as ImageIcon } from "lucide-react";
 import { cn } from "cn";
 import { Link } from "@/components/link";
-import { MediaStill } from "@/components/media-still";
+import { MediaPoster } from "@/components/media-poster";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
 import type { MediaItem } from "@/components/media-card/types";
 import { Button } from "@/ui/button";
@@ -62,7 +62,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
                   className="group overflow-hidden rounded-xl border border-white/6 bg-surface-raised p-1.5 transition-colors hover:border-white/10 hover:bg-surface-hover"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
-                    <MediaStill
+                    <MediaPoster
                       item={item}
                       alt={item.title}
                       sizes="(min-width: 640px) 220px, 100vw"

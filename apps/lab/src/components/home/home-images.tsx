@@ -15,8 +15,10 @@ export function HomeImages({ items = [] }: HomeSectionProps) {
             <>
               {HOME_COPY.images.titleBefore}
               {HOME_COPY.images.titleAccent}
+              {HOME_COPY.images.titleAfter}
             </>
           }
+          size="display"
           description={HOME_COPY.images.description}
           className="mb-6"
         />

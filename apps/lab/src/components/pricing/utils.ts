@@ -27,7 +27,7 @@ export function amountLabel(value: number) {
   }).format(value);
 }
 
-/** Whole example outputs the amount buys: clips of the example length for video, single images for stills. */
+/** Whole example outputs the amount buys: clips of the example length for video, single images for image models. */
 export function modelCapacity(model: ModelOption | undefined, amount: number) {
   const price = model?.example.total ?? 0;
 

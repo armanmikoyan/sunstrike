@@ -9,14 +9,22 @@ const assetItems = testMediaItems.slice(0, 6);
 const visibleTiles = () => screen.getAllByRole("img");
 
 describe("assets", () => {
-  it("lists every asset and narrows the grid to one kind", async () => {
+  it("lists every asset", () => {
     render(<Assets assets={assetItems} />);
 
     expect(visibleTiles()).toHaveLength(assetItems.length);
+  });
 
-    await userEvent.click(screen.getByRole("tab", { name: "Video" }));
+  it("narrows the grid to generated or uploaded assets", async () => {
+    const origins = assetItems.map((asset, index) => ({
+      ...asset,
+      origin: index % 2 === 0 ? ("generated" as const) : ("uploaded" as const),
+    }));
 
-    expect(visibleTiles()).toHaveLength(assetItems.filter((asset) => asset.kind === "video").length);
+    render(<Assets assets={origins} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Generated/ }));
+
+    expect(visibleTiles()).toHaveLength(origins.filter((asset) => asset.origin === "generated").length);
   });
 
   it("opens the file picker from the upload control", async () => {
@@ -30,7 +38,12 @@ describe("assets", () => {
   });
 
   it("renders a matching loading skeleton", () => {
-    expect(render(<AssetsSkeleton />).container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    const { container } = render(<AssetsSkeleton />);
+    const wall = container.querySelector("div.animate-pulse");
+
+    expect(screen.getByRole("heading", { level: 1, name: "Assets" })).toBeInTheDocument();
+    expect(screen.queryByText("Library")).not.toBeInTheDocument();
+    expect(wall).toHaveAttribute("aria-hidden", "true");
   });
 
   it("points an empty assets page at upload and generation", () => {
@@ -48,9 +61,9 @@ describe("assets", () => {
   });
 
   it("offers a way back when a filter hides every asset", async () => {
-    render(<Assets assets={assetItems.filter((asset) => asset.kind === "image")} />);
+    render(<Assets assets={assetItems.map((asset) => ({ ...asset, origin: "generated" as const }))} />);
 
-    await userEvent.click(screen.getByRole("tab", { name: "Video" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Uploaded/ }));
 
     expect(screen.getByText("No assets in this filter")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Show all assets" }));

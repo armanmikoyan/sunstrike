@@ -1,49 +1,59 @@
+import { PaneHeader } from "@/components/pane-header";
+import { SETTINGS_COPY } from "./constants";
+import { SettingsField } from "./settings-field";
+import { SettingsSaveButton } from "./settings-save-button";
+
 const NOTIFICATION_SLOTS = [0, 1, 2, 3] as const;
 
+/** The pane header and field labels are static; only the saved values load. */
 export function SettingsAccountSkeleton() {
   return (
-    <div aria-hidden="true" className="animate-pulse">
-      <div className="border-b border-white/6 px-5 py-4">
-        <span className="block h-4 w-20 rounded bg-white/6" />
-        <span className="mt-1.5 block h-3 w-56 rounded bg-surface-raised" />
-      </div>
+    <div>
+      <PaneHeader title={SETTINGS_COPY.account.title} description={SETTINGS_COPY.account.description} />
 
       <div className="space-y-4 p-5">
-        <div>
-          <span className="block h-3 w-12 rounded bg-white/5" />
-          <span className="mt-1.5 block h-9 w-full rounded-lg border border-white/8 bg-surface" />
-          <span className="mt-1.5 block h-3 w-48 rounded bg-surface-raised" />
-        </div>
+        <SettingsField
+          label={SETTINGS_COPY.account.email}
+          hint={SETTINGS_COPY.account.emailHint}
+          htmlFor="account-email"
+        >
+          <span
+            aria-hidden="true"
+            className="mt-1.5 block h-9 w-full animate-pulse rounded-lg border border-white/8 bg-surface"
+          />
+        </SettingsField>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <span className="block h-3 w-14 rounded bg-white/5" />
-            <span className="mt-1.5 block h-9 w-full rounded-lg border border-white/8 bg-surface" />
-          </div>
-          <div>
-            <span className="block h-3 w-20 rounded bg-white/5" />
-            <span className="mt-1.5 block h-9 w-full rounded-lg border border-white/8 bg-surface" />
-          </div>
+          <SettingsField label={SETTINGS_COPY.account.userId}>
+            <span
+              aria-hidden="true"
+              className="mt-1.5 block h-9 w-full animate-pulse rounded-lg border border-white/8 bg-surface"
+            />
+          </SettingsField>
+          <SettingsField label={SETTINGS_COPY.account.createdAt}>
+            <span
+              aria-hidden="true"
+              className="mt-1.5 block h-9 w-full animate-pulse rounded-lg border border-white/8 bg-surface"
+            />
+          </SettingsField>
         </div>
 
         <div className="flex justify-end border-t border-white/6 pt-4">
-          <span className="h-9 w-28 rounded-lg bg-white/6" />
+          <SettingsSaveButton />
         </div>
       </div>
     </div>
   );
 }
 
+/** The pane header is static; only the notification rows load. */
 export function SettingsNotificationsSkeleton() {
   return (
-    <div aria-hidden="true" className="animate-pulse">
-      <div className="border-b border-white/6 px-5 py-4">
-        <span className="block h-4 w-28 rounded bg-white/6" />
-        <span className="mt-1.5 block h-3 w-60 rounded bg-surface-raised" />
-      </div>
+    <div>
+      <PaneHeader title={SETTINGS_COPY.notifications.title} description={SETTINGS_COPY.notifications.description} />
 
       <div className="p-5">
-        <div className="divide-y divide-white/6 rounded-xl border border-white/7">
+        <div aria-hidden="true" className="animate-pulse divide-y divide-white/6 rounded-xl border border-white/7">
           {NOTIFICATION_SLOTS.map((slot) => (
             <div key={slot} className="flex items-start gap-3 px-4 py-3">
               <span className="mt-0.5 size-7 shrink-0 rounded-full bg-white/5" />

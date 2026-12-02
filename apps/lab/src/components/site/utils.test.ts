@@ -69,7 +69,7 @@ describe("site utils", () => {
 
     const imageSeed: SiteMediaSeed = {
       ...seed,
-      id: "still",
+      id: "image",
       kind: "image",
       category: "Other" as MediaCategory,
       assetId: POSTER_ASSET.id,

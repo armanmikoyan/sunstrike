@@ -1,0 +1,25 @@
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "@/components/link";
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/ui/button";
+import { EXPLORE_COPY } from "./constants";
+
+/** Static copy, so the loading state renders the same header and nothing shifts when content lands. */
+export function ExploreHeader() {
+  return (
+    <PageHeader
+      eyebrow={EXPLORE_COPY.eyebrow}
+      title={EXPLORE_COPY.title}
+      description={EXPLORE_COPY.description}
+      divider={false}
+      action={
+        <Button asChild size="cta">
+          <Link href="/create/video">
+            {EXPLORE_COPY.action}
+            <ArrowUpRight className="size-3.5" />
+          </Link>
+        </Button>
+      }
+    />
+  );
+}

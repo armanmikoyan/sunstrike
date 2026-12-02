@@ -70,6 +70,7 @@ export async function requestUpload(ownerUserId: string, request: UploadRequest)
     id,
     ownerUserId,
     kind: type.kind,
+    origin: "uploaded",
     contentType: type.contentType,
     sizeBytes: request.sizeBytes,
     storageKey: key,
@@ -139,7 +140,15 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
   await storage.putObject({ bucket: bucketFor({ ownerUserId }), key, body: file.body, contentType: type.contentType });
 
   const asset = await repository.insert(
-    { id, ownerUserId, kind: type.kind, contentType: type.contentType, sizeBytes: file.body.length, storageKey: key },
+    {
+      id,
+      ownerUserId,
+      kind: type.kind,
+      origin: "generated",
+      contentType: type.contentType,
+      sizeBytes: file.body.length,
+      storageKey: key,
+    },
     true,
   );
 

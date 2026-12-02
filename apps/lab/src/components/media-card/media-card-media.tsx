@@ -1,5 +1,5 @@
 import { MediaKindBadge } from "@/ui/media-kind-badge";
-import { MediaStill } from "@/components/media-still";
+import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
 import type { MediaCardMediaProps } from "./types";
 
@@ -8,7 +8,7 @@ const CARD_IMAGE_SIZES = "(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25v
 export function MediaCardMedia({ item, priority }: MediaCardMediaProps) {
   return (
     <>
-      <MediaStill item={item} sizes={CARD_IMAGE_SIZES} priority={priority} />
+      <MediaPoster item={item} sizes={CARD_IMAGE_SIZES} priority={priority} />
       {item.kind === "video" ? (
         <VideoPlayer
           src={item.src}

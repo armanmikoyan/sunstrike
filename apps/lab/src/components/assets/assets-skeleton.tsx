@@ -1,40 +1,88 @@
-import { MediaGridSkeleton } from "@/components/media-grid-skeleton";
+"use client";
+
+import { useRef } from "react";
+import { cn } from "cn";
 import { PageShell } from "@/ui/page-shell";
+import { AssetsDropZone } from "./assets-drop-zone";
+import { AssetsHeader } from "./assets-header";
+import { ASSETS_COPY, SOURCE_FILTERS } from "./constants";
 
+const SKELETON_GROUPS = 2;
+
+/**
+ * Tile ratios for the masonry: real assets keep the ratio they were generated
+ * or uploaded at, so the wall mixes tall, square and wide frames.
+ */
+const TILE_RATIOS = [
+  "4 / 3",
+  "3 / 4",
+  "16 / 9",
+  "1 / 1",
+  "3 / 4",
+  "4 / 3",
+  "9 / 16",
+  "16 / 9",
+  "1 / 1",
+  "3 / 4",
+  "4 / 3",
+  "16 / 9",
+] as const;
+
+/**
+ * The header and drop zone are static, so they render live. The toolbar's
+ * source labels are static too, only the counts wait. The wall mirrors the
+ * real masonry columns and day headings so the swap does not change shape.
+ */
 export function AssetsSkeleton() {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   return (
-    <PageShell aria-hidden="true" className="animate-pulse">
-      <div className="flex flex-col justify-between gap-5 border-b border-border pb-6 sm:flex-row sm:items-end">
-        <div className="min-w-0">
-          <span className="mb-2 block h-[18px] w-16 rounded bg-surface-raised" />
-          <span className="block h-8 w-24 rounded bg-white/6 sm:h-[42px]" />
-          <span className="mt-2.5 block h-[23px] w-80 max-w-full rounded bg-surface-raised" />
-        </div>
-        <span className="h-9 w-24 shrink-0 rounded-lg bg-white/6" />
-      </div>
+    <PageShell>
+      <AssetsHeader fileInputRef={fileInputRef} />
+      <AssetsDropZone />
 
-      <div className="mt-5 flex items-center gap-3 rounded-xl border border-dashed border-white/11 bg-surface px-4 py-3.5">
-        <span className="size-8 shrink-0 rounded-lg border border-white/8 bg-surface-raised" />
-        <div>
-          <span className="block h-[18px] w-40 rounded bg-white/5" />
-          <span className="mt-0.5 block h-[18px] w-56 rounded bg-surface-raised" />
+      <div aria-hidden="true" className="animate-pulse">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <span className="text-xs text-muted-foreground">{ASSETS_COPY.sourceLabel}</span>
+
+          <div className="flex items-center gap-3">
+            {SOURCE_FILTERS.map((option, index) => (
+              <span
+                key={option.value}
+                className={cn(
+                  "relative flex h-7 items-center gap-1 text-xs font-medium",
+                  index === 0 ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {option.label}
+                <span className="h-2.5 w-2 rounded-sm bg-white/8" />
+                {index === 0 ? <span className="absolute inset-x-0 -bottom-1 h-px bg-foreground/40" /> : null}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-col gap-7">
+          {Array.from({ length: SKELETON_GROUPS }, (_, group) => (
+            <section key={group}>
+              <div className="sticky top-12 z-20 -mx-1 flex h-8 items-center gap-2 bg-background/90 px-1 backdrop-blur">
+                <span className="h-3 w-12 rounded bg-white/5" />
+                <span className="h-2.5 w-3 rounded bg-white/5" />
+              </div>
+
+              <div className="relative mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6">
+                {TILE_RATIOS.map((ratio, index) => (
+                  <div
+                    key={index}
+                    className="mb-2.5 break-inside-avoid rounded-lg border border-white/7 bg-surface-raised"
+                    style={{ aspectRatio: ratio }}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </div>
-
-      <div className="mt-8 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="h-4 w-24 rounded bg-white/5" />
-          <span className="h-5 w-6 rounded bg-surface-raised" />
-        </div>
-        <div className="flex h-9 w-52 items-center gap-1 rounded-lg border border-white/7 bg-surface p-0.5 lg:h-8">
-          <span className="h-full flex-1 rounded-md bg-white/6" />
-          <span className="h-full flex-1 rounded-md" />
-          <span className="h-full flex-1 rounded-md" />
-          <span className="h-full flex-1 rounded-md" />
-        </div>
-      </div>
-
-      <MediaGridSkeleton className="mt-3" />
     </PageShell>
   );
 }

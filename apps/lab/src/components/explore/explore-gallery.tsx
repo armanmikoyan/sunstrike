@@ -1,0 +1,23 @@
+"use client";
+
+import { ExploreResults } from "./explore-results";
+import { ExploreToolbar } from "./explore-toolbar";
+import { useExploreGallery } from "./hooks";
+import type { ExploreGalleryItemsProps } from "./types";
+
+export function ExploreGallery({ items = [] }: ExploreGalleryItemsProps) {
+  const gallery = useExploreGallery(items);
+
+  return (
+    <div>
+      <ExploreToolbar
+        kind={gallery.kind}
+        onKindChange={gallery.setKind}
+        counts={gallery.counts}
+        query={gallery.query}
+        onQueryChange={gallery.setQuery}
+      />
+      <ExploreResults gallery={gallery} />
+    </div>
+  );
+}

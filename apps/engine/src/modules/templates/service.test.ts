@@ -30,6 +30,7 @@ function source(id: string): AssetView {
   return {
     id,
     kind: "video",
+    origin: "generated",
     contentType: "video/mp4",
     sizeBytes: 1024,
     width: null,

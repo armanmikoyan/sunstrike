@@ -1,18 +1,19 @@
 import { MediaKindBadge } from "@/ui/media-kind-badge";
-import { MediaStill } from "@/components/media-still";
+import { MediaPoster } from "@/components/media-poster";
 import { ASSETS_COPY } from "./constants";
+import { assetTime } from "./utils";
 import type { AssetTileProps } from "./types";
 
 export function AssetTile({ asset }: AssetTileProps) {
-  const extension = asset.kind === "video" ? "mp4" : "jpg";
+  const extension = asset.kind === "video" ? "mp4" : asset.kind === "audio" ? "mp3" : "jpg";
 
   return (
     <div className="group relative overflow-hidden rounded-lg border border-white/7">
-      <div className="relative aspect-square">
-        <MediaStill
+      <div className="relative w-full" style={{ aspectRatio: asset.aspect }}>
+        <MediaPoster
           item={asset}
           alt={asset.title}
-          sizes="200px"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/5" />
@@ -22,7 +23,7 @@ export function AssetTile({ asset }: AssetTileProps) {
             {ASSETS_COPY.storagePrefix}
             {asset.id}.{extension}
           </p>
-          <p className="mt-0.5 text-xs text-white/60">{asset.createdAt}</p>
+          <p className="mt-0.5 text-xs text-white/60">{assetTime(asset)}</p>
         </div>
       </div>
     </div>

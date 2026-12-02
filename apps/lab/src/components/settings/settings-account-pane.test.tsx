@@ -24,10 +24,13 @@ describe("account pane", () => {
   });
 
   it("renders matching loading skeletons for account and notifications", () => {
-    expect(render(<SettingsAccountSkeleton />).container.firstElementChild).toHaveAttribute("aria-hidden", "true");
-    expect(render(<SettingsNotificationsSkeleton />).container.firstElementChild).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
+    const account = render(<SettingsAccountSkeleton />);
+    expect(account.getByRole("heading", { name: "Account" })).toBeInTheDocument();
+    expect(account.getByText("Email")).toBeInTheDocument();
+    expect(account.container.querySelector("[aria-hidden='true']")).not.toBeNull();
+
+    const notifications = render(<SettingsNotificationsSkeleton />);
+    expect(notifications.getByRole("heading", { name: "Notifications" })).toBeInTheDocument();
+    expect(notifications.container.querySelector("[aria-hidden='true']")).not.toBeNull();
   });
 });

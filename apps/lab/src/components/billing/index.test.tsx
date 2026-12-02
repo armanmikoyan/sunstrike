@@ -38,9 +38,13 @@ describe("usage pane", () => {
 
   it("renders matching loading skeletons for billing and usage", () => {
     const billing = render(<BillingSkeleton />);
-    expect(billing.container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    expect(billing.getByRole("heading", { name: "Billing" })).toBeInTheDocument();
+    expect(billing.getByText("Auto top-up")).toBeInTheDocument();
+    expect(billing.container.querySelector("[aria-hidden='true']")).not.toBeNull();
 
     const usage = render(<UsageSkeleton />);
-    expect(usage.container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    expect(usage.getByRole("heading", { name: "Usage" })).toBeInTheDocument();
+    expect(usage.getByText("Download all")).toBeInTheDocument();
+    expect(usage.container.querySelector("[aria-hidden='true']")).not.toBeNull();
   });
 });

@@ -16,8 +16,8 @@ export function Home({
   return (
     <>
       <HomeHero wallColumns={wallColumns} models={models} />
-      <HomeImages items={itemsOfKind(imageItems, "image")} />
       <HomeVideos items={itemsOfKind(videoItems, "video")} />
+      <HomeImages items={itemsOfKind(imageItems, "image")} />
       <HomePricing items={pricingItems} pricingPoints={pricingPoints} />
     </>
   );

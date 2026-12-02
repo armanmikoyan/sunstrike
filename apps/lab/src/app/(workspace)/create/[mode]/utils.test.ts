@@ -15,7 +15,7 @@ const VIDEO_ASSET: SiteAsset = {
 const IMAGE_ASSET: SiteAsset = {
   id: "image",
   kind: "image",
-  url: "https://r2.test/still.jpg",
+  url: "https://r2.test/image.jpg",
   width: 1024,
   height: 1024,
   durationMs: null,

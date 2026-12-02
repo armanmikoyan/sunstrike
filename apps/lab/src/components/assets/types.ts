@@ -1,18 +1,24 @@
 import type { RefObject } from "react";
-import type { MediaFilter, MediaItem } from "@/components/media-card/types";
+import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
 
 export type AssetsHeaderProps = {
   fileInputRef: RefObject<HTMLInputElement | null>;
 };
 
 export type AssetsToolbarProps = {
-  filter: MediaFilter;
-  count: number;
-  onFilterChange: (filter: MediaFilter) => void;
+  source: MediaSourceFilter;
+  counts: Record<MediaSourceFilter, number>;
+  onSourceChange: (source: MediaSourceFilter) => void;
+};
+
+export type AssetGroup = {
+  key: string;
+  label: string;
+  items: MediaItem[];
 };
 
 export type AssetsGridProps = {
-  assets: MediaItem[];
+  groups: AssetGroup[];
 };
 
 export type AssetTileProps = {

@@ -2,6 +2,9 @@ import type { MediaKind } from "./types";
 
 export const MEDIA_KINDS = ["image", "video", "audio"] as const;
 
+/** How an asset entered the library: the user uploaded a file, or the platform generated it. */
+export const ASSET_ORIGINS = ["uploaded", "generated"] as const;
+
 export const ASPECT_RATIOS = ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"] as const;
 
 /** Each accepted content type, the kind it records and the file extension it is stored under. */

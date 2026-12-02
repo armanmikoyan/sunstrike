@@ -330,10 +330,12 @@ feature component and its logic, and nothing else.
   action and offers example prompts/hooks that open the studio with the prompt
   prefilled. A filter that hides everything offers a one-click reset instead of
   a blank grid.
-- **One list skeleton, everywhere.** Every page that renders media items loads
-  through the same `MediaGridSkeleton`: a uniform grid of small landscape
-  placeholder frames. One shape across assets and explore, so the
-  loading state feels like the same product everywhere.
+- **A skeleton is the loaded page with placeholders.** Content MUST land exactly
+  where the skeleton drew it, with no shift. Static copy (headers, actions)
+  renders through the same component in both states; data-driven boxes copy
+  the live container classes and heights at every breakpoint. Media lists load
+  through `MediaGridSkeleton` (assets, favorites); explore's board skeleton
+  reuses its slot map.
 - **Workspace pages fill their column.** A tool surface takes all the width the
   shell gives it; never center the studio body inside a `max-w-*` box. The
   preview stage only caps itself when the viewport is too short to keep the
@@ -368,9 +370,10 @@ feature component and its logic, and nothing else.
   short fallback) so posters own the first frame, and only the leading tile
   preloads.
 - **Motion has a budget.** Hover and focus settle in 120–200ms, menus in
-  200–300ms, a route enters with a 180ms fade and a 2px lift, and panels grow
-  in from their trigger. Animate transform and opacity, never layout.
-  Reduced motion stops decorative loops, the typing hint and route fades.
+  200–300ms, and panels grow in from their trigger. Animate transform and
+  opacity, never layout. A route change is an instant cut: loading states own
+  the wait through skeletons, so content never fades in after it lands.
+  Reduced motion stops decorative loops and the typing hint.
 - **High-frequency state stays local.** The composer's typing cycle lives in
   `ComposerTypingHint`, so a tick re-renders the hint rather than the form,
   and it freezes while the hint is off screen or the tab is hidden.

@@ -11,14 +11,16 @@ import { AssetsGrid } from "./assets-grid";
 import { AssetsHeader } from "./assets-header";
 import { AssetsToolbar } from "./assets-toolbar";
 import { ASSETS_COPY } from "./constants";
-import { filterMedia } from "@/components/media-card/utils";
-import type { MediaFilter, MediaItem } from "@/components/media-card/types";
+import { countSources, filterAssets, groupAssetsByDay } from "./utils";
+import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
 
 export function Assets({ assets = [], trending = [] }: { assets?: MediaItem[]; trending?: MediaItem[] }) {
-  const [filter, setFilter] = useState<MediaFilter>("all");
+  const [source, setSource] = useState<MediaSourceFilter>("all");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const visible = filterMedia(assets, filter);
+  const visible = filterAssets(assets, source);
+  const groups = groupAssetsByDay(visible);
+  const counts = countSources(assets);
   const empty = assets.length === 0;
   const filterEmpty = !empty && visible.length === 0;
 
@@ -26,7 +28,7 @@ export function Assets({ assets = [], trending = [] }: { assets?: MediaItem[]; t
     <PageShell>
       <AssetsHeader fileInputRef={fileInputRef} />
       <AssetsDropZone />
-      <AssetsToolbar filter={filter} count={visible.length} onFilterChange={setFilter} />
+      <AssetsToolbar source={source} counts={counts} onSourceChange={setSource} />
 
       {empty ? <GenerateEmptyState kind="assets" trending={trending} className="mt-3" /> : null}
 
@@ -36,7 +38,7 @@ export function Assets({ assets = [], trending = [] }: { assets?: MediaItem[]; t
           title={ASSETS_COPY.filteredEmptyTitle}
           description={ASSETS_COPY.filteredEmptyDescription}
           action={
-            <Button variant="subtle" size="cta-xs" onClick={() => setFilter("all")}>
+            <Button variant="subtle" size="cta-xs" onClick={() => setSource("all")}>
               {ASSETS_COPY.showAll}
             </Button>
           }
@@ -44,7 +46,7 @@ export function Assets({ assets = [], trending = [] }: { assets?: MediaItem[]; t
         />
       ) : null}
 
-      {visible.length ? <AssetsGrid assets={visible} /> : null}
+      {visible.length ? <AssetsGrid groups={groups} /> : null}
     </PageShell>
   );
 }

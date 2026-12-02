@@ -2,25 +2,16 @@ import { Compass, Heart } from "lucide-react";
 import { Link } from "@/components/link";
 import { MediaCard } from "@/components/media-card";
 import type { MediaItem } from "@/components/media-card/types";
-import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
 import { FAVORITES_COPY } from "./constants";
+import { FavoritesHeader } from "./favorites-header";
 
 export function Favorites({ items = [] }: { items?: MediaItem[] }) {
   return (
     <PageShell>
-      <PageHeader
-        eyebrow={FAVORITES_COPY.eyebrow}
-        title={FAVORITES_COPY.title}
-        description={FAVORITES_COPY.description}
-        action={
-          <Button asChild variant="subtle" size="cta-sm">
-            <Link href="/create/video">{FAVORITES_COPY.openInStudio}</Link>
-          </Button>
-        }
-      />
+      <FavoritesHeader />
 
       {items.length === 0 ? (
         <EmptyState

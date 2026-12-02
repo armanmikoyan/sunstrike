@@ -22,6 +22,7 @@ const ASSET_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const sharedAsset: AssetView = {
   id: ASSET_ID,
   kind: "video",
+  origin: "generated",
   contentType: "video/mp4",
   sizeBytes: 1024,
   status: "ready",

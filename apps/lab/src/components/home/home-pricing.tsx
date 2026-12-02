@@ -22,6 +22,7 @@ export function HomePricing({ items = [], pricingPoints = PRICING_POINTS }: Home
               {HOME_COPY.pricing.titleAfter}
             </>
           }
+          size="display"
           description={HOME_COPY.pricing.description}
           action={
             <div className="flex flex-wrap items-center gap-2">

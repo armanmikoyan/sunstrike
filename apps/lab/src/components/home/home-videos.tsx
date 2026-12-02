@@ -15,8 +15,10 @@ export function HomeVideos({ items = [] }: HomeSectionProps) {
             <>
               {HOME_COPY.videos.titleBefore}
               {HOME_COPY.videos.titleAccent}
+              {HOME_COPY.videos.titleAfter}
             </>
           }
+          size="display"
           description={HOME_COPY.videos.description}
           className="mb-6"
         />

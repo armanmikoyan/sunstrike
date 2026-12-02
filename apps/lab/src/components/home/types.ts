@@ -3,14 +3,13 @@ import type { ModelOption } from "@/components/studio/types";
 
 export type HomeMediaTileProps = {
   item: MediaItem;
-  label?: string;
   className?: string;
   showCost?: boolean;
   /** Stream the lighter wall encode, which the hero has cached. */
   compact?: boolean;
   /** Force one ratio so every tile in a section keeps the rows aligned. `null` lets the grid row set the height. */
   ratio?: string | null;
-  /** Show the ratio and medium labels over the tile. */
+  /** Show the medium label over the tile. */
   showBadges?: boolean;
 };
 

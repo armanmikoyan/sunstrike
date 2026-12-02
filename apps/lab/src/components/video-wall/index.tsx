@@ -13,7 +13,7 @@ export function VideoWall({ columns = [] }: VideoWallProps) {
     // gallery below lists the same work with real links.
     <div aria-hidden className="relative h-full w-full overflow-hidden">
       <div className="absolute inset-0 flex justify-center">
-        <div className="flex w-full min-w-180 gap-2 px-2">
+        <div className="flex w-full min-w-180 gap-2 px-4">
           {columns.map((column, columnIndex) => (
             // `self-start` keeps the column at its content height: the loop
             // slides it exactly one repeat, and a stretched column would make

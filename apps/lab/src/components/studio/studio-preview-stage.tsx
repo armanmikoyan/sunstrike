@@ -2,7 +2,7 @@
 
 import { Maximize, Play } from "lucide-react";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
-import { MediaStill } from "@/components/media-still";
+import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
 import { cn } from "cn";
 import { STUDIO_COPY, STUDIO_FRAME_CLASSES, STUDIO_PREVIEW_SIZES } from "./constants";
@@ -25,7 +25,7 @@ export function StudioPreviewStage({
     >
       {active ? (
         <>
-          <MediaStill key={`still-${active.id}`} item={active} sizes={STUDIO_PREVIEW_SIZES} priority />
+          <MediaPoster key={`poster-${active.id}`} item={active} sizes={STUDIO_PREVIEW_SIZES} priority />
           {isVideo && active.kind === "video" ? (
             <VideoPlayer
               key={active.id}

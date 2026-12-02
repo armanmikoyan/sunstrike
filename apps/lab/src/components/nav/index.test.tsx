@@ -41,7 +41,7 @@ describe("top nav", () => {
     expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
   });
 
-  it("renders the preview stills from the hydrated menus", () => {
+  it("renders the preview images from the hydrated menus", () => {
     const menus: SerializedMegaMenu[] = MEGA_MENUS.map((menu) => ({
       ...menu,
       features: menu.features.map(({ name, description, href }) => ({ name, description, href, icon: "image" })),

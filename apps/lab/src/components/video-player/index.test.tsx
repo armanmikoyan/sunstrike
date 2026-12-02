@@ -31,7 +31,7 @@ describe("video player", () => {
     expect(video).toHaveAttribute("playsinline");
   });
 
-  it("removes itself when the clip fails, leaving the still underneath", () => {
+  it("removes itself when the clip fails, leaving the poster underneath", () => {
     const { container } = render(<VideoPlayer src="/media/missing.mp4" />);
 
     fireEvent.error(container.querySelector("video")!);

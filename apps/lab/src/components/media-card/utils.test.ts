@@ -5,6 +5,7 @@ import { shortDate, toMediaItem } from "./utils";
 const asset: EngineAsset = {
   id: "ast_1",
   kind: "video",
+  origin: "uploaded",
   contentType: "video/mp4",
   width: 1920,
   height: 1080,

@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { useVideoPlayer } from "./hooks";
 import type { VideoPlayerProps } from "./types";
 
-/** A muted loop that stays hidden over its still until it has a frame, then shows at once. */
+/** A muted loop that stays hidden over its poster until it has a frame, then shows at once. */
 export function VideoPlayer({ src, className, preload = "none" }: VideoPlayerProps) {
   const { videoRef, failed, setFailed, ready } = useVideoPlayer();
 

@@ -40,6 +40,7 @@ describe("indexSiteAssets", () => {
       {
         id: ASSET_A,
         kind: "video",
+        origin: "generated",
         contentType: "video/mp4",
         sizeBytes: 1024,
         status: "ready",
@@ -54,6 +55,7 @@ describe("indexSiteAssets", () => {
       {
         id: ASSET_B,
         kind: "image",
+        origin: "generated",
         contentType: "image/png",
         sizeBytes: 2048,
         status: "ready",

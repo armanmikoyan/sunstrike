@@ -15,7 +15,7 @@ describe("home media tile", () => {
     expect(screen.getByText(/^\$\d\.\d{2}$/)).toBeInTheDocument();
   });
 
-  it("labels a still and omits the cost by default", () => {
+  it("labels an image and omits the cost by default", () => {
     render(<HomeMediaTile item={imageItem} showBadges />);
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/create/image");
@@ -27,6 +27,6 @@ describe("home media tile", () => {
     render(<HomeMediaTile item={videoItem} ratio="3 / 4" showBadges />);
 
     expect(screen.getByRole("link")).toHaveStyle({ aspectRatio: "3 / 4" });
-    expect(screen.getByText("3:4")).toBeInTheDocument();
+    expect(screen.queryByText("3:4")).not.toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "cn";
-import { STILL_FIRST_FRAME } from "./constants";
-import type { MediaStillProps } from "./types";
+import { POSTER_FIRST_FRAME } from "./constants";
+import type { MediaPosterProps } from "./types";
 
 /**
  * Full-resolution PNG exports outrun the image optimizer's upstream fetch
@@ -12,7 +12,7 @@ function isDirectOriginal(src: string | undefined): boolean {
 }
 
 /** The poster image; a video without one shows its own first frame. */
-export function MediaStill({ item, alt, sizes, priority = false, className }: MediaStillProps) {
+export function MediaPoster({ item, alt, sizes, priority = false, className }: MediaPosterProps) {
   const fill = cn("absolute inset-0 size-full object-cover", className);
 
   if (item.poster) {
@@ -33,7 +33,7 @@ export function MediaStill({ item, alt, sizes, priority = false, className }: Me
     return (
       <video
         aria-hidden
-        src={`${item.src}${STILL_FIRST_FRAME}`}
+        src={`${item.src}${POSTER_FIRST_FRAME}`}
         muted
         playsInline
         preload="metadata"

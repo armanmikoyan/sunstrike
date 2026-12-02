@@ -10,4 +10,4 @@ export const media = {
   sharedUrlTtlSeconds: SHARED_DOWNLOAD_URL_TTL_SECONDS,
 };
 
-export type { AspectRatio, AssetStatus, AssetView, MediaKind, OutputFile } from "./types";
+export type { AspectRatio, AssetOrigin, AssetStatus, AssetView, MediaKind, OutputFile } from "./types";

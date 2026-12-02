@@ -26,8 +26,9 @@ describe("favorites", () => {
     const { container } = render(<FavoritesSkeleton />);
     const grid = container.querySelector(".grid.animate-pulse");
 
-    expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("heading", { level: 1, name: "Favorites" })).toBeInTheDocument();
     expect(grid).not.toBeNull();
+    expect(grid).toHaveAttribute("aria-hidden", "true");
     expect(grid!.children).toHaveLength(12);
   });
 });

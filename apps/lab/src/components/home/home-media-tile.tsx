@@ -1,10 +1,9 @@
 import { Link } from "@/components/link";
 import { Coins } from "lucide-react";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
-import { MediaStill } from "@/components/media-still";
+import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
 import { formatUSD } from "@/components/pricing/utils";
-import { aspectLabel } from "@/components/site/utils";
 import { cn } from "cn";
 import type { HomeMediaTileProps } from "./types";
 
@@ -12,7 +11,6 @@ const TILE_IMAGE_SIZES = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25v
 
 export function HomeMediaTile({
   item,
-  label,
   className,
   showCost = false,
   compact = false,
@@ -20,7 +18,6 @@ export function HomeMediaTile({
   showBadges = false,
 }: HomeMediaTileProps) {
   const tileAspect = ratio === null ? undefined : (ratio ?? item.aspect);
-  const ratioLabel = label ?? aspectLabel(tileAspect ?? item.aspect);
 
   return (
     <Link
@@ -28,7 +25,7 @@ export function HomeMediaTile({
       style={tileAspect ? { aspectRatio: tileAspect } : undefined}
       className={cn("group relative block w-full overflow-hidden rounded-xl", className)}
     >
-      <MediaStill item={item} sizes={TILE_IMAGE_SIZES} />
+      <MediaPoster item={item} sizes={TILE_IMAGE_SIZES} />
       {item.kind === "video" ? (
         <VideoPlayer
           src={compact ? (item.wallSrc ?? item.src) : item.src}
@@ -37,16 +34,10 @@ export function HomeMediaTile({
       ) : null}
 
       {showBadges ? (
-        <>
-          <MediaKindBadge
-            kind={item.kind}
-            className="absolute left-2.5 top-2.5 border-transparent bg-transparent text-white/75 drop-shadow-sm backdrop-blur-none transition-opacity duration-200 group-hover:opacity-0"
-          />
-
-          <span className="absolute right-2.5 top-2.5 rounded-md border border-transparent bg-transparent px-0 py-1 font-mono text-xs text-white/75 drop-shadow-sm transition-opacity duration-200 group-hover:opacity-0">
-            {ratioLabel}
-          </span>
-        </>
+        <MediaKindBadge
+          kind={item.kind}
+          className="absolute left-2.5 top-2.5 border-white/20 bg-black/55 backdrop-blur-md"
+        />
       ) : null}
 
       {showCost ? (

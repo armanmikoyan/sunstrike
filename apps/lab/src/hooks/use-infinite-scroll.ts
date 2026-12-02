@@ -7,12 +7,18 @@ type InfiniteScrollOptions = {
   enabled?: boolean;
   /** Start loading this far before the sentinel scrolls into view. */
   rootMargin?: string;
+  /**
+   * Change this whenever the list grows. An observer reports intersection
+   * *changes* only, so a sentinel that stays in view after a page is appended
+   * would never fire again; re-arming it makes it report its current state.
+   */
+  rearmOn?: unknown;
 };
 
 const DEFAULT_ROOT_MARGIN = "300px";
 
 export function useInfiniteScroll(onLoadMore: () => void, options: InfiniteScrollOptions = {}) {
-  const { enabled = true, rootMargin = DEFAULT_ROOT_MARGIN } = options;
+  const { enabled = true, rootMargin = DEFAULT_ROOT_MARGIN, rearmOn } = options;
   const sentinelRef = useRef<HTMLDivElement>(null);
   const handlerRef = useRef(onLoadMore);
 
@@ -35,7 +41,7 @@ export function useInfiniteScroll(onLoadMore: () => void, options: InfiniteScrol
     observer.observe(sentinel);
 
     return () => observer.disconnect();
-  }, [enabled, rootMargin]);
+  }, [enabled, rootMargin, rearmOn]);
 
   return sentinelRef;
 }

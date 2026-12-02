@@ -81,10 +81,10 @@ describe("toModelOption", () => {
 
 describe("modelsForMode", () => {
   it("keeps the models that support the mode, in order", () => {
-    const still = model({ id: "mdl_still", capabilities: { ...model().capabilities, modes: ["image"] } });
+    const imageModel = model({ id: "mdl_image", capabilities: { ...model().capabilities, modes: ["image"] } });
 
-    expect(modelsForMode([model(), still], "image")).toEqual([still]);
-    expect(modelsForMode([model(), still], "video")).toEqual([model()]);
+    expect(modelsForMode([model(), imageModel], "image")).toEqual([imageModel]);
+    expect(modelsForMode([model(), imageModel], "video")).toEqual([model()]);
   });
 });
 
@@ -135,7 +135,7 @@ describe("quoteQuery", () => {
     });
   });
 
-  it("leaves the duration out for stills", () => {
+  it("leaves the duration out for images", () => {
     const params = new URLSearchParams(
       quoteQuery({
         modelId: "mdl_test",
@@ -167,7 +167,7 @@ describe("generation presets", () => {
     expect(turbo.capabilities.audio).toBe(false);
   });
 
-  it("returns no durations for a still model", () => {
+  it("returns no durations for a imageModel model", () => {
     expect(durationsFor(model({ capabilities: { ...model().capabilities, durationsSeconds: [] } }))).toEqual([]);
   });
 });

@@ -4,7 +4,7 @@ import { Link } from "@/components/link";
 import { ArrowUpRight, Check } from "lucide-react";
 import { CountBadge } from "@/ui/count-badge";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
-import { MediaStill } from "@/components/media-still";
+import { MediaPoster } from "@/components/media-poster";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
@@ -38,7 +38,7 @@ export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }
               activeId === item.id ? "border-white/30 ring-1 ring-white/15" : "border-white/7 hover:border-white/20",
             )}
           >
-            <MediaStill
+            <MediaPoster
               item={item}
               alt={item.title}
               sizes="200px"

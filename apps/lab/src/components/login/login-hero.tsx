@@ -1,6 +1,6 @@
 import { Clapperboard, Maximize } from "lucide-react";
 import { LogoLockup } from "@/components/brand";
-import { MediaStill } from "@/components/media-still";
+import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
 import { loginCopy } from "./constants";
 import type { LoginHeroProps } from "./types";
@@ -10,7 +10,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
     <section className="relative hidden min-h-screen overflow-hidden lg:block">
       {hero ? (
         <>
-          <MediaStill item={hero} sizes="50vw" priority />
+          <MediaPoster item={hero} sizes="50vw" priority />
           {hero.kind === "video" ? (
             <VideoPlayer src={hero.src} preload="auto" className="absolute inset-0 size-full object-cover" />
           ) : null}
@@ -40,7 +40,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
                   height: index === 1 ? "8rem" : "6.5rem",
                 }}
               >
-                <MediaStill item={item} alt={item.title} sizes="120px" />
+                <MediaPoster item={item} alt={item.title} sizes="120px" />
                 <div className="absolute inset-0 bg-linear-to-t from-black/70 to-transparent" />
                 <span className="absolute bottom-1.5 left-1.5 text-xs text-white/70">{item.title}</span>
               </div>

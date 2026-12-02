@@ -1,6 +1,8 @@
-import type { ASPECT_RATIOS, ASSET_STATUS, MEDIA_KINDS } from "./constants";
+import type { ASPECT_RATIOS, ASSET_ORIGINS, ASSET_STATUS, MEDIA_KINDS } from "./constants";
 
 export type MediaKind = (typeof MEDIA_KINDS)[number];
+
+export type AssetOrigin = (typeof ASSET_ORIGINS)[number];
 
 export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
@@ -10,6 +12,7 @@ export interface MediaAsset {
   id: string;
   ownerUserId: string | null;
   kind: MediaKind;
+  origin: AssetOrigin;
   contentType: string;
   sizeBytes: number;
   storageKey: string;
@@ -25,6 +28,7 @@ export interface AssetRow {
   id: string;
   owner_user_id: string | null;
   kind: MediaKind;
+  origin: AssetOrigin;
   content_type: string;
   size_bytes: string | number;
   storage_key: string;
@@ -45,6 +49,7 @@ export interface NewAsset {
   id: string;
   ownerUserId: string;
   kind: MediaKind;
+  origin: AssetOrigin;
   contentType: string;
   sizeBytes: number;
   storageKey: string;

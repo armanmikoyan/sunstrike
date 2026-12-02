@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { connectInfra, disconnectInfra } from "@/infra";
+import { config } from "@/infra/config";
 import { query } from "@/infra/database";
 import { logger } from "@/infra/logger";
 import * as storage from "@/infra/storage";
@@ -173,6 +175,25 @@ const SEED_ASSETS: SeedAsset[] = [
   },
 ];
 
+const DEMO_LIBRARY = [
+  { assetId: ASSET_IDS.extraTimeVideo, daysAgo: 0, hoursAgo: 1, origin: "generated" },
+  { assetId: ASSET_IDS.orangeRoomPoster, daysAgo: 0, hoursAgo: 3, origin: "uploaded" },
+  { assetId: ASSET_IDS.freediver, daysAgo: 0, hoursAgo: 5, origin: "generated" },
+  { assetId: ASSET_IDS.horseRiderVideo, daysAgo: 0, hoursAgo: 7, origin: "uploaded" },
+  { assetId: ASSET_IDS.shibuya, daysAgo: 1, hoursAgo: 2, origin: "generated" },
+  { assetId: ASSET_IDS.extraTimePoster, daysAgo: 1, hoursAgo: 5, origin: "uploaded" },
+  { assetId: ASSET_IDS.orangeRoomVideo, daysAgo: 1, hoursAgo: 8, origin: "generated" },
+  { assetId: ASSET_IDS.marcoValdez, daysAgo: 1, hoursAgo: 11, origin: "uploaded" },
+  { assetId: ASSET_IDS.horseRiderPoster, daysAgo: 2, hoursAgo: 3, origin: "generated" },
+  { assetId: ASSET_IDS.extraTimeWall, daysAgo: 2, hoursAgo: 6, origin: "uploaded" },
+  { assetId: ASSET_IDS.shibuya, daysAgo: 2, hoursAgo: 9, origin: "generated" },
+  { assetId: ASSET_IDS.orangeRoomWall, daysAgo: 2, hoursAgo: 12, origin: "uploaded" },
+  { assetId: ASSET_IDS.horseRiderWall, daysAgo: 4, hoursAgo: 4, origin: "generated" },
+  { assetId: ASSET_IDS.orangeRoomPoster, daysAgo: 4, hoursAgo: 7, origin: "uploaded" },
+  { assetId: ASSET_IDS.freediver, daysAgo: 4, hoursAgo: 10, origin: "generated" },
+  { assetId: ASSET_IDS.extraTimeVideo, daysAgo: 4, hoursAgo: 13, origin: "uploaded" },
+] as const;
+
 const SHOWCASE_ITEMS = {
   extraTime: {
     id: "extra-time",
@@ -299,6 +320,30 @@ const SHOWCASE_ITEMS = {
     assetId: ASSET_IDS.marcoValdez,
   },
 } as const;
+
+const EXPLORE_VIDEO_ITEMS = [SHOWCASE_ITEMS.extraTime, SHOWCASE_ITEMS.orangeRoom, SHOWCASE_ITEMS.ashfield];
+
+const EXPLORE_IMAGE_ITEMS = [
+  SHOWCASE_ITEMS.freediver,
+  SHOWCASE_ITEMS.shibuya,
+  SHOWCASE_ITEMS.marcoValdez,
+  SHOWCASE_ITEMS.extraTimeStill,
+  SHOWCASE_ITEMS.orangeRoomStill,
+  SHOWCASE_ITEMS.ashfieldStill,
+  SHOWCASE_ITEMS.shibuyaStill,
+];
+
+/**
+ * The board pages hold fourteen frames each: three pages of video, three of
+ * image, six mixed for All. Alternate the kinds so every mixed page has both,
+ * and give each copy a unique id so infinite scroll keeps appending pages.
+ */
+const EXPLORE_ITEMS = Array.from({ length: 84 }, (_, index) => {
+  const pool = index % 2 === 0 ? EXPLORE_VIDEO_ITEMS : EXPLORE_IMAGE_ITEMS;
+  const base = pool[Math.floor(index / 2) % pool.length];
+
+  return { ...base, id: `${base.id}-${String(index + 1).padStart(3, "0")}` };
+});
 
 const SEED_TEMPLATES = [
   {
@@ -593,14 +638,7 @@ const SITE_ENTRIES: Record<string, unknown> = {
     pricingPoints: ["No subscription", "Balance never expires", "Cost shown up front"],
   },
   explore: {
-    items: [
-      SHOWCASE_ITEMS.extraTime,
-      SHOWCASE_ITEMS.orangeRoom,
-      SHOWCASE_ITEMS.ashfield,
-      SHOWCASE_ITEMS.freediver,
-      SHOWCASE_ITEMS.shibuya,
-      SHOWCASE_ITEMS.marcoValdez,
-    ],
+    items: EXPLORE_ITEMS,
   },
   pricing: {
     topUpPacks: [
@@ -695,12 +733,13 @@ async function seedAssets(): Promise<void> {
 
     await query(
       `insert into media_assets (
-         id, owner_user_id, kind, content_type, size_bytes, storage_key,
+         id, owner_user_id, kind, origin, content_type, size_bytes, storage_key,
          width, height, duration_ms, aspect_ratio, completed_at
        )
-       values ($1, null, $2, $3, $4, $5, $6, $7, $8, $9, now())
+       values ($1, null, $2, 'generated', $3, $4, $5, $6, $7, $8, $9, now())
        on conflict (id) do update set
          kind = excluded.kind,
+         origin = excluded.origin,
          content_type = excluded.content_type,
          size_bytes = excluded.size_bytes,
          storage_key = excluded.storage_key,
@@ -722,6 +761,88 @@ async function seedAssets(): Promise<void> {
       ],
     );
   }
+}
+
+function extensionFor(contentType: string): string {
+  const extension = contentType.split("/")[1]?.toLowerCase() ?? "bin";
+
+  return extension === "jpeg" ? "jpg" : extension;
+}
+
+/**
+ * A demo library for local accounts: the same files across several upload
+ * days, so the assets grid can show day grouping. Never runs in production,
+ * and skips an object it already seeded.
+ */
+async function seedDemoLibrary(): Promise<void> {
+  if (config.isProduction()) return;
+
+  const users = await query<{ id: string }>("select id from users");
+
+  if (users.length === 0) return;
+
+  const assetsById = new Map(SEED_ASSETS.map((asset) => [asset.id, asset]));
+
+  for (const user of users) {
+    for (const [index, demo] of DEMO_LIBRARY.entries()) {
+      const source = assetsById.get(demo.assetId);
+      if (!source) continue;
+
+      const key = `${user.id}/demo-${String(index + 1).padStart(2, "0")}.${extensionFor(source.contentType)}`;
+      const existing = await query<{ id: string }>(
+        "select id from media_assets where owner_user_id = $1 and storage_key = $2",
+        [user.id, key],
+      );
+
+      if (existing.length > 0) {
+        await query("update media_assets set origin = $2 where id = $1", [existing[0].id, demo.origin]);
+        continue;
+      }
+
+      const object = await storage.getObject({ bucket: STORAGE_BUCKETS.static, key: source.storageKey });
+
+      if (!object) {
+        logger.warn({ key: source.storageKey }, "Demo library source missing from R2");
+        continue;
+      }
+
+      await storage.putObject({
+        bucket: STORAGE_BUCKETS.media,
+        key,
+        body: Buffer.from(object.body),
+        contentType: source.contentType,
+      });
+
+      await query(
+        `insert into media_assets (
+           id, owner_user_id, kind, origin, content_type, size_bytes, storage_key,
+           width, height, duration_ms, aspect_ratio, completed_at, created_at
+         )
+         values (
+           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,
+           now() - make_interval(days => $12, hours => $13),
+           now() - make_interval(days => $12, hours => $13)
+         )`,
+        [
+          randomUUID(),
+          user.id,
+          source.kind,
+          demo.origin,
+          source.contentType,
+          object.body.length,
+          key,
+          source.width,
+          source.height,
+          source.durationMs,
+          source.aspectRatio,
+          demo.daysAgo,
+          demo.hoursAgo,
+        ],
+      );
+    }
+  }
+
+  logger.info({ users: users.length, assets: DEMO_LIBRARY.length }, "Seeded demo library.");
 }
 
 async function seedTemplates(): Promise<void> {
@@ -763,6 +884,7 @@ async function seed(): Promise<void> {
 
   try {
     await seedAssets();
+    await seedDemoLibrary();
     await seedTemplates();
     await seedSiteEntries();
     logger.info("Seed complete.");

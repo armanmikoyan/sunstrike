@@ -5,6 +5,8 @@ export const MEDIA_CARD_COPY = {
   details: "Details",
   upload: "upload",
   uploadModel: "Upload",
+  generation: "generation",
+  generatedModel: "Generated",
 };
 
 export const UPLOAD_CATEGORY: MediaCategory = "Cinematic";

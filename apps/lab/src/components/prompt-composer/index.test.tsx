@@ -76,15 +76,15 @@ describe("home prompt composer", () => {
     expect(input).not.toBeNull();
     fireEvent.change(input as HTMLInputElement, {
       target: {
-        files: [new File(["still"], "still.png", { type: "image/png" })],
+        files: [new File(["image"], "image.png", { type: "image/png" })],
       },
     });
 
-    expect(screen.getByText("still.png")).toBeInTheDocument();
+    expect(screen.getByText("image.png")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Remove attachment" }));
 
-    expect(screen.queryByText("still.png")).not.toBeInTheDocument();
+    expect(screen.queryByText("image.png")).not.toBeInTheDocument();
   });
 
   it("pastes a reference from the attach menu", async () => {

@@ -4,9 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { testMediaItems, testModels, testTemplates } from "@/test/fixtures";
 import { Studio } from ".";
+import { StudioSkeleton } from "./studio-skeleton";
 import type { GenerationMode } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
-import { fetchMock, setSearchParams } from "~/vitest.setup";
+import { fetchMock, setPathname, setSearchParams } from "~/vitest.setup";
 
 const GENERATE_LABEL: Record<GenerationMode, string> = {
   video: "Generate video",
@@ -161,5 +162,24 @@ describe("studio", () => {
   it("does not sell credits", async () => {
     const { container } = await renderStudio("video");
     expect(container.textContent).not.toMatch(/credit/i);
+  });
+});
+
+describe("studio skeleton", () => {
+  it.each([
+    { path: "/create/image", title: "Image Studio", generate: "Generate image", duration: false, format: false },
+    { path: "/create/video", title: "Video Studio", generate: "Generate video", duration: true, format: false },
+    { path: "/create/audio", title: "Audio Studio", generate: "Generate audio", duration: true, format: true },
+  ])("matches the $path chrome before the studio loads", ({ path, title, generate, duration, format }) => {
+    setPathname(path);
+    render(<StudioSkeleton />);
+
+    expect(screen.getByText(title)).toBeInTheDocument();
+    expect(screen.getByText("Prompt")).toBeInTheDocument();
+    expect(screen.getByText("References")).toBeInTheDocument();
+    expect(screen.getByText(generate)).toBeInTheDocument();
+    expect(screen.queryByText("Duration") !== null).toBe(duration);
+    expect(screen.queryByText("Format") !== null).toBe(format);
+    expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);
   });
 });

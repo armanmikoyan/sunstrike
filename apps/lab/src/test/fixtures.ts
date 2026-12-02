@@ -8,7 +8,7 @@ import { toModelOption } from "@/components/studio/utils";
 type Rules = Offering["price"]["rules"];
 
 const VIDEO_ASPECTS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"];
-const STILL_ASPECTS = ["16:9", "9:16", "1:1", "4:3", "3:4"];
+const IMAGE_ASPECTS = ["16:9", "9:16", "1:1", "4:3", "3:4"];
 const AUDIO_FORMATS = ["MP3", "WAV"];
 
 const NO_RULES: Rules = { tiers: [], resolutionMultipliers: {}, audioMultiplier: 1, discountPercent: 0 };
@@ -82,7 +82,7 @@ export const testOfferings: Offering[] = [
         inputs: ["image"],
         resolutions: ["1 MP"],
         durationsSeconds: [],
-        aspectRatios: STILL_ASPECTS,
+        aspectRatios: IMAGE_ASPECTS,
         audio: false,
       },
     },
@@ -105,7 +105,7 @@ export const testOfferings: Offering[] = [
         inputs: ["image"],
         resolutions: ["2 MP"],
         durationsSeconds: [],
-        aspectRatios: STILL_ASPECTS,
+        aspectRatios: IMAGE_ASPECTS,
         audio: false,
       },
     },
@@ -170,7 +170,7 @@ export const testMediaItems: MediaItem[] = Array.from({ length: 14 }, (_, index)
 
   return {
     id,
-    title: isVideo ? `Motion Clip ${id}` : `Still Frame ${id}`,
+    title: isVideo ? `Motion Clip ${id}` : `Image Frame ${id}`,
     prompt: `Directed scene ${id} in soft studio light`,
     kind: isVideo ? "video" : "image",
     category: isVideo ? "Fashion" : "Abstract",

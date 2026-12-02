@@ -2,8 +2,8 @@
 export const WALL_TILE_SIZES = "(max-width: 720px) 144px, 20vw";
 
 /** A longer animation duration means slower motion. */
-export const WALL_SLOW_SECONDS = 10.9;
-export const WALL_FAST_SECONDS = 6.5;
+export const WALL_SLOW_SECONDS = 16;
+export const WALL_FAST_SECONDS = 10;
 
 /** Wait for idle before mounting clips so posters own the first frame. */
 export const WALL_IDLE_TIMEOUT_MS = 2000;

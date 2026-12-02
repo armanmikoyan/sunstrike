@@ -1,23 +1,11 @@
 "use client";
-
-import { CountBadge } from "@/ui/count-badge";
-import { SegmentedTabs } from "@/ui/segmented-tabs";
-import { ASSETS_COPY, FILTERS } from "./constants";
+import { AssetsSourceFilter } from "./assets-source-filter";
 import type { AssetsToolbarProps } from "./types";
 
-export function AssetsToolbar({ filter, count, onFilterChange }: AssetsToolbarProps) {
+export function AssetsToolbar({ source, counts, onSourceChange }: AssetsToolbarProps) {
   return (
-    <div className="mt-8 flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <h2 className="text-sm font-medium">{ASSETS_COPY.recentTitle}</h2>
-        <CountBadge>{count}</CountBadge>
-      </div>
-      <SegmentedTabs
-        value={filter}
-        onValueChange={onFilterChange}
-        options={FILTERS}
-        ariaLabel={ASSETS_COPY.filterLabel}
-      />
+    <div className="mt-8 flex flex-wrap items-center gap-3">
+      <AssetsSourceFilter source={source} counts={counts} onSourceChange={onSourceChange} />
     </div>
   );
 }

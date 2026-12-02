@@ -1,15 +1,20 @@
 "use client";
 
 import { cn } from "cn";
+import { MegaMenuAudioPreviews } from "./mega-menu-audio-previews";
 import { MegaMenuFeatures } from "./mega-menu-features";
 import { MegaMenuFooter } from "./mega-menu-footer";
 import { MegaMenuPreviews } from "./mega-menu-previews";
 import type { MegaMenu, MegaMenuPanelProps } from "./types";
 
-function MegaMenuContent({ menu, onClose }: { menu: MegaMenu; onClose: () => void }) {
+function MegaMenuContent({ menu, active, onClose }: { menu: MegaMenu; active: boolean; onClose: () => void }) {
   return (
     <>
-      <MegaMenuPreviews previews={menu.previews} onClose={onClose} />
+      {menu.key === "audio" ? (
+        <MegaMenuAudioPreviews features={menu.features} onClose={onClose} />
+      ) : (
+        <MegaMenuPreviews previews={menu.previews} features={menu.features} active={active} onClose={onClose} />
+      )}
       <MegaMenuFeatures features={menu.features} onClose={onClose} />
       <MegaMenuFooter onClose={onClose} />
     </>
@@ -39,7 +44,7 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width }: MegaMenuPan
                 active ? "relative opacity-100" : "pointer-events-none absolute inset-0 opacity-0",
               )}
             >
-              <MegaMenuContent menu={item} onClose={onClose} />
+              <MegaMenuContent menu={item} active={active} onClose={onClose} />
             </div>
           );
         })}

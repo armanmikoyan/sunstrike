@@ -34,6 +34,7 @@ const pending: MediaAsset = {
   id: ASSET_ID,
   ownerUserId: OWNER,
   kind: "image",
+  origin: "uploaded",
   contentType: "image/png",
   sizeBytes: 2048,
   storageKey: `${OWNER}/${ASSET_ID}.png`,

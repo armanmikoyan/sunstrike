@@ -44,6 +44,7 @@ export function mapAssetRow(row: AssetRow): MediaAsset {
     id: row.id,
     ownerUserId: row.owner_user_id,
     kind: row.kind,
+    origin: row.origin,
     contentType: row.content_type,
     sizeBytes: Number.isFinite(sizeBytes) ? sizeBytes : 0,
     storageKey: row.storage_key,
@@ -63,6 +64,7 @@ export function toAssetView(
   return {
     id: asset.id,
     kind: asset.kind,
+    origin: asset.origin,
     contentType: asset.contentType,
     sizeBytes: asset.sizeBytes,
     width: asset.width,

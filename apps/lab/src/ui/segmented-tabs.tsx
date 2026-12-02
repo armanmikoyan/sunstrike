@@ -10,6 +10,7 @@ type SegmentedTabsOption<T extends string> = {
   value: T;
   label: string;
   icon?: LucideIcon;
+  count?: number;
 };
 
 type SegmentedTabsProps<T extends string> = {
@@ -61,6 +62,9 @@ export function SegmentedTabs<T extends string>({
           >
             {Icon ? <Icon className="size-3" /> : null}
             {option.label}
+            {typeof option.count === "number" ? (
+              <span className="tabular-nums text-[0.6875rem] text-muted-foreground/60">{option.count}</span>
+            ) : null}
           </TabsTrigger>
         );
       })}
