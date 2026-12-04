@@ -25,14 +25,13 @@ export function HomeVideos({ items = [] }: HomeSectionProps) {
 
         <div className="relative">
           <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
-            <div className="grid grid-cols-2 auto-rows-[9rem] gap-2 lg:h-[190.909%] lg:auto-rows-auto lg:grid-cols-8 lg:grid-rows-21">
+            <div className="grid grid-cols-2 auto-rows-[10rem] gap-2 md:grid-cols-3 md:auto-rows-[12rem] lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-12">
               {cells.map((item, index) => (
                 <HomeMediaTile
                   key={`${item.id}-${index}`}
                   item={item}
                   ratio={null}
-                  compact
-                  className={`h-full ${VIDEO_GRID_CELLS[index]}`}
+                  className={`h-full ${index === VIDEO_GRID_CELLS.length - 1 ? "col-span-2 md:col-span-1" : ""} ${VIDEO_GRID_CELLS[index]}`}
                 />
               ))}
             </div>

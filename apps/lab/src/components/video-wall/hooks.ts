@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { WALL_IDLE_FALLBACK_MS, WALL_IDLE_TIMEOUT_MS } from "./constants";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { WALL_COLUMN_QUERIES, WALL_IDLE_FALLBACK_MS, WALL_IDLE_TIMEOUT_MS, WALL_NARROW_COLUMNS } from "./constants";
 
 /**
  * The wall paints posters first and only mounts its players once the browser
@@ -27,4 +27,40 @@ export function useWallLive() {
   }, []);
 
   return live;
+}
+
+/**
+ * How many columns fit the viewport. On phones that is two, on tablets four,
+ * and five from `lg` up.
+ */
+function readWallColumnCount(available: number) {
+  if (typeof window.matchMedia !== "function") return available;
+
+  const match = WALL_COLUMN_QUERIES.find((entry) => window.matchMedia(entry.query).matches);
+
+  return Math.min(match?.count ?? WALL_NARROW_COLUMNS, available);
+}
+
+function subscribeToWallColumnCount(onChange: () => void) {
+  const queries = WALL_COLUMN_QUERIES.map((entry) => window.matchMedia(entry.query));
+
+  for (const query of queries) query.addEventListener("change", onChange);
+
+  return () => {
+    for (const query of queries) query.removeEventListener("change", onChange);
+  };
+}
+
+/**
+ * Only the columns that fit are mounted: a phone renders two instead of five,
+ * so the three that would sit off-screen never fetch a poster or a clip. The
+ * server snapshot is the full set so hydration matches the server markup; the
+ * real count takes over immediately after.
+ */
+export function useWallColumnCount(available: number) {
+  return useSyncExternalStore(
+    subscribeToWallColumnCount,
+    () => readWallColumnCount(available),
+    () => available,
+  );
 }

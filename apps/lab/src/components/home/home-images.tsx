@@ -25,13 +25,13 @@ export function HomeImages({ items = [] }: HomeSectionProps) {
 
         <div className="relative">
           <div className="overflow-hidden lg:aspect-16/9 lg:max-h-[60rem] lg:w-full">
-            <div className="grid grid-cols-2 auto-rows-[9rem] gap-2 lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-10">
+            <div className="grid grid-cols-2 auto-rows-[12rem] gap-2 md:auto-rows-[16rem] lg:h-full lg:auto-rows-auto lg:grid-cols-12 lg:grid-rows-10">
               {cells.map((item, index) => (
                 <HomeMediaTile
                   key={`${item.id}-${index}`}
                   item={item}
                   ratio={null}
-                  className={`h-full ${IMAGE_GRID_CELLS[index]}`}
+                  className={`h-full ${index === IMAGE_GRID_CELLS.length - 1 ? "col-span-2 row-span-2" : ""} ${IMAGE_GRID_CELLS[index]}`}
                 />
               ))}
             </div>
