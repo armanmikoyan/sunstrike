@@ -1,16 +1,17 @@
 export const PRICING_POINTS = ["No subscription", "Balance never expires", "Cost shown up front"];
 
 /**
- * Five-cell image mosaic: one square anchor in the centre, with two portrait
- * rails either side. Every tile is 3 × 5 (or 6 × 10 for the anchor) on the
- * 16:9 canvas, so all five share the same crop and none is a video frame.
+ * Six-cell image mosaic: a centre anchor split into two stacked tiles, with
+ * two portrait rails either side. Every rail tile is 3 × 5 and each centre
+ * tile is 6 × 5 on the 16:9 canvas, so the layout has no video frames.
  */
 export const IMAGE_GRID_CELLS = [
   "lg:col-start-1 lg:row-start-1 lg:col-span-3 lg:row-span-5",
   "lg:col-start-1 lg:row-start-6 lg:col-span-3 lg:row-span-5",
   "lg:col-start-10 lg:row-start-1 lg:col-span-3 lg:row-span-5",
   "lg:col-start-10 lg:row-start-6 lg:col-span-3 lg:row-span-5",
-  "lg:col-start-4 lg:row-start-1 lg:col-span-6 lg:row-span-10",
+  "lg:col-start-4 lg:row-start-1 lg:col-span-6 lg:row-span-5",
+  "lg:col-start-4 lg:row-start-6 lg:col-span-6 lg:row-span-5",
 ];
 
 /**

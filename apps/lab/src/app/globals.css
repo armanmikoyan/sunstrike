@@ -38,11 +38,11 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgba(255, 255, 255, 0.09);
   --sidebar-ring: #ffffff;
-  --brand: #74f01c;
-  --brand-foreground: #0c1405;
-  --brand-hover: #8cf542;
-  --brand-secondary: #9cf25e;
-  --brand-tertiary: #c6f9a1;
+  --brand: #00fafa;
+  --brand-foreground: #001414;
+  --brand-hover: #00d4d4;
+  --brand-secondary: #66fcfc;
+  --brand-tertiary: #b3fefe;
   --danger: #f6a091;
   --surface: #15171a;
   --surface-raised: #1a1d21;
@@ -171,7 +171,7 @@
     cursor: pointer;
   }
 
-  /* Neutral selection: the brand green was too loud against body text. */
+  /* Neutral selection: the brand cyan was too loud against body text. */
   ::selection {
     background: rgba(255, 255, 255, 0.22);
     color: inherit;

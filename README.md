@@ -60,5 +60,5 @@ The product is **Wildscape.ai**. The lockup, the nav mark and the app icons
 (`favicon.ico`, `icon-192.png`, `apple-icon.png`) are in
 `apps/lab/public/brand`, declared through `metadata.icons` in
 `apps/lab/src/app/layout.tsx`; `/favicon.ico` is rewritten there. The brand
-colour is lime (`--brand` in `apps/lab/src/app/globals.css`); anything filled
+colour is cyan (`--brand` in `apps/lab/src/app/globals.css`); anything filled
 with it carries the dark `--brand-foreground` text.

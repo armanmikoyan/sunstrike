@@ -31,7 +31,7 @@ export function HomeImages({ items = [] }: HomeSectionProps) {
                   key={`${item.id}-${index}`}
                   item={item}
                   ratio={null}
-                  className={`h-full ${index === IMAGE_GRID_CELLS.length - 1 ? "col-span-2 row-span-2" : ""} ${IMAGE_GRID_CELLS[index]}`}
+                  className={`h-full ${IMAGE_GRID_CELLS[index]}`}
                 />
               ))}
             </div>

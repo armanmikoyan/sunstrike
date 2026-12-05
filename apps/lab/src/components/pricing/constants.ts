@@ -1,10 +1,10 @@
 import type { GenerationKind, ModelFilter, TopUpPack } from "./types";
 
 export const DEFAULT_TOP_UP_PACKS: TopUpPack[] = [
-  { id: "five", price: 5, note: "A few shots", accent: "#9cf25e" },
-  { id: "fifty", price: 50, note: "Viral reels every day", accent: "#74f01c", popular: true },
-  { id: "two-fifty", price: 250, note: "Ad campaign", accent: "#34d399" },
-  { id: "thousand", price: 1000, note: "Full production", accent: "#2dd4bf" },
+  { id: "five", price: 5, note: "A few shots", accent: "#66fcfc" },
+  { id: "fifty", price: 50, note: "Viral reels every day", accent: "#00fafa", popular: true },
+  { id: "two-fifty", price: 250, note: "Ad campaign", accent: "#00e0e0" },
+  { id: "thousand", price: 1000, note: "Full production", accent: "#00c8c8" },
   { id: "five-thousand", price: 5000, note: "Full movie", accent: "#22d3ee" },
   { id: "ten-thousand", price: 10000, note: "Billionaire era", accent: "#38bdf8" },
 ];
@@ -141,6 +141,6 @@ export const BOX_HEIGHT = 24;
 export const POP_MS = 260;
 export const POP_SCALE = 1.45;
 
-export const FILLED = [156, 242, 94] as const;
+export const FILLED = [0, 250, 250] as const;
 export const EMPTY = [255, 255, 255] as const;
 export const EMPTY_ALPHA = 0.2;

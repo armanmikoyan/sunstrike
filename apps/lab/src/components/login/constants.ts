@@ -16,27 +16,27 @@ export const CODE_BOX_HIDDEN = { opacity: 0, y: 16, scale: 0.84 };
 export const CODE_BOX_SHOWN = { opacity: 1, y: 0, scale: 1 };
 
 export const CODE_EMPTY_TONE = {
-  borderColor: "rgba(156, 242, 94, 0.22)",
-  backgroundColor: "rgba(116, 240, 28, 0.04)",
-  boxShadow: "0 0 0 rgba(116, 240, 28, 0)",
+  borderColor: "rgba(102, 252, 252, 0.22)",
+  backgroundColor: "rgba(0, 250, 250, 0.04)",
+  boxShadow: "0 0 0 rgba(0, 250, 250, 0)",
 };
 
 export const CODE_FILLED_TONE = {
-  borderColor: "rgba(116, 240, 28, 0.55)",
-  backgroundColor: "rgba(116, 240, 28, 0.1)",
-  boxShadow: "0 0 18px rgba(116, 240, 28, 0.14)",
+  borderColor: "rgba(0, 250, 250, 0.55)",
+  backgroundColor: "rgba(0, 250, 250, 0.1)",
+  boxShadow: "0 0 18px rgba(0, 250, 250, 0.14)",
 };
 
 export const CODE_FOCUSED_TONE = {
-  borderColor: "rgba(198, 249, 161, 0.85)",
-  backgroundColor: "rgba(116, 240, 28, 0.09)",
-  boxShadow: "0 0 0 3px rgba(116, 240, 28, 0.16)",
+  borderColor: "rgba(179, 254, 254, 0.85)",
+  backgroundColor: "rgba(0, 250, 250, 0.09)",
+  boxShadow: "0 0 0 3px rgba(0, 250, 250, 0.16)",
 };
 
 export const CODE_BUSY_TONE = {
-  borderColor: "rgba(156, 242, 94, 0.85)",
-  backgroundColor: "rgba(116, 240, 28, 0.16)",
-  boxShadow: "0 0 22px rgba(116, 240, 28, 0.24)",
+  borderColor: "rgba(102, 252, 252, 0.85)",
+  backgroundColor: "rgba(0, 250, 250, 0.16)",
+  boxShadow: "0 0 22px rgba(0, 250, 250, 0.24)",
 };
 
 export const loginErrors: LoginErrors = {
