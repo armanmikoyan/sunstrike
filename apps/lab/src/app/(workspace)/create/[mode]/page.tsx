@@ -6,12 +6,14 @@ import type { SitePayload } from "@/components/site/types";
 import { sitePath } from "@/components/site/utils";
 import { Studio } from "@/components/studio";
 import { GENERATION_MODES, STUDIO_LABELS } from "@/components/studio/constants";
-import type { OfferingsResponse, Template } from "@/components/studio/types";
+import type { EngineAsset, MediaItem } from "@/components/media-card/types";
+import { toMediaItem } from "@/components/media-card/utils";
+import type { OfferingsResponse } from "@/components/studio/types";
 import { microsToUSD, toModelOption } from "@/components/studio/utils";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineCached, engineGet } from "@/lib/engine/data";
 import type { CreatePageProps } from "./types";
-import { isGenerationMode, studioReferencePoster, studioTakes } from "./utils";
+import { isGenerationMode, studioTakes } from "./utils";
 
 export function generateStaticParams() {
   return GENERATION_MODES.map((mode) => ({ mode }));
@@ -27,22 +29,22 @@ export default async function Page({ params }: CreatePageProps) {
   const { mode } = await params;
   if (!isGenerationMode(mode)) notFound();
 
-  const [cachedSite, offerings, templates, billing] = await Promise.all([
+  const [cachedSite, offerings, billing, media] = await Promise.all([
     engineCached<SitePayload>(sitePath(["studio"])),
     engineCached<OfferingsResponse>(ENGINE_PATHS.offerings),
-    engineCached<{ templates: Template[] }>(ENGINE_PATHS.templates),
     engineGet<{ balance: EngineBalance }>(ENGINE_PATHS.balance),
+    engineGet<{ assets: EngineAsset[] }>(ENGINE_PATHS.media),
   ]);
   const site = cachedSite ?? EMPTY_SITE;
+  const assets = (media?.assets ?? []).map(toMediaItem).filter((item): item is MediaItem => item !== null);
 
   return (
     <Studio
       initialMode={mode}
       models={offerings?.offerings.map(toModelOption) ?? []}
       takes={studioTakes(mode, site)}
-      templates={templates?.templates ?? []}
+      assets={assets}
       balance={microsToUSD(billing?.balance.availableMicros ?? 0)}
-      referencePoster={studioReferencePoster(site)}
     />
   );
 }

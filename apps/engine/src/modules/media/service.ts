@@ -148,6 +148,10 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
       contentType: type.contentType,
       sizeBytes: file.body.length,
       storageKey: key,
+      width: file.width ?? null,
+      height: file.height ?? null,
+      durationMs: file.durationMs ?? null,
+      aspectRatio: file.aspectRatio ?? null,
     },
     true,
   );

@@ -14,6 +14,8 @@ const columns = `
   vendor_logo_url,
   supported_modes,
   supported_inputs,
+  supported_tasks,
+  input_slots,
   resolutions,
   durations_seconds,
   aspect_ratios,
@@ -83,6 +85,8 @@ export async function upsertProviderModel(input: UpsertProviderModelInput): Prom
        vendor_logo_url,
        supported_modes,
        supported_inputs,
+       supported_tasks,
+       input_slots,
        resolutions,
        durations_seconds,
        aspect_ratios,
@@ -93,7 +97,7 @@ export async function upsertProviderModel(input: UpsertProviderModelInput): Prom
        active,
        updated_at
      )
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, now())
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, now())
      on conflict (provider, provider_model_key) do update set
        slug = excluded.slug,
        name = excluded.name,
@@ -103,6 +107,8 @@ export async function upsertProviderModel(input: UpsertProviderModelInput): Prom
        vendor_logo_url = excluded.vendor_logo_url,
        supported_modes = excluded.supported_modes,
        supported_inputs = excluded.supported_inputs,
+       supported_tasks = excluded.supported_tasks,
+       input_slots = excluded.input_slots,
        resolutions = excluded.resolutions,
        durations_seconds = excluded.durations_seconds,
        aspect_ratios = excluded.aspect_ratios,
@@ -123,6 +129,8 @@ export async function upsertProviderModel(input: UpsertProviderModelInput): Prom
       input.vendor?.logoUrl ?? null,
       input.capabilities.modes,
       input.capabilities.inputs,
+      input.capabilities.tasks,
+      JSON.stringify(input.capabilities.inputSlots),
       input.capabilities.resolutions,
       input.capabilities.durationsSeconds,
       input.capabilities.aspectRatios,

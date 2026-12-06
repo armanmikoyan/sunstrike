@@ -30,7 +30,7 @@ function parsePrompt(value: unknown): string | null | undefined {
 function parseSettings(value: unknown): GenerationSettings | null {
   if (!isRecord(value)) return null;
 
-  const { mode, resolution, aspectRatio, durationSeconds = null, audio = false } = value;
+  const { mode, resolution, aspectRatio, durationSeconds = null, audio = false, task = null } = value;
 
   if (
     !catalog.isGenerationMode(mode) ||
@@ -41,8 +41,9 @@ function parseSettings(value: unknown): GenerationSettings | null {
   }
   if (durationSeconds !== null && !(Number.isInteger(durationSeconds) && Number(durationSeconds) > 0)) return null;
   if (typeof audio !== "boolean") return null;
+  if (task !== null && !catalog.isGenerationTask(task)) return null;
 
-  return { mode, resolution, aspectRatio, durationSeconds: durationSeconds as number | null, audio };
+  return { mode, resolution, aspectRatio, durationSeconds: durationSeconds as number | null, audio, task };
 }
 
 function parseInput(value: unknown): GenerationInput | null {
@@ -106,7 +107,7 @@ export function mapGenerationRow(row: GenerationRow): Generation {
     prompt: row.prompt,
     templateId: row.template_id,
     modelId: row.model_id,
-    settings: row.settings,
+    settings: { ...row.settings, task: row.settings.task ?? null },
     inputs: row.inputs,
     quote: row.quote,
     status: row.status,

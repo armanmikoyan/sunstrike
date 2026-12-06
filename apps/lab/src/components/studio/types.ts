@@ -2,8 +2,38 @@ import type { ReactNode } from "react";
 import type { MediaItem, MediaKind } from "@/components/media-card/types";
 import type { FieldProps } from "@/components/settings/types";
 import type { useStudio } from "./hooks";
+import type { StudioTaskTab } from "./constants";
 
 export type GenerationMode = MediaKind;
+
+export type StudioPreviewTab = "guide" | "history" | "output";
+
+/** What a generation does with its inputs, mirroring the engine's task names. */
+export type GenerationTask =
+  | "text_to_video"
+  | "image_to_video"
+  | "first_last_frame"
+  | "video_to_video"
+  | "motion_control"
+  | "reference_image"
+  | "audio_to_video"
+  | "text_to_image"
+  | "image_to_image";
+
+export type InputRole =
+  | "first_frame"
+  | "last_frame"
+  | "reference_image"
+  | "source_video"
+  | "reference_video"
+  | "reference_audio";
+
+export type InputSlot = {
+  role: InputRole;
+  kind: ModelInputKind;
+  min: number;
+  max: number;
+};
 
 export type AudioTake = {
   id: string;
@@ -27,6 +57,8 @@ export type ModelCapabilities = {
   durationsSeconds: number[];
   aspectRatios: string[];
   audio: boolean;
+  tasks?: GenerationTask[];
+  inputSlots?: InputSlot[];
 };
 
 export type ModelVendor = {
@@ -84,14 +116,6 @@ export type QuoteResponse = {
   };
 };
 
-export type Template = {
-  id: string;
-  sourceAssetId: string;
-  name: string;
-  customizationOptions: Record<string, unknown>;
-  createdAt: string;
-};
-
 export type ModelOption = {
   id: string;
   slug: string;
@@ -144,16 +168,17 @@ export type StudioWorkspaceProps = StudioProps & {
 
 export type StudioHeaderProps = {
   mode: GenerationMode;
-  credits: number;
+  task?: GenerationTask | null;
+  taskTabs?: readonly (StudioTaskTab & { enabled: boolean })[];
+  onTaskChange?: (task: GenerationTask) => void;
 };
 
 export type StudioProps = {
   initialMode: GenerationMode;
   models?: ModelOption[];
   takes?: StudioTake[];
-  templates?: Template[];
+  assets?: MediaItem[];
   balance?: number;
-  referencePoster?: string | null;
 };
 
 export type StudioState = ReturnType<typeof useStudio>;
@@ -182,4 +207,66 @@ export type StudioSelectFieldProps = {
   value: string;
   options: StudioSelectOption[];
   onChange: (value: string) => void;
+};
+
+/** The engine's setting shape for a generation; audio is not a catalog mode yet. */
+export type GenerationSettingInput = {
+  mode: "video" | "image";
+  resolution: string;
+  aspectRatio: string;
+  durationSeconds: number | null;
+  audio: boolean;
+  task: GenerationTask | null;
+};
+
+export type GenerationInputRef = {
+  assetId: string;
+  role: InputRole;
+};
+
+export type EngineGenerationStatus = "queued" | "running" | "succeeded" | "failed";
+
+/** The accepted generation as `POST /api/v1/generations` returns it. */
+export type EngineGeneration = {
+  id: string;
+  status: EngineGenerationStatus;
+  priceMicros: number;
+  currency: string;
+  outputAssetId: string | null;
+  failureCode: string | null;
+  createdAt: string;
+  completedAt: string | null;
+};
+
+export type GenerationResponse = {
+  generation: EngineGeneration;
+};
+
+export type SubmitGenerationInput = {
+  idempotencyKey: string;
+  prompt: string;
+  modelId: string;
+  settings: GenerationSettingInput;
+  inputs: GenerationInputRef[];
+};
+
+export type SubmitGenerationResult =
+  | { ok: true; generation: EngineGeneration }
+  | { ok: false; status: number; message: string };
+
+/** What the generate button is doing, from pressed to accepted or rejected. */
+export type StudioSubmission =
+  | { status: "idle" }
+  | { status: "submitting" }
+  | { status: "accepted"; generation: EngineGeneration }
+  | { status: "funds"; message: string }
+  | { status: "signin" }
+  | { status: "error"; message: string };
+
+/** Fields that blocked the last Generate press; `version` restarts their shake. */
+export type StudioValidation = {
+  prompt: boolean;
+  consent: boolean;
+  inputs: InputRole[];
+  version: number;
 };

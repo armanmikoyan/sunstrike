@@ -94,6 +94,12 @@ export async function createGeneration(
 
   const kinds = await inputKinds(userId, request.inputs);
 
+  await catalog.validateGenerationInputs(
+    request.modelId,
+    request.settings.task,
+    request.inputs.map((input, index) => ({ role: input.role, kind: kinds[index]! })),
+  );
+
   if (request.templateId) await templates.getTemplate(request.templateId);
 
   const quote = await pricing.calculateQuote({

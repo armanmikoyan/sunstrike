@@ -45,6 +45,7 @@ export async function engineRequest<T>(path: string, options: EngineRequestOptio
   const headers: EngineHeaders = {
     accept: "application/json",
     "content-type": "application/json",
+    ...options.headers,
   };
 
   if (options.token) headers.authorization = `Bearer ${options.token}`;

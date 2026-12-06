@@ -1,12 +1,14 @@
 import * as service from "./service";
-import { isGenerationMode } from "./utils";
+import { isGenerationMode, isGenerationTask } from "./utils";
 
 /** Model registry: active models, capability validation, and provider sync. */
 export const catalog = {
   isGenerationMode,
+  isGenerationTask,
   listActiveModels: service.listActiveModels,
   getModel: service.getModel,
   validateGenerationSettings: service.validateGenerationSettings,
+  validateGenerationInputs: service.validateGenerationInputs,
   setModelActive: service.setModelActive,
   registerProviderAdapter: service.registerProviderAdapter,
   syncProviderModels: service.syncProviderModels,
@@ -21,6 +23,9 @@ export type {
   CatalogModelWithCost,
   GenerationMode,
   GenerationSettingsInput,
+  GenerationTask,
+  InputRole,
+  InputSlot,
   ModelCapabilities,
   ModelInputKind,
   ModelVendor,

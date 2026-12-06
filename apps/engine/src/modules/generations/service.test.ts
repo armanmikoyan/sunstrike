@@ -15,7 +15,7 @@ const repositoryMock = vi.hoisted(() => ({
   finish: vi.fn(),
 }));
 const billingMock = vi.hoisted(() => ({ reserve: vi.fn(), capture: vi.fn(), release: vi.fn() }));
-const catalogMock = vi.hoisted(() => ({ getModel: vi.fn() }));
+const catalogMock = vi.hoisted(() => ({ getModel: vi.fn(), validateGenerationInputs: vi.fn() }));
 const mediaMock = vi.hoisted(() => ({ getAsset: vi.fn(), getOwnedAssets: vi.fn(), registerOutput: vi.fn() }));
 const pricingMock = vi.hoisted(() => ({ calculateQuote: vi.fn() }));
 const templatesMock = vi.hoisted(() => ({ getTemplate: vi.fn() }));
@@ -38,7 +38,14 @@ const MODEL = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 const OUTPUT = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const KEY = "key-1";
 
-const settings = { mode: "video", resolution: "720p", aspectRatio: "16:9", durationSeconds: 5, audio: false } as const;
+const settings = {
+  mode: "video",
+  resolution: "720p",
+  aspectRatio: "16:9",
+  durationSeconds: 5,
+  audio: false,
+  task: null,
+} as const;
 
 const request: CreateGenerationRequest = {
   kind: "create",

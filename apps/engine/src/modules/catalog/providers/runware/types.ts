@@ -10,6 +10,8 @@ export interface RunwareProperty {
   enum?: unknown[];
   minimum?: number;
   maximum?: number;
+  minItems?: number;
+  maxItems?: number;
   properties?: Record<string, RunwareProperty>;
 }
 
@@ -48,6 +50,16 @@ export interface RunwareCapabilities {
   durationsSeconds: number[];
   aspectRatios: string[];
   audio: boolean;
+  tasks: string[];
+  inputSlots: RunwareInputSlot[];
+}
+
+/** One input field a model expects, derived from its request schema. */
+export interface RunwareInputSlot {
+  role: string;
+  kind: string;
+  min: number;
+  max: number;
 }
 
 export interface RunwareCost {

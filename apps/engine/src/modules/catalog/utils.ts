@@ -1,5 +1,13 @@
-import { isOneOf } from "@/shared/utils";
-import { DEFAULT_PROVIDER_COST_UNIT, GENERATION_MODES, MODEL_INPUT_KINDS, PROVIDER_COST_UNITS } from "./constants";
+import { isOneOf, isRecord } from "@/shared/utils";
+import {
+  DEFAULT_PROVIDER_COST_UNIT,
+  GENERATION_MODES,
+  GENERATION_TASKS,
+  INPUT_ROLES,
+  MODEL_INPUT_KINDS,
+  PROVIDER_COST_UNITS,
+  TASK_INPUT_ROLES,
+} from "./constants";
 import type { ProviderCapabilities, ProviderSyncUpdate } from "./providers/types";
 import type {
   CapabilityValidationResult,
@@ -7,13 +15,47 @@ import type {
   CatalogModelWithCost,
   GenerationMode,
   GenerationSettingsInput,
+  GenerationTask,
+  InputRole,
+  InputSlot,
   ModelCapabilities,
+  ModelInputKind,
   ModelRow,
   UpsertProviderModelInput,
 } from "./types";
 
 export function isGenerationMode(value: unknown): value is GenerationMode {
   return isOneOf(GENERATION_MODES, value);
+}
+
+export function isGenerationTask(value: unknown): value is GenerationTask {
+  return isOneOf(GENERATION_TASKS, value);
+}
+
+function toTasks(values: readonly string[] | null | undefined): GenerationTask[] {
+  return [...new Set((values ?? []).filter(isGenerationTask))];
+}
+
+function isInputSlot(value: unknown): value is InputSlot {
+  if (!isRecord(value)) return false;
+
+  const { role, kind, min, max } = value;
+  const low = Number(min);
+  const high = Number(max);
+
+  return (
+    isOneOf(INPUT_ROLES, role) &&
+    isOneOf(MODEL_INPUT_KINDS, kind) &&
+    Number.isInteger(low) &&
+    low >= 0 &&
+    Number.isInteger(high) &&
+    high >= low &&
+    high > 0
+  );
+}
+
+function toInputSlots(value: unknown): InputSlot[] {
+  return Array.isArray(value) ? value.filter(isInputSlot).map((slot) => ({ ...slot })) : [];
 }
 
 export function mapModelRow(row: ModelRow): CatalogModelWithCost {
@@ -39,6 +81,8 @@ export function mapModelRow(row: ModelRow): CatalogModelWithCost {
       durationsSeconds: row.durations_seconds,
       aspectRatios: row.aspect_ratios,
       audio: row.supports_audio,
+      tasks: toTasks(row.supported_tasks),
+      inputSlots: toInputSlots(row.input_slots),
     },
     providerCostMicros: Number.isFinite(costMicros) ? costMicros : 0,
     providerCostUnit: isOneOf(PROVIDER_COST_UNITS, row.provider_cost_unit)
@@ -73,9 +117,14 @@ export function filterModelsByProvider(
 
 export function toModelCapabilities(capabilities: ProviderCapabilities): ModelCapabilities {
   return {
-    ...capabilities,
     modes: capabilities.modes.filter(isGenerationMode),
     inputs: capabilities.inputs.filter((kind) => isOneOf(MODEL_INPUT_KINDS, kind)),
+    resolutions: capabilities.resolutions,
+    durationsSeconds: capabilities.durationsSeconds,
+    aspectRatios: capabilities.aspectRatios,
+    audio: capabilities.audio,
+    tasks: (capabilities.tasks ?? []).filter(isGenerationTask),
+    inputSlots: (capabilities.inputSlots ?? []).filter(isInputSlot).map((slot) => ({ ...slot })),
   };
 }
 
@@ -176,6 +225,14 @@ export function validateModelCapabilities(
     };
   }
 
+  if (settings.task && capabilities.tasks.length > 0 && !capabilities.tasks.includes(settings.task as GenerationTask)) {
+    return {
+      ok: false,
+      code: "unsupported_task",
+      message: `Task "${settings.task}" is not supported by "${model.slug}".`,
+    };
+  }
+
   if (settings.inputs && settings.inputs.length > 0) {
     const unsupported = settings.inputs.find((kind) => !capabilities.inputs.includes(kind));
 
@@ -189,4 +246,96 @@ export function validateModelCapabilities(
   }
 
   return { ok: true, model };
+}
+
+export interface InputWithKind {
+  role: string;
+  kind: ModelInputKind;
+}
+
+/**
+ * Check the files a client attached against the task the model will run: each
+ * role must exist, carry the right kind, stay within its count, and the task's
+ * required roles must all be present. Models synced before slots existed pass.
+ */
+export function validateModelInputs(
+  model: CatalogModel,
+  task: string | null | undefined,
+  inputs: readonly InputWithKind[],
+): { ok: true } | { ok: false; code: string; message: string } {
+  const slots = model.capabilities.inputSlots;
+
+  if (slots.length === 0) return { ok: true };
+
+  const chosen: GenerationTask | null = task ? (isGenerationTask(task) ? task : null) : null;
+
+  if (task && !chosen) {
+    return { ok: false, code: "unsupported_task", message: `Task "${task}" is not supported by "${model.slug}".` };
+  }
+
+  if (chosen && !model.capabilities.tasks.includes(chosen)) {
+    return {
+      ok: false,
+      code: "unsupported_task",
+      message: `Task "${chosen}" is not supported by "${model.slug}".`,
+    };
+  }
+
+  const byRole = new Map<string, InputSlot>(slots.map((slot) => [slot.role, slot]));
+  const allowed = chosen ? new Set<InputRole>(TASK_INPUT_ROLES[chosen]) : null;
+  const counts = new Map<string, number>();
+
+  for (const input of inputs) {
+    const slot = byRole.get(input.role);
+
+    if (!slot) {
+      return { ok: false, code: "unsupported_input", message: `Role "${input.role}" is not used by "${model.slug}".` };
+    }
+
+    if (slot.kind !== input.kind) {
+      return {
+        ok: false,
+        code: "unsupported_input",
+        message: `Role "${input.role}" needs a ${slot.kind} file, not a ${input.kind}.`,
+      };
+    }
+
+    if (allowed && !allowed.has(slot.role)) {
+      return {
+        ok: false,
+        code: "unsupported_input",
+        message: `Task "${chosen}" does not use a "${input.role}" input.`,
+      };
+    }
+
+    const count = (counts.get(input.role) ?? 0) + 1;
+
+    if (count > slot.max) {
+      return {
+        ok: false,
+        code: "unsupported_input",
+        message: `Add at most ${slot.max} "${input.role}" file${slot.max === 1 ? "" : "s"}.`,
+      };
+    }
+
+    counts.set(input.role, count);
+  }
+
+  if (chosen) {
+    for (const role of TASK_INPUT_ROLES[chosen]) {
+      const slot = byRole.get(role);
+
+      if (!slot) continue;
+
+      if ((counts.get(role) ?? 0) < Math.max(1, slot.min)) {
+        return {
+          ok: false,
+          code: "missing_input",
+          message: `Add the ${role.replaceAll("_", " ")} this task needs.`,
+        };
+      }
+    }
+  }
+
+  return { ok: true };
 }

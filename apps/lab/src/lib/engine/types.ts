@@ -16,5 +16,6 @@ export type EngineResult<T> =
 export type EngineRequestOptions = {
   method?: string;
   token?: string | null;
+  headers?: EngineHeaders;
   body?: unknown;
 };

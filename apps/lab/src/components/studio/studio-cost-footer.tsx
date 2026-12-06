@@ -1,30 +1,28 @@
 "use client";
 
-import { AudioLines, Film, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/ui/button";
-import { formatUSD } from "@/components/pricing/utils";
 import { STUDIO_COPY } from "./constants";
 import { StudioCost } from "./studio-cost";
 import type { StudioScopedProps } from "./types";
 
 export function StudioCostFooter({ studio }: StudioScopedProps) {
-  const Icon = studio.isVideo ? Film : studio.isAudio ? AudioLines : ImageIcon;
-
   return (
     <div className="border-t border-border bg-surface p-4">
-      <div className="mb-2.5 flex items-center justify-between text-xs">
-        <span className="text-muted-foreground">{STUDIO_COPY.controls.estimatedCost}</span>
-        <span className="font-mono text-foreground/80">
-          <StudioCost cost={studio.cost} />
+      <Button
+        type="button"
+        size="cta"
+        onClick={() => void studio.submit()}
+        disabled={studio.submission.status === "submitting"}
+        className="w-full whitespace-nowrap"
+      >
+        {studio.submission.status === "submitting"
+          ? STUDIO_COPY.controls.queuing
+          : STUDIO_COPY.controls.generate[studio.mode]}
+        <span aria-hidden className="opacity-60">
+          ·
         </span>
-      </div>
-      <Button type="button" size="cta" onClick={() => studio.setQueued(true)} className="w-full">
-        <Icon className="size-3.5" />
-        {STUDIO_COPY.controls.generate[studio.mode]}
+        <StudioCost cost={studio.cost} />
       </Button>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        <span className="tabular-nums font-normal">{formatUSD(studio.credits)}</span> {STUDIO_COPY.controls.available}
-      </p>
     </div>
   );
 }

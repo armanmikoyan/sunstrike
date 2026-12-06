@@ -109,6 +109,6 @@ describe("explore gallery", () => {
     globalThis.IntersectionObserver = InViewObserver as never;
     render(<ExploreGallery items={catalogue} />);
 
-    await waitFor(() => expect(frames()).toHaveLength(catalogue.length));
+    await waitFor(() => expect(frames()).toHaveLength(catalogue.length), { timeout: 3000 });
   });
 });

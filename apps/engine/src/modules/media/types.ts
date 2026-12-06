@@ -53,6 +53,10 @@ export interface NewAsset {
   contentType: string;
   sizeBytes: number;
   storageKey: string;
+  width?: number | null;
+  height?: number | null;
+  durationMs?: number | null;
+  aspectRatio?: AspectRatio | null;
 }
 
 /** An asset as the API returns it; `url` is set only once it is ready. */
@@ -66,6 +70,10 @@ export interface AssetView extends Omit<MediaAsset, "ownerUserId" | "storageKey"
 export interface OutputFile {
   contentType: string;
   body: Buffer;
+  width?: number | null;
+  height?: number | null;
+  durationMs?: number | null;
+  aspectRatio?: AspectRatio | null;
 }
 
 export interface AssetPage {

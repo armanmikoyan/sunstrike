@@ -3,7 +3,7 @@ export const SUPPORT_EMAIL = "support@wildscape.ai";
 export const HELP_GUIDES = [
   {
     title: "Your first shot",
-    description: "Prompting, references, templates and settings.",
+    description: "Prompting, references and settings.",
     href: "/create/video",
   },
   {
@@ -36,7 +36,7 @@ export const HELP_QUESTIONS = [
   {
     question: "How do I edit a frame?",
     answer:
-      "Open the studio, add the frame as a reference and pick a template. The model keeps the source and writes a new output.",
+      "Open the studio, choose Edit Video, and add the clip from your assets. The model keeps the source and writes a new cut.",
   },
   {
     question: "Do you train on my work?",

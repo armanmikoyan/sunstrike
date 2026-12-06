@@ -9,7 +9,7 @@ import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";
 
-export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }: StudioScopedProps) {
+export function StudioTakes({ studio: { takes, active, activeId, selectTake } }: StudioScopedProps) {
   if (takes.length === 0) return null;
 
   return (
@@ -32,7 +32,7 @@ export function StudioTakes({ studio: { takes, active, activeId, setActiveId } }
           <button
             key={item.id}
             type="button"
-            onClick={() => setActiveId(item.id)}
+            onClick={() => selectTake(item.id)}
             className={cn(
               "group relative aspect-3/4 overflow-hidden rounded-lg border text-left transition-colors",
               activeId === item.id ? "border-white/30 ring-1 ring-white/15" : "border-white/7 hover:border-white/20",

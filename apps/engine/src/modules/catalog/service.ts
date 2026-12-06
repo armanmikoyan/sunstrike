@@ -11,6 +11,8 @@ import {
   mergeProviderUpdates,
   toPublicModel,
   validateModelCapabilities,
+  validateModelInputs,
+  type InputWithKind,
 } from "./utils";
 
 export async function listActiveModels(
@@ -52,6 +54,18 @@ export async function validateGenerationSettings(
   }
 
   return result.model;
+}
+
+/** Check a task's attached files against the model's declared slots. */
+export async function validateGenerationInputs(
+  idOrSlug: string,
+  task: string | null | undefined,
+  inputs: readonly InputWithKind[],
+): Promise<void> {
+  const model = await getModel(idOrSlug, true);
+  const result = validateModelInputs(model, task, inputs);
+
+  if (!result.ok) throw badRequest(result.message);
 }
 
 export async function setModelActive(id: string, active: boolean): Promise<CatalogModelWithCost> {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CatalogModelWithCost, ModelRow } from "./types";
+import type { CatalogModel, CatalogModelWithCost, ModelRow } from "./types";
 import {
   filterModelsByMode,
   filterModelsByProvider,
@@ -8,6 +8,7 @@ import {
   mergeProviderUpdates,
   toPublicModel,
   validateModelCapabilities,
+  validateModelInputs,
 } from "./utils";
 
 const videoModel: CatalogModelWithCost = {
@@ -25,6 +26,8 @@ const videoModel: CatalogModelWithCost = {
     durationsSeconds: [4, 5, 6, 8, 12],
     aspectRatios: ["16:9", "9:16", "1:1"],
     audio: true,
+    tasks: [],
+    inputSlots: [],
   },
   providerCostMicros: 55_000,
   providerCostUnit: "per_second",
@@ -47,6 +50,8 @@ const imageModel: CatalogModelWithCost = {
     durationsSeconds: [],
     aspectRatios: ["16:9", "1:1"],
     audio: false,
+    tasks: [],
+    inputSlots: [],
   },
   providerCostMicros: 40_000,
   providerCostUnit: "per_image",
@@ -68,6 +73,8 @@ describe("catalog utils", () => {
       vendor_logo_url: null,
       supported_modes: ["video", "unknown-mode"],
       supported_inputs: ["image", "video", "invalid-input"],
+      supported_tasks: [],
+      input_slots: [],
       resolutions: ["720p", "1080p"],
       durations_seconds: [4, 5, 6, 8, 12],
       aspect_ratios: ["16:9", "9:16", "1:1"],
@@ -191,6 +198,18 @@ describe("catalog utils", () => {
     ).toEqual({ ok: true, model: imageModel });
   });
 
+  it("does not reject a task before the model has a synced task list", () => {
+    expect(
+      validateModelCapabilities(videoModel, {
+        mode: "video",
+        resolution: "1080p",
+        durationSeconds: 6,
+        aspectRatio: "16:9",
+        task: "motion_control",
+      }),
+    ).toEqual({ ok: true, model: videoModel });
+  });
+
   it("rejects inactive models and unsupported capabilities", () => {
     expect(
       validateModelCapabilities(
@@ -260,5 +279,59 @@ describe("catalog utils", () => {
         inputs: ["video"],
       }),
     ).toMatchObject({ ok: false, code: "unsupported_input" });
+  });
+});
+
+describe("catalog input validation", () => {
+  const slotted: CatalogModel = {
+    ...videoModel,
+    capabilities: {
+      ...videoModel.capabilities,
+      tasks: ["text_to_video", "video_to_video", "motion_control"],
+      inputSlots: [
+        { role: "source_video", kind: "video", min: 1, max: 1 },
+        { role: "reference_video", kind: "video", min: 1, max: 1 },
+        { role: "reference_image", kind: "image", min: 1, max: 1 },
+      ],
+    },
+  };
+
+  it("accepts the files a task needs", () => {
+    expect(validateModelInputs(slotted, "text_to_video", [])).toEqual({ ok: true });
+    expect(validateModelInputs(slotted, "video_to_video", [{ role: "source_video", kind: "video" }])).toEqual({
+      ok: true,
+    });
+    expect(
+      validateModelInputs(slotted, "motion_control", [
+        { role: "reference_video", kind: "video" },
+        { role: "reference_image", kind: "image" },
+      ]),
+    ).toEqual({ ok: true });
+  });
+
+  it("rejects missing, extra, or wrong-kind files", () => {
+    expect(validateModelInputs(slotted, "video_to_video", [])).toMatchObject({
+      ok: false,
+      code: "missing_input",
+    });
+    expect(validateModelInputs(slotted, "motion_control", [{ role: "reference_video", kind: "video" }])).toMatchObject({
+      ok: false,
+      code: "missing_input",
+    });
+    expect(validateModelInputs(slotted, "video_to_video", [{ role: "reference_image", kind: "image" }])).toMatchObject({
+      ok: false,
+      code: "unsupported_input",
+    });
+    expect(validateModelInputs(slotted, "video_to_video", [{ role: "source_video", kind: "image" }])).toMatchObject({
+      ok: false,
+      code: "unsupported_input",
+    });
+  });
+
+  it("rejects a task the model does not declare", () => {
+    expect(validateModelInputs(slotted, "audio_to_video", [])).toMatchObject({
+      ok: false,
+      code: "unsupported_task",
+    });
   });
 });

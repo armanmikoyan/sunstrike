@@ -303,6 +303,29 @@
   }
 }
 
+@keyframes field-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  40% {
+    transform: translate3d(3px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  80% {
+    transform: translate3d(2px, 0, 0);
+  }
+}
+
+.field-shake {
+  animation: field-shake 240ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
 /* Every waveform runs on its own clock, so the whole row feels alive. */
 .audio-wave-bar {
   animation: wave-pulse 900ms ease-in-out infinite;
@@ -357,6 +380,11 @@
 
   /* Audio bars keep still when motion is reduced. */
   .audio-wave-bar {
+    animation: none;
+  }
+
+  /* Required labels still mark the field; the shake is decorative. */
+  .field-shake {
     animation: none;
   }
 

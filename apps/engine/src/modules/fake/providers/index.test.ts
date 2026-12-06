@@ -2,17 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProviderJob } from "@/modules/generations";
 import { fakeProvider } from "./index";
 
+const videoMock = vi.hoisted(() => ({ renderColorVideo: vi.fn() }));
+
+vi.mock("./video", () => ({ renderColorVideo: videoMock.renderColorVideo }));
+
 const job: ProviderJob = {
   generationId: "99999999-9999-4999-8999-999999999999",
   modelId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
   providerModelKey: "vendor:model@1",
   prompt: "a lighthouse",
-  settings: { mode: "image", resolution: "1024", aspectRatio: "1:1", durationSeconds: null, audio: false },
+  settings: { mode: "image", resolution: "1024", aspectRatio: "1:1", durationSeconds: null, audio: false, task: null },
   inputs: [],
 };
 
-async function run(prompt: string | null) {
-  const result = fakeProvider.run({ ...job, prompt });
+async function run(overrides: Partial<ProviderJob> = {}) {
+  const result = fakeProvider.run({ ...job, ...overrides });
   await vi.runAllTimersAsync();
   return result;
 }
@@ -24,17 +28,58 @@ describe("fake provider", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.clearAllMocks();
   });
 
-  it("returns a placeholder PNG", async () => {
-    const result = await run("a lighthouse");
+  it("renders a real PNG sized from the job", async () => {
+    const result = await run();
 
     expect(result.ok && result.output.contentType).toBe("image/png");
-    expect(result.ok && result.output.body.subarray(1, 4).toString()).toBe("PNG");
+    if (!result.ok) return;
+
+    expect(result.output.body.subarray(1, 4).toString()).toBe("PNG");
+    expect(result.output.body.readUInt32BE(16)).toBe(1024);
+    expect(result.output.body.readUInt32BE(20)).toBe(1024);
+    expect(result.output).toMatchObject({ width: 1024, height: 1024, durationMs: null });
+  });
+
+  it("renders a colored MP4 for a video job", async () => {
+    videoMock.renderColorVideo.mockResolvedValue({
+      body: Buffer.from("fake-mp4"),
+      width: 854,
+      height: 480,
+      durationMs: 2000,
+    });
+
+    const result = await run({
+      settings: {
+        mode: "video",
+        resolution: "480p",
+        aspectRatio: "16:9",
+        durationSeconds: 2,
+        audio: false,
+        task: null,
+      },
+    });
+
+    expect(videoMock.renderColorVideo).toHaveBeenCalledWith(
+      expect.objectContaining({ width: 854, height: 480, durationSeconds: 2, audio: false }),
+    );
+    expect(result.ok && result.output).toMatchObject({
+      contentType: "video/mp4",
+      width: 854,
+      height: 480,
+      durationMs: 2000,
+      aspectRatio: "16:9",
+    });
   });
 
   it("fails for good when the prompt asks to", async () => {
-    await expect(run("a lighthouse [FAIL]")).resolves.toEqual({ ok: false, code: "fake_failure", retryable: false });
+    await expect(run({ prompt: "a lighthouse [FAIL]" })).resolves.toEqual({
+      ok: false,
+      code: "fake_failure",
+      retryable: false,
+    });
   });
 
   it("takes a moment, like a real render", async () => {

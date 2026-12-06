@@ -64,6 +64,20 @@ describe("runware utils", () => {
       durationsSeconds: [4, 5, 6, 7],
       aspectRatios: ["16:9", "9:16", "1:1"],
       audio: true,
+      tasks: [
+        "text_to_video",
+        "image_to_video",
+        "video_to_video",
+        "reference_image",
+        "motion_control",
+        "audio_to_video",
+      ],
+      inputSlots: [
+        { role: "first_frame", kind: "image", min: 1, max: 1 },
+        { role: "reference_image", kind: "image", min: 1, max: 1 },
+        { role: "reference_video", kind: "video", min: 1, max: 1 },
+        { role: "reference_audio", kind: "audio", min: 1, max: 1 },
+      ],
     });
   });
 

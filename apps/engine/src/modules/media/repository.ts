@@ -21,8 +21,9 @@ const columns = `
 /** Record an asset: pending until its upload is checked, or already complete for a file the server stored. */
 export async function insert(asset: NewAsset, completed = false): Promise<MediaAsset> {
   const rows = await query<AssetRow>(
-    `insert into media_assets (id, owner_user_id, kind, origin, content_type, size_bytes, storage_key, completed_at)
-     values ($1, $2, $3, $4, $5, $6, $7, case when $8::boolean then now() end)
+    `insert into media_assets
+       (id, owner_user_id, kind, origin, content_type, size_bytes, storage_key, width, height, duration_ms, aspect_ratio, completed_at)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, case when $12::boolean then now() end)
      returning ${columns}`,
     [
       asset.id,
@@ -32,6 +33,10 @@ export async function insert(asset: NewAsset, completed = false): Promise<MediaA
       asset.contentType,
       asset.sizeBytes,
       asset.storageKey,
+      asset.width ?? null,
+      asset.height ?? null,
+      asset.durationMs ?? null,
+      asset.aspectRatio ?? null,
       completed,
     ],
   );

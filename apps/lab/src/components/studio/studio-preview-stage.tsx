@@ -7,12 +7,13 @@ import { VideoPlayer } from "@/components/video-player";
 import { cn } from "cn";
 import { STUDIO_COPY, STUDIO_FRAME_CLASSES, STUDIO_PREVIEW_SIZES } from "./constants";
 import { StudioAudioWave } from "./studio-audio-wave";
+import { StudioPreviewEmpty } from "./studio-preview-empty";
 import { StudioPreviewPlayback } from "./studio-preview-playback";
 import type { StudioScopedProps } from "./types";
 
 export function StudioPreviewStage({
   studio,
-  studio: { active, aspect, durationLabel, isAudio, isVideo, mode, resolution, selectedModel },
+  studio: { active, aspect, isAudio, isVideo, mode, selectedModel, task, taskLabel },
 }: StudioScopedProps) {
   const frameClass = STUDIO_FRAME_CLASSES[aspect] ?? STUDIO_FRAME_CLASSES["16:9"];
 
@@ -34,35 +35,31 @@ export function StudioPreviewStage({
               className="absolute inset-0 size-full object-cover"
             />
           ) : null}
+          <div className="absolute inset-0 bg-linear-to-t from-black/65 via-transparent to-black/25" />
+
+          {isAudio ? (
+            <div className="absolute inset-0 flex items-center justify-center px-8 sm:px-12">
+              <StudioAudioWave className="w-full max-w-140 opacity-80" />
+            </div>
+          ) : null}
+
+          <div className="absolute left-3 top-3 flex items-center gap-1.5">
+            <MediaKindBadge kind={active.kind} label={selectedModel.displayName} />
+          </div>
+
+          <button
+            type="button"
+            aria-label={STUDIO_COPY.preview.play}
+            className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/35 text-white/90 backdrop-blur-md transition-colors hover:bg-black/55"
+          >
+            {isVideo || isAudio ? <Play className="ml-0.5 size-4 fill-current" /> : <Maximize className="size-4" />}
+          </button>
+
+          <StudioPreviewPlayback studio={studio} />
         </>
-      ) : null}
-      <div className="absolute inset-0 bg-linear-to-t from-black/65 via-transparent to-black/25" />
-
-      {isAudio ? (
-        <div className="absolute inset-0 flex items-center justify-center px-8 sm:px-12">
-          <StudioAudioWave className="w-full max-w-140 opacity-80" />
-        </div>
-      ) : null}
-
-      <div className="absolute left-3 top-3 flex items-center gap-1.5">
-        <MediaKindBadge kind={active?.kind ?? mode} label={selectedModel.displayName} />
-      </div>
-
-      <div className="absolute right-3 top-3 flex items-center gap-1.5">
-        <span className="rounded-md border border-white/15 bg-black/40 px-1.5 py-1 font-mono text-xs text-white/65 backdrop-blur-md">
-          {isVideo || isAudio ? `${durationLabel} · ${resolution}` : resolution}
-        </span>
-      </div>
-
-      <button
-        type="button"
-        aria-label={STUDIO_COPY.preview.play}
-        className="absolute left-1/2 top-1/2 grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/35 text-white/90 backdrop-blur-md transition-colors hover:bg-black/55"
-      >
-        {isVideo || isAudio ? <Play className="ml-0.5 size-4 fill-current" /> : <Maximize className="size-4" />}
-      </button>
-
-      <StudioPreviewPlayback studio={studio} />
+      ) : (
+        <StudioPreviewEmpty mode={mode} task={task} taskLabel={taskLabel} />
+      )}
     </div>
   );
 }

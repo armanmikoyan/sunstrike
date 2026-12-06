@@ -7,6 +7,14 @@ export interface ProviderSyncTarget {
   active: boolean;
 }
 
+/** One provider input field, such as a first frame or source video. */
+export interface ProviderInputSlot {
+  role: string;
+  kind: string;
+  min: number;
+  max: number;
+}
+
 /** Upstream capabilities as reported; the catalog keeps only values it recognises. */
 export interface ProviderCapabilities {
   modes: string[];
@@ -15,6 +23,8 @@ export interface ProviderCapabilities {
   durationsSeconds: number[];
   aspectRatios: string[];
   audio: boolean;
+  tasks: string[];
+  inputSlots: ProviderInputSlot[];
 }
 
 export interface ProviderCost {

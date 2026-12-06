@@ -24,6 +24,16 @@ export const RUNWARE_MODES: Readonly<Record<string, string>> = {
   "image-to-image": "image",
 };
 
+/** Provider task tags translated to the catalog's canonical variants. */
+export const RUNWARE_TASKS: Readonly<Record<string, string>> = {
+  "text-to-video": "text_to_video",
+  "image-to-video": "image_to_video",
+  "video-to-video": "video_to_video",
+  "audio-to-video": "audio_to_video",
+  "text-to-image": "text_to_image",
+  "image-to-image": "image_to_image",
+};
+
 export const RUNWARE_COST_UNITS: Readonly<Record<string, string>> = {
   durationSecond: "per_second",
   output: "per_image",

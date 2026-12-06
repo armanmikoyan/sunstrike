@@ -7,10 +7,12 @@ import {
   RUNWARE_LIVE_STATUS,
   RUNWARE_MODES,
   RUNWARE_PRESET_TITLE,
+  RUNWARE_TASKS,
 } from "./constants";
 import type {
   RunwareCapabilities,
   RunwareCost,
+  RunwareInputSlot,
   RunwareModelSchema,
   RunwareModelUpdate,
   RunwareProperty,
@@ -52,20 +54,94 @@ export function inputKinds(names: readonly string[]): string[] {
   return RUNWARE_INPUT_KINDS.filter(([, pattern]) => names.some((name) => pattern.test(name))).map(([kind]) => kind);
 }
 
+function slotMax(property: RunwareProperty, fallback = 1): number {
+  return Number.isInteger(property.maxItems) && (property.maxItems as number) > 0
+    ? (property.maxItems as number)
+    : fallback;
+}
+
+/**
+ * Turn a model's `inputs` schema into the files the studio asks for: `frameImages`
+ * (one image, or first and last), reference images/videos, and reference audio.
+ */
+export function inputSlots(properties: Record<string, RunwareProperty>): RunwareInputSlot[] {
+  const slots: RunwareInputSlot[] = [];
+  const frames = properties.frameImages;
+
+  if (frames) {
+    slots.push({ role: "first_frame", kind: "image", min: 1, max: 1 });
+    if (slotMax(frames) >= 2) slots.push({ role: "last_frame", kind: "image", min: 0, max: 1 });
+  }
+
+  if (properties.referenceImages) {
+    slots.push({ role: "reference_image", kind: "image", min: 1, max: slotMax(properties.referenceImages) });
+  }
+
+  if (properties.video) {
+    slots.push({ role: "source_video", kind: "video", min: 1, max: 1 });
+  }
+
+  if (properties.referenceVideos) {
+    slots.push({ role: "reference_video", kind: "video", min: 1, max: slotMax(properties.referenceVideos) });
+  }
+
+  if (properties.referenceAudios) {
+    slots.push({ role: "reference_audio", kind: "audio", min: 1, max: slotMax(properties.referenceAudios) });
+  } else if (properties.audio) {
+    slots.push({ role: "reference_audio", kind: "audio", min: 1, max: 1 });
+  }
+
+  return slots;
+}
+
+/** Provider task tags plus the variants implied by the available slots. */
+export function taskVariants(
+  tags: readonly string[],
+  modes: readonly string[],
+  slots: readonly RunwareInputSlot[],
+): string[] {
+  const found = new Set<string>();
+
+  for (const tag of tags) {
+    const task = RUNWARE_TASKS[tag];
+
+    if (task) found.add(task);
+  }
+
+  const roles = new Set(slots.map((slot) => slot.role));
+
+  if (roles.has("first_frame") && roles.has("last_frame")) found.add("first_last_frame");
+  if (roles.has("reference_image")) found.add("reference_image");
+  if (roles.has("source_video")) found.add("video_to_video");
+  if (roles.has("reference_video")) found.add("motion_control");
+  if (roles.has("reference_audio")) found.add("audio_to_video");
+
+  if (found.size === 0) {
+    if (modes.includes("video")) found.add("text_to_video");
+    if (modes.includes("image")) found.add("text_to_image");
+  }
+
+  return [...found];
+}
+
 export function toCapabilities(schema: RunwareModelSchema): RunwareCapabilities {
   const task = schema.components.schemas.RequestBody.items;
   const properties = task.properties ?? {};
   const presets = sizePresets(task.allOf ?? []);
   const tags = schema.info["x-capabilities"];
   const resolutionEnum = properties.resolution?.enum?.filter((value): value is string => typeof value === "string");
+  const modes = unique(tags.flatMap((tag): string[] => (RUNWARE_MODES[tag] ? [RUNWARE_MODES[tag]] : [])));
+  const slots = inputSlots(properties.inputs?.properties ?? {});
 
   return {
-    modes: unique(tags.flatMap((tag): string[] => (RUNWARE_MODES[tag] ? [RUNWARE_MODES[tag]] : []))),
+    modes,
     inputs: inputKinds(Object.keys(properties.inputs?.properties ?? {})),
     resolutions: resolutionEnum?.length ? resolutionEnum : unique(presets.map((preset) => preset.resolution)),
     durationsSeconds: durationOptions(properties.duration),
     aspectRatios: unique(presets.map((preset) => preset.aspectRatio)),
     audio: tags.includes(RUNWARE_AUDIO_CAPABILITY),
+    tasks: taskVariants(tags, modes, slots),
+    inputSlots: slots,
   };
 }
 

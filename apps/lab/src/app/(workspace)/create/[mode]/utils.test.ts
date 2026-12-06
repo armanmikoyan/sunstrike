@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SiteAsset, SiteMediaSeed, SitePayload } from "@/components/site/types";
-import { isGenerationMode, studioReferencePoster, studioTakes } from "./utils";
+import { isGenerationMode, studioTakes } from "./utils";
 
 const VIDEO_ASSET: SiteAsset = {
   id: "video",
@@ -67,11 +67,5 @@ describe("create page utils", () => {
     expect(studioTakes("image", SITE).map((take) => take.id)).toEqual(["take-image"]);
     expect(studioTakes("audio", SITE)).toEqual([expect.objectContaining({ id: "take-audio", kind: "audio" })]);
     expect(studioTakes("video", EMPTY_SITE)).toEqual([]);
-  });
-
-  it("resolves the reference poster when its asset exists", () => {
-    expect(studioReferencePoster(SITE)).toBe(IMAGE_ASSET.url);
-    expect(studioReferencePoster(EMPTY_SITE)).toBeNull();
-    expect(studioReferencePoster({ ...SITE, assets: {} })).toBeNull();
   });
 });

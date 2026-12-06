@@ -1,20 +1,13 @@
 import { Link } from "@/components/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/ui/button";
-import { formatUSD } from "@/components/pricing/utils";
 import { cn } from "cn";
 import { STUDIO_COPY, STUDIO_LABELS } from "./constants";
-import type { GenerationMode, StudioHeaderProps } from "./types";
+import type { StudioHeaderProps } from "./types";
 
-const STUDIO_TABS: { mode: GenerationMode; href: string; label: string }[] = [
-  { mode: "image", href: "/create/image", label: STUDIO_COPY.header.image },
-  { mode: "video", href: "/create/video", label: STUDIO_COPY.header.video },
-  { mode: "audio", href: "/create/audio", label: STUDIO_COPY.header.audio },
-];
-
-export function StudioHeader({ mode, credits }: StudioHeaderProps) {
+export function StudioHeader({ mode, task = null, taskTabs = [], onTaskChange }: StudioHeaderProps) {
   return (
-    <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border px-3 sm:px-4">
+    <div className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
           asChild
@@ -26,40 +19,27 @@ export function StudioHeader({ mode, credits }: StudioHeaderProps) {
             <ArrowLeft className="size-3.5" />
           </Link>
         </Button>
-        <span className="h-4 w-px bg-border" />
-        <span className="shrink-0 whitespace-nowrap text-xs font-medium">{STUDIO_LABELS[mode]}</span>
-        <div className="ml-1 hidden items-center gap-0.5 rounded-lg border border-white/6 bg-surface-raised p-0.5 sm:flex">
-          {STUDIO_TABS.map((tab) => (
-            <Link
-              key={tab.mode}
-              href={tab.href}
-              aria-current={mode === tab.mode ? "page" : undefined}
-              className={cn(
-                "flex h-6 items-center rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none",
-                mode === tab.mode && "bg-white/8 text-foreground",
-              )}
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-1.5">
-        <span className="hidden rounded-md border border-white/7 px-2 py-1 text-xs text-muted-foreground md:block">
-          <span className="tabular-nums font-normal">{formatUSD(credits)}</span>
-        </span>
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="border-white/9 bg-surface-raised px-2.5 text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-        >
-          <Link href="/assets">
-            {STUDIO_COPY.header.library}
-            <ArrowUpRight className="size-3" />
-          </Link>
-        </Button>
+        <span className="hidden h-4 w-px bg-border sm:inline" />
+        <span className="hidden shrink-0 whitespace-nowrap text-xs font-medium sm:inline">{STUDIO_LABELS[mode]}</span>
+        {taskTabs.length > 0 ? (
+          <div className="ml-0.5 flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg border border-white/6 bg-surface-raised p-0.5 sm:ml-1">
+            {taskTabs.map((tab) => (
+              <button
+                key={tab.task}
+                type="button"
+                disabled={!tab.enabled}
+                aria-pressed={task === tab.task}
+                onClick={() => onTaskChange?.(tab.task)}
+                className={cn(
+                  "flex h-6 shrink-0 items-center rounded-md px-1.5 text-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-white/6 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted-foreground sm:px-2.5 sm:text-xs",
+                  task === tab.task && "bg-white/8 text-foreground",
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );

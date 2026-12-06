@@ -14,9 +14,3 @@ export function studioTakes(mode: GenerationMode, site: SitePayload): StudioTake
 
   return resolveMediaItems(mode === "video" ? studio?.videoTakes : studio?.imageTakes, site.assets);
 }
-
-export function studioReferencePoster(site: SitePayload): string | null {
-  const assetId = site.entries.studio?.referenceSamples?.subject;
-
-  return assetId ? (site.assets[assetId]?.url ?? null) : null;
-}

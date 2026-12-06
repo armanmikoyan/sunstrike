@@ -2,7 +2,7 @@ import type { UsageTransaction } from "@/components/billing/types";
 import type { MediaItem } from "@/components/media-card/types";
 import type { Notification } from "@/components/nav/types";
 import type { User } from "@/components/settings/types";
-import type { ModelOption, Offering, QuoteResponse, Template } from "@/components/studio/types";
+import type { ModelOption, Offering, QuoteResponse } from "@/components/studio/types";
 import { toModelOption } from "@/components/studio/utils";
 
 type Rules = Offering["price"]["rules"];
@@ -242,16 +242,6 @@ export const testNotifications: Notification[] = [
     type: "generation_failed",
     readAt: "2026-11-13T13:10:00.000Z",
     createdAt: "2026-11-13T13:03:00.000Z",
-  },
-];
-
-export const testTemplates: Template[] = [
-  {
-    id: "tpl_product_turntable",
-    sourceAssetId: "10000000-0000-4000-8000-000000000003",
-    name: "Product turntable",
-    customizationOptions: { roles: ["product"] },
-    createdAt: "2026-10-02T09:00:00.000Z",
   },
 ];
 

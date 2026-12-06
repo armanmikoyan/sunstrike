@@ -14,7 +14,7 @@ export const LIMITS = {
   promptLength: 4000,
   modelIdLength: 200,
   settingLength: 40,
-  inputs: 8,
+  inputs: 16,
   roleLength: 40,
 } as const;
 

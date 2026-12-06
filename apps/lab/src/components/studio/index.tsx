@@ -6,7 +6,7 @@ import { StudioUnavailable } from "./studio-unavailable";
 import { StudioWorkspace } from "./studio-workspace";
 import type { StudioProps } from "./types";
 
-export function Studio({ initialMode, models = [], takes, templates, balance, referencePoster }: StudioProps) {
+export function Studio({ initialMode, models = [], takes, assets, balance }: StudioProps) {
   const { activeModels, selectedModel } = useSelectedModel(initialMode, models);
 
   if (!selectedModel) {
@@ -26,9 +26,8 @@ export function Studio({ initialMode, models = [], takes, templates, balance, re
         models={activeModels}
         selectedModel={selectedModel}
         takes={takes}
-        templates={templates}
+        assets={assets}
         balance={balance}
-        referencePoster={referencePoster}
       />
     </>
   );

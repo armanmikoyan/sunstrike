@@ -1,3 +1,4 @@
+import type { GenerationTask } from "@/modules/catalog";
 import type { OutputFile } from "@/modules/media";
 
 /** An input the provider can fetch now, with the part it plays, such as `subject`. */
@@ -19,6 +20,7 @@ export interface ProviderJob {
     aspectRatio: string;
     durationSeconds: number | null;
     audio: boolean;
+    task: GenerationTask | null;
   };
   inputs: ProviderInput[];
 }

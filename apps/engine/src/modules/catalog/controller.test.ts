@@ -33,6 +33,8 @@ const sampleModel: CatalogModel = {
     durationsSeconds: [4, 5, 6, 8, 12],
     aspectRatios: ["16:9", "9:16", "1:1"],
     audio: true,
+    tasks: [],
+    inputSlots: [],
   },
   active: true,
   updatedAt: "2026-11-24T12:00:00.000Z",

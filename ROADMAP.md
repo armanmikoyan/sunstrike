@@ -12,20 +12,12 @@ watch → keep** — before quality, hardening and polish.
 One ticket at a time, top to bottom. Each says which app owns it, why it is next,
 what "done" means, and what it waits on.
 
-## P1 — Generate from the studio (lab)
+## Done
 
-The studio's Generate button is a prototype stub: it opens
-`StudioQueueDialog` and creates nothing. Until it calls the engine, no part of
-the workflow can be exercised from the product.
-
-- **Scope.** A `components/studio/actions.ts` server action that `engineSend`s
-  `POST /api/v1/generations` with a client-stable `Idempotency-Key`, `kind`,
-  `prompt`, `modelId`, `settings` and empty `inputs`. Replace the fake queue
-  dialog with the real accepted state: reserved price, a link to the library,
-  and a 402 path that points at top-ups. Keep the optimistic queued state.
-- **Done when.** Pressing Generate creates a job (202), shows the held price, and
-  the dev worker's fake provider drops a placeholder asset into `/assets`.
-- **Depends on.** Nothing. Text-to-media only; references come in P5.
+- **P1 — Generate from the studio (lab).** The Generate button now submits
+  `POST /api/v1/generations` through `components/studio/actions.ts` with a
+  stable `Idempotency-Key`, and the dialog shows the real accepted, funds,
+  sign-in and error states. Text-to-media only; references are P5.
 
 ## P2 — Runware generation provider (engine)
 

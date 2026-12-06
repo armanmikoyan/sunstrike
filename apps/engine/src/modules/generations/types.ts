@@ -1,4 +1,4 @@
-import type { GenerationMode } from "@/modules/catalog";
+import type { GenerationMode, GenerationTask } from "@/modules/catalog";
 import type { AssetView } from "@/modules/media";
 import type { Quote } from "@/modules/pricing";
 import type { GENERATION_KINDS, GENERATION_STATUS } from "./constants";
@@ -21,6 +21,7 @@ export interface GenerationSettings {
   aspectRatio: string;
   durationSeconds: number | null;
   audio: boolean;
+  task: GenerationTask | null;
 }
 
 export interface CreateGenerationRequest {
