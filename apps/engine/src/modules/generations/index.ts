@@ -9,5 +9,5 @@ export const generations = {
   runWorker,
 };
 
-export type { GenerationProvider, ProviderJob, ProviderResult } from "./providers/types";
+export type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";
 export type { GenerationFinished, GenerationStatus, GenerationView } from "./types";

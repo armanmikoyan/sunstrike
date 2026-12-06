@@ -1,4 +1,5 @@
 import type { GenerationMode } from "@/modules/catalog";
+import type { AssetView } from "@/modules/media";
 import type { Quote } from "@/modules/pricing";
 import type { GENERATION_KINDS, GENERATION_STATUS } from "./constants";
 
@@ -82,6 +83,11 @@ export interface Outcome {
   outputAssetId: string | null;
 }
 
+/** A generation input as the API returns it, with a URL while the asset is ready. */
+export interface GenerationInputView extends GenerationInput {
+  url: string | null;
+}
+
 /** A generation as the API returns it; the price is the accepted quote, never recalculated. */
 export interface GenerationView {
   id: string;
@@ -90,10 +96,11 @@ export interface GenerationView {
   prompt: string | null;
   modelId: string;
   settings: GenerationSettings;
-  inputs: GenerationInput[];
+  inputs: GenerationInputView[];
   templateId: string | null;
   priceMicros: number;
   currency: Quote["currency"];
+  output: AssetView | null;
   outputAssetId: string | null;
   failureCode: string | null;
   createdAt: string;

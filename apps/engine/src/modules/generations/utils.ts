@@ -1,8 +1,9 @@
 import { catalog } from "@/modules/catalog";
+import type { AssetView } from "@/modules/media";
 import type { ParseResult } from "@/shared/types";
 import { isNonEmptyText, isOneOf, isRecord, isUuid, parseFailure, toIsoString } from "@/shared/utils";
 import { GENERATION_ERRORS, GENERATION_KINDS, LIMITS, QUEUE } from "./constants";
-import type { ProviderJob } from "./providers/types";
+import type { ProviderInput, ProviderJob } from "./providers/types";
 import type {
   CreateGenerationRequest,
   Generation,
@@ -118,7 +119,7 @@ export function mapGenerationRow(row: GenerationRow): Generation {
   };
 }
 
-export function toGenerationView(generation: Generation): GenerationView {
+export function toGenerationView(generation: Generation, assets: ReadonlyMap<string, AssetView>): GenerationView {
   return {
     id: generation.id,
     kind: generation.kind,
@@ -126,10 +127,11 @@ export function toGenerationView(generation: Generation): GenerationView {
     prompt: generation.prompt,
     modelId: generation.modelId,
     settings: generation.settings,
-    inputs: generation.inputs,
+    inputs: generation.inputs.map((input) => ({ ...input, url: assets.get(input.assetId)?.url ?? null })),
     templateId: generation.templateId,
     priceMicros: generation.quote.totalMicros,
     currency: generation.quote.currency,
+    output: generation.outputAssetId ? (assets.get(generation.outputAssetId) ?? null) : null,
     outputAssetId: generation.outputAssetId,
     failureCode: generation.failureCode,
     createdAt: generation.createdAt,
@@ -137,13 +139,14 @@ export function toGenerationView(generation: Generation): GenerationView {
   };
 }
 
-export function toProviderJob(generation: Generation): ProviderJob {
+export function toProviderJob(generation: Generation, providerModelKey: string, inputs: ProviderInput[]): ProviderJob {
   return {
     generationId: generation.id,
     modelId: generation.modelId,
+    providerModelKey,
     prompt: generation.prompt,
     settings: generation.settings,
-    inputs: generation.inputs,
+    inputs,
   };
 }
 

@@ -155,6 +155,17 @@ export async function registerOutput(ownerUserId: string, file: OutputFile): Pro
   return toAssetView(asset);
 }
 
+/** A user's ready assets among `assetIds`, such as a generation's inputs and output, each with a URL. */
+export async function getOwnedAssets(ownerUserId: string, assetIds: string[]): Promise<AssetView[]> {
+  const ids = [...new Set(assetIds)].filter(isUuid);
+
+  if (ids.length === 0) return [];
+
+  const assets = await repository.findOwnedReady(ownerUserId, ids);
+
+  return Promise.all(assets.map((asset) => signedView(asset)));
+}
+
 /** Ready shared assets, such as template sources and seeded site media, each with a signed URL. */
 export async function getSharedAssets(assetIds: string[], ttlSeconds = DOWNLOAD_URL_TTL_SECONDS): Promise<AssetView[]> {
   const ids = [...new Set(assetIds)].filter(isUuid);

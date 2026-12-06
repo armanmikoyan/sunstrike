@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { publish, subscribe } from "@/infra/events";
 import { logger } from "@/infra/logger";
 import { billing } from "@/modules/billing";
-import { type MediaKind, media, type OutputFile } from "@/modules/media";
+import { catalog } from "@/modules/catalog";
+import { type AssetView, type MediaKind, media, type OutputFile } from "@/modules/media";
 import { pricing } from "@/modules/pricing";
 import { templates } from "@/modules/templates";
 import type { PageQuery } from "@/shared/types";
 import { conflict, notFound, toPage, unprocessable } from "@/shared/utils";
-import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE } from "./constants";
-import type { GenerationProvider, ProviderResult } from "./providers/types";
+import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE, TEMPLATE_SOURCE_ROLE } from "./constants";
+import type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";
 import * as repository from "./repository";
 import type {
   CreateGenerationRequest,
@@ -27,6 +28,33 @@ async function inputKinds(userId: string, inputs: GenerationInput[]): Promise<Me
   if (assets.some((asset) => asset.status !== "ready")) throw unprocessable(GENERATION_ERRORS.inputNotReady);
 
   return assets.map((asset) => asset.kind);
+}
+
+/** Signed assets for these generations, keyed by id, fetched in one batch. */
+async function assetsFor(generations: Generation[]): Promise<Map<string, AssetView>> {
+  const ids = new Set<string>();
+
+  for (const generation of generations) {
+    for (const input of generation.inputs) ids.add(input.assetId);
+    if (generation.outputAssetId) ids.add(generation.outputAssetId);
+  }
+
+  const ownerId = generations[0]?.userId;
+  const assets = ownerId && ids.size > 0 ? await media.getOwnedAssets(ownerId, [...ids]) : [];
+
+  return new Map(assets.map((asset) => [asset.id, asset]));
+}
+
+async function toView(generation: Generation): Promise<GenerationView> {
+  return toGenerationView(generation, await assetsFor([generation]));
+}
+
+async function toViews(generations: Generation[]): Promise<GenerationView[]> {
+  if (generations.length === 0) return [];
+
+  const assets = await assetsFor(generations);
+
+  return generations.map((generation) => toGenerationView(generation, assets));
 }
 
 /** Hold the quoted price, then make the job due; a failed hold removes the unpaid job. */
@@ -62,7 +90,7 @@ export async function createGeneration(
 ): Promise<GenerationView> {
   const existing = await repository.findByIdempotencyKey(userId, idempotencyKey);
 
-  if (existing) return toGenerationView(await admit(existing));
+  if (existing) return toView(await admit(existing));
 
   const kinds = await inputKinds(userId, request.inputs);
 
@@ -92,13 +120,13 @@ export async function createGeneration(
 
   if (!created) throw conflict(GENERATION_ERRORS.retry);
 
-  return toGenerationView(await admit(created));
+  return toView(await admit(created));
 }
 
 export async function listGenerations(userId: string, query: PageQuery): Promise<GenerationPage> {
   const page = toPage(await repository.listForUser(userId, query.limit + 1, query.cursor), query.limit);
 
-  return { generations: page.items.map(toGenerationView), nextCursor: page.nextCursor };
+  return { generations: await toViews(page.items), nextCursor: page.nextCursor };
 }
 
 /** One of the user's generations; another user's is reported as not found. */
@@ -107,7 +135,7 @@ export async function getGeneration(userId: string, generationId: string): Promi
 
   if (!generation) throw notFound(GENERATION_ERRORS.notFound);
 
-  return toGenerationView(generation);
+  return toView(generation);
 }
 
 function announce(generation: Generation, status: TerminalStatus): void {
@@ -142,9 +170,48 @@ async function fail(job: Generation, failureCode: string): Promise<void> {
   announce(done, "failed");
 }
 
+type PreparedJob = { ok: true; job: ProviderJob } | { ok: false; code: string };
+
+/**
+ * Resolve what a provider needs from what we stored: the model's provider key
+ * and a fetchable URL for every input, including a template's source for an edit.
+ */
+async function prepareJob(generation: Generation): Promise<PreparedJob> {
+  const model = await catalog.getModel(generation.modelId, true);
+
+  const owned = await media.getOwnedAssets(
+    generation.userId,
+    generation.inputs.map((input) => input.assetId),
+  );
+  const byId = new Map(owned.map((asset) => [asset.id, asset]));
+  const inputs: ProviderInput[] = [];
+
+  for (const input of generation.inputs) {
+    const asset = byId.get(input.assetId);
+
+    if (!asset?.url) return { ok: false, code: FAILURE_CODES.inputMissing };
+
+    inputs.push({ assetId: input.assetId, role: input.role, url: asset.url });
+  }
+
+  if (generation.kind === "edit" && generation.templateId) {
+    const template = await templates.getTemplate(generation.templateId);
+
+    if (!template.source.url) return { ok: false, code: FAILURE_CODES.templateMissing };
+
+    inputs.push({ assetId: template.source.id, role: TEMPLATE_SOURCE_ROLE, url: template.source.url });
+  }
+
+  return { ok: true, job: toProviderJob(generation, model.providerModelKey, inputs) };
+}
+
 async function render(provider: GenerationProvider, job: Generation): Promise<ProviderResult> {
+  const prepared = await prepareJob(job);
+
+  if (!prepared.ok) return { ok: false, code: prepared.code, retryable: false };
+
   try {
-    return await provider.run(toProviderJob(job));
+    return await provider.run(prepared.job);
   } catch (error) {
     logger.warn({ err: error, generationId: job.id, provider: provider.name }, "Provider run failed");
 

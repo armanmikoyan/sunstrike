@@ -15,13 +15,15 @@ const repositoryMock = vi.hoisted(() => ({
   finish: vi.fn(),
 }));
 const billingMock = vi.hoisted(() => ({ reserve: vi.fn(), capture: vi.fn(), release: vi.fn() }));
-const mediaMock = vi.hoisted(() => ({ getAsset: vi.fn(), registerOutput: vi.fn() }));
+const catalogMock = vi.hoisted(() => ({ getModel: vi.fn() }));
+const mediaMock = vi.hoisted(() => ({ getAsset: vi.fn(), getOwnedAssets: vi.fn(), registerOutput: vi.fn() }));
 const pricingMock = vi.hoisted(() => ({ calculateQuote: vi.fn() }));
 const templatesMock = vi.hoisted(() => ({ getTemplate: vi.fn() }));
 const eventsMock = vi.hoisted(() => ({ publish: vi.fn(), subscribe: vi.fn() }));
 
 vi.mock("./repository", () => repositoryMock);
 vi.mock("@/modules/billing", () => ({ billing: billingMock }));
+vi.mock("@/modules/catalog", () => ({ catalog: catalogMock }));
 vi.mock("@/modules/media", () => ({ media: mediaMock }));
 vi.mock("@/modules/pricing", () => ({ pricing: pricingMock }));
 vi.mock("@/modules/templates", () => ({ templates: templatesMock }));
@@ -83,6 +85,8 @@ describe("generation service", () => {
     repositoryMock.insert.mockResolvedValue(pending);
     repositoryMock.markDue.mockResolvedValue(due);
     mediaMock.getAsset.mockResolvedValue({ id: ASSET, kind: "image", status: "ready" });
+    mediaMock.getOwnedAssets.mockResolvedValue([{ id: ASSET, url: "https://cdn.test/asset" }]);
+    catalogMock.getModel.mockResolvedValue({ id: MODEL, providerModelKey: "runware:kling" });
     pricingMock.calculateQuote.mockResolvedValue(quote);
   });
 

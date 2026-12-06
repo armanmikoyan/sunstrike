@@ -68,6 +68,18 @@ export async function listForOwner(ownerUserId: string, limit: number, afterId: 
   return rows.map(mapAssetRow);
 }
 
+/** A user's ready assets among `ids`, such as a generation's inputs and output. */
+export async function findOwnedReady(ownerUserId: string, ids: string[]): Promise<MediaAsset[]> {
+  const rows = await query<AssetRow>(
+    `select ${columns}
+     from media_assets
+     where owner_user_id = $1 and id = any($2::uuid[]) and completed_at is not null`,
+    [ownerUserId, ids],
+  );
+
+  return rows.map(mapAssetRow);
+}
+
 /** Shared assets (no owner) whose upload has been checked. */
 export async function findSharedReady(ids: string[]): Promise<MediaAsset[]> {
   const rows = await query<AssetRow>(

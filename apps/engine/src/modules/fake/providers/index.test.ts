@@ -5,6 +5,7 @@ import { fakeProvider } from "./index";
 const job: ProviderJob = {
   generationId: "99999999-9999-4999-8999-999999999999",
   modelId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+  providerModelKey: "vendor:model@1",
   prompt: "a lighthouse",
   settings: { mode: "image", resolution: "1024", aspectRatio: "1:1", durationSeconds: null, audio: false },
   inputs: [],

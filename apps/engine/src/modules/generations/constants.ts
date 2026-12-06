@@ -29,7 +29,12 @@ export const QUEUE = {
 export const FAILURE_CODES = {
   providerError: "provider_error",
   attemptsExhausted: "attempts_exhausted",
+  inputMissing: "input_missing",
+  templateMissing: "template_missing",
 } as const;
+
+/** The role a template's source asset takes when an edit job is handed to a provider. */
+export const TEMPLATE_SOURCE_ROLE = "source";
 
 export const GENERATION_EVENTS = { finished: "generation.finished" } as const;
 

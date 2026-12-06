@@ -4,6 +4,7 @@ import * as service from "./service";
 /** Media assets: signed uploads checked on completion, and signed reads scoped to the owner. */
 export const media = {
   getAsset: service.getAsset,
+  getOwnedAssets: service.getOwnedAssets,
   getSharedAssets: service.getSharedAssets,
   registerOutput: service.registerOutput,
   runUploadSweeper: service.runUploadSweeper,
