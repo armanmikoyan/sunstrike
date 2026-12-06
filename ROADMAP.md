@@ -3,202 +3,182 @@
 The product design is in [`architecture.excalidraw`](./architecture.excalidraw);
 the system and rules are in [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
-## Lab
+Done already lives there: auth, catalog, pricing, offerings, media, site,
+templates, billing ledger, generations API, worker queue, notifications, and the
+full lab shell. This file is the remaining work, ordered so each ticket moves a
+user closer to one complete workflow — **sign in → fund → configure → generate →
+watch → keep** — before quality, hardening and polish.
 
-### Done
+One ticket at a time, top to bottom. Each says which app owns it, why it is next,
+what "done" means, and what it waits on.
 
-- Every route, shell and page: studio, explore, assets, favorites, pricing,
-  settings and legal.
-- Design tokens, primitives in `src/ui`, motion primitives and shared control
-  sizing.
-- **Auth UI.** Google and GitHub sign-in plus email OTP: six auto-submitting
-  boxes, an optimistic resend with three sends before a 30s wait, the server's
-  own wait and the project email cap shown as copy instead of a fake clock, a
-  blinking caret and a reduced-motion path. Session refresh, a session-aware
-  account menu with the provider avatar, and the `/settings` gate.
-- **Studio on Offerings.** The studio and home composer list models the page
-  reads from the engine's offerings and default to the first in catalog order;
-  the studio shows the price from `/api/pricing/quote` for the current
-  settings.
-- **Pricing page on Offerings.** Model rates, vendor logos, volume tiers, the
-  per-clip example and the top-up estimate come from the offerings the page
-  reads; the engine prices the example clip. Only the top-up packs are still
-  copy.
-- **Server-side data.** `src/lib/engine` is the only engine client; pages and
-  layouts fetch directly, writes are server actions, and `proxy.ts` is the one
-  place a session refreshes. Assets, billing, settings and
-  notifications read engine rows; `src/mocks` is gone.
+## P1 — Generate from the studio (lab)
 
-### Next
+The studio's Generate button is a prototype stub: it opens
+`StudioQueueDialog` and creates nothing. Until it calls the engine, no part of
+the workflow can be exercised from the product.
 
-- **Draft resume.** A signed-out generate resumes its draft after sign-in.
-- **E2E against an engine.** Pages read the engine on the server, so browser
-  route stubs no longer reach them; e2e needs a seeded engine.
-- **End-to-end.** Sign in, upload, quote, generate, notify, history and top up,
-  plus the failure path and a worker restart.
+- **Scope.** A `components/studio/actions.ts` server action that `engineSend`s
+  `POST /api/v1/generations` with a client-stable `Idempotency-Key`, `kind`,
+  `prompt`, `modelId`, `settings` and empty `inputs`. Replace the fake queue
+  dialog with the real accepted state: reserved price, a link to the library,
+  and a 402 path that points at top-ups. Keep the optimistic queued state.
+- **Done when.** Pressing Generate creates a job (202), shows the held price, and
+  the dev worker's fake provider drops a placeholder asset into `/assets`.
+- **Depends on.** Nothing. Text-to-media only; references come in P5.
 
-## Engine
+## P2 — Runware generation provider (engine)
 
-### Done
+The worker hard-wires the fake provider, so every job renders a placeholder.
+The job is already provider-ready (`ProviderJob` carries the model key and
+signed input URLs), so this is a drop-in adapter.
 
-- Express app, middleware, error handling, health route and module routers as
-  stubs.
-- Configuration through `infra/config`; the build passes with and
-  without env.
-- Database migrations: one baseline SQL file, a `schema_migrations` ledger and
-  the `db:migrate` script.
-- Auth schema: `users` migration with RLS scoped to `auth.uid()`.
-- Auth and users: bearer verification, lazy provisioning, `GET /api/v1/users/me`
-  and a sticky provider avatar — stored by the first identity that offers one,
-  never swapped by a later provider.
-- Auth API: email OTP, session, refresh, sign-out and Google and GitHub OAuth on
-  the auth module; Supabase stays in `infra/supabase`. Email templates
-  send `{{ .Token }}` at a 6-digit OTP length, matching the login boxes.
-- Catalog: `generation_models` migration with 9 seeded models,
-  `GET /api/v1/catalog` and `GET /api/v1/catalog/:id` (with `?mode=video|image`),
-  shared capability validation, and abstract `CatalogProviderAdapter` sync.
-- Runware catalog: 5 video and 4 image Runware models keyed by AIR id, with
-  their vendor and its logo. The Runware adapter reads availability through
-  the authenticated model search, and capabilities, upstream cost and vendor
-  from each model's published schema; `catalog:sync` runs it once and keeps the
-  catalog's name, summary and order. Prices are the lowest Runware rate plus
-  50%, with Runware's resolution and audio steps as multipliers.
-- Pricing: `model_prices` migration seeded for the 9 models (per-second video,
-  per-image stills, image volume tiers), `pricing_rules` for tiers, resolution
-  and audio multipliers and a percentage discount; `pricing.listRates(models)`
-  for Offerings and `GET /api/v1/pricing/quote`, which calculates a price for
-  model and settings from the query string, validated through Catalog and never
-  stored, with no upstream costs exposed. Rates carry price fields only; model
-  details stay with Catalog.
-- Offerings: `GET /api/v1/offerings` (with `?mode=video|image`) pairs active
-  catalog models with their selling price, in catalog order, and leaves out a
-  model without an active price. The source for the studio pickers and the
-  pricing page.
-- Media: `media_assets` migration, stored in two private Cloudflare R2 buckets
-  (static for shared files, media for uploads and outputs) through the S3 API.
-  `POST /api/v1/media/uploads` checks the declared type and size and signs a
-  15-minute `PutObject` bound to that exact type and size, at a server-picked
-  path; `POST /api/v1/media/{id}/complete` checks the stored object's real
-  type and size, removing a mismatch; `GET /api/v1/media/{id}` returns the
-  asset with a five-minute signed URL, and a foreign id returns 404. The worker
-  sweeps uploads that were signed but never completed. Shared rows also store
-  measured dimensions and canonical `aspect_ratio`. R2 keys stay server-side.
-- Site: `site_entries (key, data, updated_at)` migration for seeded static
-  site config (nav, sidebar, footer, hero wall, mosaics, login hero).
-  `GET /api/v1/site` (with optional `?keys=…`) and `GET /api/v1/site/{key}`
-  return seeded entries with every nested `assetId` hydrated in one batch
-  through `media.getSharedAssets` (6-day signed URLs plus dimensions and
-  `aspectRatio`).
-- Templates: `templates` migration (a shared source asset, customisation
-  options for input roles, resolutions, clip lengths and aspect ratios, and an
-  `active` flag). `GET /api/v1/templates` pages active templates newest first
-  (`?limit=` up to 50, `?cursor=` from `nextCursor`) and `GET
-  /api/v1/templates/{id}` returns one; each carries its source with a
-  five-minute signed URL, signed in one batch through
-  `media.getSharedAssets`, and one whose source is not ready is left out. No
-  templates are seeded yet, so the list is empty.
-- Billing: append-only `transactions` ledger in micros. `GET /api/v1/billing`
-  derives available and reserved; `billing.reserve` holds an exact amount under
-  a per-user lock (402 when short), and `capture` / `release` settle it once.
-- Generations: `generations` migration holding the accepted quote snapshot.
-  `POST /api/v1/generations` (202, `Idempotency-Key` required) validates
-  inputs, template and settings, quotes, holds the price and queues;
-  `GET /api/v1/generations` pages the user's history and
-  `GET /api/v1/generations/{id}` reads one, a foreign id returning 404.
-- Worker: the generations table is the queue, with leases, reclaim of expired
-  leases, three attempts and retry delays. `media.registerOutput` stores the
-  output; success captures, failure releases. `worker` runs the loop with the
-  provider it is given and stops cleanly on a signal.
-- Fake module (temporary, not mounted in production): a provider that returns
-  a placeholder image after 3s and fails when the prompt contains `[fail]`;
-  `POST /api/v1/fake/top-ups` with `{ amountMicros }` credits through
-  `billing.topUp` without a payment; `POST /api/v1/fake/jobs/run` runs the
-  next due job without the worker.
-- Notifications: `notifications` migration; one row per job and outcome from
-  `generation.finished`, `GET /api/v1/notifications` (paged) and
-  `PATCH /api/v1/notifications/{id}` with `{ "read": true }`.
+- **Scope.** `generations/providers/runware/` implementing `GenerationProvider`:
+  map settings to `imageInference`/`videoInference`, submit to Runware, poll the
+  `taskUUID` for video, download the result and return `OutputFile`; map errors
+  and timeouts to retryable vs terminal. Select the provider at the composition
+  root (`worker.ts`) by env, keeping fake for dev.
+- **Done when.** A queued job for a catalog model renders real media that lands
+  in `/assets`; a provider failure refunds and notifies.
+- **Depends on.** P1 to trigger jobs from the UI (testable via the API before).
 
-### Blocked
+## P3 — Generation status and output (lab, engine)
 
-- **Email rate limits.** Supabase owns the mailer and its limits do not fit the
-  login: the built-in provider allows 2 emails per hour for the whole project,
-  and the default 60s per-address window blocks the three-send burst. Needs
-  custom SMTP or a Send Email hook, **Rate limit for sending emails** at 30 or
-  more, and **Minimum interval per user** at 0–1s. Until then the later sends of
-  a burst return 429, and the login shows the server's countdown or the
-  email-limit copy.
+A user who generates cannot see that a job is queued, running or done, or open
+its result. The API already returns status and signed output/input URLs.
 
-### Next
+- **Scope.** A "Recent generations" surface (nav + library section) that reads
+  `GET /api/v1/generations`, polls while any is non-terminal, and opens the
+  signed output inline. Surface failures with their code and refund state.
+- **Done when.** Queued → running → succeeded/failed is visible without a
+  reload, and the output plays from the generation itself.
+- **Depends on.** P1 (jobs), P2 (real output).
 
-#### Foundation
+## P4 — Top-ups (engine, lab)
 
-- **Fixtures.** Migrations build from empty; one fixture row per table.
+Balances can only be funded by the dev-only fake module. Without this a real
+user cannot generate.
 
-#### Catalog and media
-
-- **Static custom domain (before launch).** The `static` bucket is served from
-  its development `r2.dev` URL. Connect a custom domain, then point
-  `R2_STATIC_PUBLIC_URL` (engine) and `STATIC_ASSETS_HOST` (lab) at it.
-- **Scheduled sync.** Run the catalog sync as a worker job on a schedule, keep
-  an admin's disable separate from upstream availability so a sync never
-  re-enables it, and flag a synced cost that rises above the selling price.
-- **Template sources.** Upload curated source clips as shared assets and add
-  their templates; until then the template list is empty.
-- **Studio templates.** The studio's template picker reads
-  `GET /api/v1/templates` through a lab route instead of the mock list.
-- **Pending upload cleanup.** A worker job removes assets still pending after
-  the two-hour upload window, with any partial object.
-
-#### Pricing
-
-- **Price admin.** Set a model's price and rules with a margin guard against
-  the synced upstream cost.
-- **Template pricing.** A template's customisation options change the quote
-  once the templates module exists; today `templateId` is only echoed.
-
-#### Billing
-
-- **Top-ups.** `POST /api/v1/billing/top-ups` returns a Lemon Squeezy checkout URL
+- **Scope.** `POST /api/v1/billing/top-ups` returns a Lemon Squeezy checkout URL
   under an `Idempotency-Key`; a verified webhook credits once through
-  `billing.topUp` with the order id. Until then, dev balances come from the
-  fake top-up.
-- **History.** `GET /api/v1/billing/transactions` pages every balance change, newest
-  first.
-- **Payment method and receipts.** Card and invoices come from the Lemon
-  Squeezy portal; auto top-up crosses once per threshold.
+  `billing.topUp` with the order id. Wire the pricing/studio top-up buttons to
+  it.
+- **Done when.** Paying from the UI credits the balance exactly once and the
+  user can generate.
+- **Depends on.** Nothing; completes the money leg next to P1–P3.
 
-#### Generations
+## P5 — Reference uploads (lab, engine)
 
-- **Edit and personalise.** `kind = edit` applies template options through the
-  same queue and billing; today an edit only requires a template.
-- **Output and inputs in the reply.** A generation returns its output and
-  input assets with signed URLs, not only their ids.
+Attaching a reference only stores the filename; no asset is uploaded, so
+image-to-video and edit jobs cannot exist.
 
-#### Worker and notifications
+- **Scope.** Upload via the existing two-step media flow
+  (`POST /media/uploads` → `PUT` → `/complete`), keep the returned `assetId`,
+  and send it as generation `inputs` with a role. Pick from `/assets` too.
+- **Done when.** A reference attaches, uploads, and the generation carries it as
+  an input with a signed URL to the provider.
+- **Depends on.** P1.
 
-- **Runware provider.** A Runware adapter behind the same provider interface;
-  the worker uses the fake provider until then.
-- **Remove the fake module.** Once top-ups and the Runware provider land,
-  delete `modules/fake`, its mount in `app.ts` and its provider in `worker.ts`.
-- **Settlement recovery.** A sweep settles a terminal job whose capture or
-  release did not land, and removes a job left unpaid when its request died
-  between insert and hold.
-- **Unread count.** Notifications report how many are unread, and mark all
-  read in one call.
+## P6 — Settlement recovery (engine)
 
-#### Programmatic API
+A crash between a terminal write and its capture/release, or between insert and
+hold, leaves a hold stuck forever.
 
-- **Tokens.** Hashed keys owned by a users row; a key creates and reads a
-  generation; a revoked key gets 401.
-- **OpenAPI.** The file and a runnable example cover every route in the API
-  table.
+- **Scope.** A worker sweep that settles terminal jobs whose `settle:<id>` did
+  not land, and removes jobs left unpaid between insert and hold.
+- **Done when.** Re-running the sweep never double-charges, and a simulated
+  crash self-heals.
+- **Depends on.** Nothing.
 
-#### Hardening
+## P7 — Draft resume (lab)
 
-- **Catalog caching.** Add Redis cache-aside in `infra/cache` with TTL and
-  invalidation on catalog edits as an optimization pass.
-- **Performance.** p95 under 1s at target load, measured in CI.
-- **Authorisation.** Every route tested as owner, other user and anonymous;
-  foreign ids 404.
-- **Observability.** Request ids, queue depth, ack and completion latency,
-  settlement failures and webhook replays.
+A signed-out visitor who fills the studio loses the draft at sign-in.
+
+- **Scope.** Persist the draft client-side, resume it after auth, and continue to
+  P1's submit.
+- **Done when.** Fill → sign in → generate continues with the same prompt and
+  settings.
+- **Depends on.** P1.
+
+## P8 — Template picker, pricing and edits (lab, engine)
+
+Templates are seeded and served, but the studio picker is still a mock, the
+quote ignores `templateId`, and `kind=edit` only checks the template exists.
+
+- **Scope.** Read templates through the engine in the studio; apply a template's
+  customisation options to the quote; run an edit through the same queue,
+  billing and provider with the template source as an input.
+- **Done when.** Choosing a template reprices the estimate and an edit renders
+  from the template source.
+- **Depends on.** P2 (provider), P5 (inputs).
+
+## P9 — Price admin and margin guard (engine)
+
+Prices can only be set by SQL; a synced cost can rise above the selling price
+unnoticed.
+
+- **Scope.** Admin routes to set a model's price and rules, refusing a price
+  below the synced upstream cost (or requiring an explicit override).
+- **Done when.** An operator can price a model from the API and a below-cost
+  price is rejected.
+- **Depends on.** P10's availability split to be safe with sync.
+
+## P10 — Scheduled catalog sync and availability split (engine)
+
+The sync is manual and overwrites `active`, so a model we disabled comes back
+on, and a cost spike is silent.
+
+- **Scope.** Run the sync as a scheduled worker job; split "disabled by us" from
+  "available upstream"; flag a cost above the selling price.
+- **Done when.** A scheduled sync keeps a manual disable in place and reports
+  margin breaks.
+- **Depends on.** P9 (margin guard).
+
+## P11 — Notifications unread and mark-all (engine, lab)
+
+Only list and single-mark-read exist; the nav cannot show a count.
+
+- **Scope.** An unread count on the list (or a small endpoint) and mark-all-read
+  in one call; wire the nav badge.
+- **Done when.** The badge reflects unread items and clears in one action.
+- **Depends on.** P2 (terminal events).
+
+## P12 — Programmatic API: tokens and OpenAPI (engine)
+
+Server-to-server use needs hashed, user-owned keys, and the API needs a contract.
+
+- **Scope.** Hashed API keys owned by a user row; a key can create and read a
+  generation; a revoked key gets 401. Add the OpenAPI file and a runnable
+  example covering every route.
+- **Done when.** A token generates a job end to end and revoking it fails closed.
+- **Depends on.** P2.
+
+## P13 — Hardening (engine)
+
+Correctness and operations before load.
+
+- **Scope.** Authorization tests on every route (owner / other user / anonymous,
+  foreign ids 404); request ids, queue depth, ack and completion latency,
+  settlement failures and webhook replays; Redis cache-aside in `infra/cache`
+  with invalidation; p95 under 1s at target load measured in CI.
+- **Done when.** The suite and dashboards cover the invariants above.
+- **Depends on.** P4 (webhooks), P6 (settlements).
+
+## P14 — UI refinement and end-to-end (lab)
+
+Polish and prove the whole thing.
+
+- **Scope.** Empty states that point forward, skeleton parity, motion and
+  reduced-motion passes, media quality rules; seeded-engine Playwright for
+  sign-in, upload, quote, generate, notify, history, top-up, the failure path
+  and a worker restart.
+- **Done when.** The e2e suite passes against a seeded engine and the loaded
+  states never shift.
+- **Depends on.** P1–P12.
+
+## Launch blockers to remember
+
+- Custom domain on the `static` R2 bucket, `R2_STATIC_PUBLIC_URL` (engine) and
+  `STATIC_ASSETS_HOST` (lab).
+- Supabase email limits: raise the send rate and lower the per-address interval
+  (or custom SMTP) so the login burst works.
