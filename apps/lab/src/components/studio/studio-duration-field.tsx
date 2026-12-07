@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock } from "@phosphor-icons/react/ssr";
 import { STUDIO_COPY } from "./constants";
 import { StudioDurationMenu } from "./studio-duration-menu";
 import { StudioField } from "./studio-field";
@@ -9,7 +10,7 @@ export function StudioDurationField({ studio }: StudioScopedProps) {
   if (studio.durationOptions.length === 0) return null;
 
   return (
-    <StudioField label={STUDIO_COPY.controls.duration}>
+    <StudioField label={STUDIO_COPY.controls.duration} icon={<Clock weight="bold" className="size-3.5" />}>
       <StudioDurationMenu
         className="mt-2 w-full border border-white/8 bg-surface font-normal hover:bg-surface-hover"
         options={studio.durationOptions}

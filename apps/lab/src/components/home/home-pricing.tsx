@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { SectionMore } from "@/components/section-more";
 import { Button } from "@/ui/button";
@@ -29,7 +29,7 @@ export function HomePricing({ items = [], pricingPoints = PRICING_POINTS }: Home
               <Button asChild size="cta">
                 <Link href="/pricing">
                   {HOME_COPY.pricing.primaryAction}
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight weight="bold" className="size-3.5" />
                 </Link>
               </Button>
               <Button asChild variant="line" size="cta">

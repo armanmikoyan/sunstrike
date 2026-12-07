@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clapperboard, Image as ImageIcon } from "lucide-react";
+import { ArrowUpRight, FilmSlate as Clapperboard, Image as ImageIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
@@ -26,13 +26,13 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <Button asChild size="cta-xs">
             <Link href="/create/video">
-              <Clapperboard className="size-3.5" />
+              <Clapperboard weight="bold" className="size-3.5" />
               {GENERATE_EMPTY_ACTIONS.video}
             </Link>
           </Button>
           <Button asChild variant="subtle" size="cta-xs">
             <Link href="/create/image">
-              <ImageIcon className="size-3.5" />
+              <ImageIcon weight="bold" className="size-3.5" />
               {GENERATE_EMPTY_ACTIONS.image}
             </Link>
           </Button>
@@ -50,7 +50,10 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
                 className="group inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 {GENERATE_EMPTY_ACTIONS.trendingAction}
-                <ArrowUpRight className="size-3 transition-transform group-hover:-translate-y-px group-hover:translate-x-px" />
+                <ArrowUpRight
+                  weight="bold"
+                  className="size-3 transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
+                />
               </Link>
             </div>
 

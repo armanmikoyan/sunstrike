@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,
@@ -27,7 +27,7 @@ export function ComposerAspectMenu({ composer: { aspect, setAspect, aspectOption
         >
           <span className={cn("rounded-xs border border-current opacity-80", shape)} />
           {aspect}
-          <ChevronDown className="size-3 opacity-60" />
+          <ChevronDown weight="bold" className="size-3 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-48 p-1">

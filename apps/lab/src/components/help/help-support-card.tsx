@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Mail } from "lucide-react";
+import { Envelope as Mail } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { HELP_COPY, SUPPORT_EMAIL } from "./constants";
 
@@ -10,7 +10,7 @@ export function HelpSupportCard() {
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{HELP_COPY.stuckDescription}</p>
       <Button asChild size="cta-sm" className="mt-3.5 w-full">
         <Link href={`mailto:${SUPPORT_EMAIL}`}>
-          <Mail className="size-3" />
+          <Mail weight="bold" className="size-3" />
           {SUPPORT_EMAIL}
         </Link>
       </Button>

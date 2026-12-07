@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Plus } from "lucide-react";
+import { Plus } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { CTA_BEVEL, SIDEBAR_COPY } from "./constants";
 import { RailTooltip } from "./rail-tooltip";

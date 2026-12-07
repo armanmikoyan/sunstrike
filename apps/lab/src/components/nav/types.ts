@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import type { LucideIcon } from "lucide-react";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import type { MediaItem } from "@/components/media-card/types";
 import type { SiteNavFeatureSeed } from "@/components/site/types";
 import type { useMegaMenu } from "./hooks";

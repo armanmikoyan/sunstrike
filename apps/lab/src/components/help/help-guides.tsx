@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { HELP_GUIDES } from "./constants";
 
 export function HelpGuides() {
@@ -9,7 +9,10 @@ export function HelpGuides() {
         <Link key={guide.title} href={guide.href} className="group block">
           <p className="flex items-center gap-1.5 text-sm font-medium tracking-[-0.01em]">
             {guide.title}
-            <ArrowUpRight className="size-3 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ArrowUpRight
+              weight="bold"
+              className="size-3 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
           </p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{guide.description}</p>
         </Link>

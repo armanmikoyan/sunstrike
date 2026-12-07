@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "cn";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { ChevronRightIcon } from "lucide-react";
+import { CaretRight as ChevronRightIcon } from "@phosphor-icons/react/ssr";
 
 const TAP_SLOP = 10;
 
@@ -257,7 +257,7 @@ function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto" />
+      <ChevronRightIcon weight="bold" className="ml-auto" />
     </DropdownMenuPrimitive.SubTrigger>
   );
 }

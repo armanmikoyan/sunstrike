@@ -1,33 +1,25 @@
 "use client";
 
+import { Crop } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
-import { StudioField } from "./studio-field";
+import { StudioSelectField } from "./studio-select-field";
 import type { StudioScopedProps } from "./types";
 
 export function StudioAspectField({ studio }: StudioScopedProps) {
   return (
-    <StudioField label={STUDIO_COPY.controls.aspectRatio}>
-      <div className="mt-2 grid grid-cols-6 gap-1 rounded-lg border border-white/7 bg-surface p-0.5">
-        {studio.aspectOptions.map((ratio) => (
-          <button
-            key={ratio.value}
-            type="button"
-            onClick={() => studio.setAspect(ratio.value)}
-            aria-label={`${ratio.label} ${ratio.value}`}
-            className={cn(
-              "flex h-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground",
-              studio.aspect === ratio.value && "bg-white/8 text-foreground shadow-sm",
-            )}
-          >
-            <span className={cn("rounded-xs border border-current opacity-80", ratio.shape)} />
-          </button>
-        ))}
-      </div>
-      <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground">
-        <span>{studio.aspectLabel}</span>
-        <span className="font-mono">{studio.aspect}</span>
-      </div>
-    </StudioField>
+    <StudioSelectField
+      label={STUDIO_COPY.controls.aspectRatio}
+      icon={<Crop weight="bold" className="size-3.5" />}
+      value={studio.aspect}
+      options={studio.aspectOptions.map((ratio) => ({
+        value: ratio.value,
+        label: ratio.value,
+        icon: <span className={cn("block shrink-0 rounded-xs border border-current", ratio.shape)} />,
+        hint: ratio.label,
+      }))}
+      onChange={studio.setAspect}
+      contentClassName="min-w-56"
+    />
   );
 }

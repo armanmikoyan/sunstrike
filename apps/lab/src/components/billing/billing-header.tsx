@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Plus } from "lucide-react";
+import { Plus } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { BILLING_COPY } from "./constants";
 
@@ -12,7 +12,7 @@ export function BillingHeader() {
       </div>
       <Button asChild size="cta-xs" className="shrink-0">
         <Link href="/pricing">
-          <Plus className="size-3.5" />
+          <Plus weight="bold" className="size-3.5" />
           {BILLING_COPY.addFunds}
         </Link>
       </Button>

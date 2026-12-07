@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { cn } from "cn";
 import {
@@ -37,7 +37,7 @@ export function ComposerModelMenu({
             <span className="min-w-0 truncate" title={modelLabel}>
               {modelLabel}
             </span>
-            <ChevronDown className="size-3 shrink-0 text-muted-foreground" />
+            <ChevronDown weight="bold" className="size-3 shrink-0 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-71.5 p-1">
@@ -49,10 +49,11 @@ export function ComposerModelMenu({
               <DropdownMenuItem
                 key={item.id}
                 onSelect={() => setModel(item.id)}
-                className={cn("gap-2 rounded-xl py-0.5 pl-2 pr-2", selected && "bg-white/8 text-foreground")}
+                className={cn("gap-2 rounded-xl px-2.5 py-2", selected && "bg-white/8 text-foreground")}
               >
-                <ModelOption vendor={item.vendor} name={item.displayName} price={formatRate(item)} />
+                <ModelOption vendor={item.vendor} name={item.displayName} price={formatRate(item)} markSize="lg" />
                 <Check
+                  weight="bold"
                   className={cn(
                     "ml-auto size-4 shrink-0 text-brand transition-opacity",
                     selected ? "opacity-100" : "opacity-0",

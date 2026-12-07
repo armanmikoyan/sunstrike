@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Mail } from "lucide-react";
+import { Envelope as Mail } from "@phosphor-icons/react/ssr";
 import { PageHeader } from "@/components/page-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
@@ -18,7 +18,7 @@ export function Help() {
         action={
           <Button asChild variant="subtle" size="cta-sm">
             <Link href={`mailto:${SUPPORT_EMAIL}`}>
-              <Mail className="size-3.5" />
+              <Mail weight="bold" className="size-3.5" />
               {HELP_COPY.contactSupport}
             </Link>
           </Button>

@@ -12,20 +12,31 @@ import type {
   QuoteRequest,
   QuoteResponse,
   StudioPreviewTab,
+  StudioRender,
   StudioSubmission,
   StudioTake,
   StudioValidation,
   SubmitGenerationInput,
 } from "./types";
-import { ASPECT_RATIOS, DEFAULT_TASK, QUOTE_URL, STUDIO_COPY, STUDIO_TASKS, TASK_FIELDS } from "./constants";
-import { submitGeneration } from "./actions";
+import {
+  ASPECT_RATIOS,
+  DEFAULT_TASK,
+  MAX_ACTIVE_RENDERS,
+  QUOTE_URL,
+  STUDIO_COPY,
+  STUDIO_TASKS,
+  TASK_FIELDS,
+} from "./constants";
+import { getGeneration, submitGeneration } from "./actions";
 import {
   aspectRatiosFor,
+  attachmentAsset,
   durationsFor,
   formatDuration,
   inputSlotsForTask,
   microsToUSD,
   modelsForMode,
+  outputItem,
   quoteQuery,
   resolutionsFor,
   resolveGenerationTask,
@@ -33,11 +44,11 @@ import {
 } from "./utils";
 import {
   aspectRatioAtom,
+  attachmentAtom,
   audioAtom,
   consentAtom,
   durationAtom,
   inputsAtom,
-  modeAtom,
   promptAtom,
   resolutionAtom,
   selectedModelAtom,
@@ -144,15 +155,47 @@ export function useGenerationCost(mode: GenerationMode, model: ModelOption | nul
   );
 }
 
+const RENDERS_STORAGE_PREFIX = "studio:renders";
+
+type StoredRenders = {
+  renders: StudioRender[];
+  activeRenderId: string;
+};
+
+function readStoredRenders(key: string): StoredRenders | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const raw = window.sessionStorage.getItem(key);
+
+    if (!raw) return null;
+
+    const parsed = JSON.parse(raw) as Partial<StoredRenders>;
+    const renders = Array.isArray(parsed.renders)
+      ? parsed.renders.filter((item): item is StudioRender =>
+          Boolean(item && typeof item.id === "string" && item.status !== "submitting"),
+        )
+      : [];
+
+    return {
+      renders,
+      activeRenderId: typeof parsed.activeRenderId === "string" ? parsed.activeRenderId : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function useStudio(
   initialMode: GenerationMode,
   activeModels: ModelOption[],
   selectedModel: ModelOption,
   takes: StudioTake[] = [],
+  presets: MediaItem[] = [],
   assets: MediaItem[] = [],
+  favorites: MediaItem[] = [],
   credits = 0,
 ) {
-  const [, setMode] = useSharedState(modeAtom);
   const [task, setTaskValue] = useSharedState(taskAtom);
   const [prompt, setPrompt] = useSharedState(promptAtom);
   const [, setModel] = useSharedState(selectedModelAtom);
@@ -172,12 +215,45 @@ export function useStudio(
   const idempotencyKey = useRef<string | null>(null);
   const [activeId, setActiveId] = useState("");
   const [previewTab, setPreviewTab] = useState<StudioPreviewTab>("guide");
+  const [renders, setRenders] = useState<StudioRender[]>([]);
+  const [activeRenderId, setActiveRenderId] = useState("");
+  const storageKey = `${RENDERS_STORAGE_PREFIX}:${initialMode}`;
+  const skipPersist = useRef(true);
 
   useEffect(() => {
-    setMode(initialMode);
-    setInputs([]);
-    setConsent(false);
-  }, [initialMode, setMode, setInputs, setConsent]);
+    const stored = readStoredRenders(storageKey);
+
+    if (!stored) return;
+
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      if (cancelled) return;
+
+      setRenders(stored.renders);
+      setActiveRenderId(stored.activeRenderId || stored.renders[0]?.id || "");
+      if (stored.renders.length > 0) setPreviewTab("generations");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (skipPersist.current) {
+      skipPersist.current = false;
+      return;
+    }
+
+    if (typeof window === "undefined") return;
+
+    try {
+      window.sessionStorage.setItem(storageKey, JSON.stringify({ renders, activeRenderId }));
+    } catch {
+      // Storage can be unavailable in private mode or full; renders still work in memory.
+    }
+  }, [renders, activeRenderId, storageKey]);
 
   useEffect(() => {
     const allowed = STUDIO_TASKS[initialMode];
@@ -191,8 +267,9 @@ export function useStudio(
       setTaskValue(next);
       setInputs([]);
       setConsent(false);
-      setValidation((current) => ({ ...current, prompt: false, consent: false, inputs: [] }));
+      setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
       setActiveId("");
+      setActiveRenderId("");
       setPreviewTab("guide");
 
       if (!next) return;
@@ -278,15 +355,68 @@ export function useStudio(
     [setInputs],
   );
 
-  const resetSubmission = useCallback(() => setSubmission({ status: "idle" }), []);
+  const [attachment, setAttachment] = useSharedState(attachmentAtom);
+
+  useEffect(() => {
+    if (!attachment) return;
+
+    const asset = attachmentAsset(assets, attachment);
+    const slot = asset ? taskSlots.find((item) => item.kind === asset.kind) : null;
+
+    if (asset && slot) addInput(asset.id, slot.role);
+    setAttachment(null);
+  }, [attachment, assets, taskSlots, addInput, setAttachment]);
+
+  const resetSubmission = useCallback(() => {
+    setSubmission({ status: "idle" });
+    setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
+  }, []);
 
   const selectTake = useCallback((id: string) => {
     setActiveId(id);
-    setPreviewTab("output");
+    setActiveRenderId("");
+    setPreviewTab("generations");
   }, []);
 
+  const selectRender = useCallback((id: string) => {
+    setActiveRenderId(id);
+    setActiveId("");
+    setPreviewTab("generations");
+  }, []);
+
+  const removeRender = useCallback((id: string) => {
+    setRenders((current) => current.filter((item) => item.id !== id));
+    setActiveRenderId((current) => (current === id ? "" : current));
+  }, []);
+
+  const reuseRender = useCallback(
+    (render: StudioRender) => {
+      setPrompt(render.prompt);
+      setModel(render.modelId);
+      setTaskValue(render.settings.task);
+      setAspect(render.settings.aspectRatio);
+      setResolution(render.settings.resolution);
+      if (render.settings.durationSeconds !== null) setDuration(render.settings.durationSeconds);
+      setAudio(render.settings.audio);
+      setInputs(render.inputs);
+      setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
+      setActiveId("");
+      setActiveRenderId("");
+      setPreviewTab("guide");
+    },
+    [setAudio, setAspect, setDuration, setInputs, setModel, setPrompt, setResolution, setTaskValue],
+  );
+
+  const selectedRender = renders.find((item) => item.id === activeRenderId) ?? null;
+  const activeRender = selectedRender ?? (activeId ? null : (renders[0] ?? null));
+  const activeRenderCount = renders.filter(
+    (item) => item.status === "submitting" || item.status === "queued" || item.status === "running",
+  ).length;
+
+  const cost = useGenerationCost(initialMode, selectedModel);
+
   const submit = useCallback(async () => {
-    if (submission.status === "submitting") return;
+    if (submission.status === "submitting" || activeRenderCount >= MAX_ACTIVE_RENDERS) return;
 
     const text = prompt.trim();
     const missingInputs = taskSlots
@@ -305,31 +435,57 @@ export function useStudio(
       return;
     }
 
-    setValidation((current) => ({ ...current, prompt: false, consent: false, inputs: [] }));
+    setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
     setActiveId("");
-    setPreviewTab("output");
+
+    if (cost.total !== null && credits < cost.total) {
+      setSubmission({ status: "funds", message: STUDIO_COPY.queue.fundsBody });
+      return;
+    }
 
     if (initialMode === "audio") {
       setSubmission({ status: "error", message: STUDIO_COPY.queue.audioUnsupported });
       return;
     }
 
+    setPreviewTab("generations");
+
+    const settings: SubmitGenerationInput["settings"] = {
+      mode: initialMode,
+      resolution,
+      aspectRatio: aspect,
+      durationSeconds: initialMode === "image" ? null : duration,
+      audio,
+      task: resolveGenerationTask(resolvedTask ?? "text_to_video", inputs),
+    };
     const key = idempotencyKey.current ?? crypto.randomUUID();
+    const localId = crypto.randomUUID();
     idempotencyKey.current = key;
+
+    const render: StudioRender = {
+      id: localId,
+      generationId: null,
+      prompt: text,
+      modelId: selectedModel.id,
+      modelName: selectedModel.displayName,
+      settings,
+      inputs,
+      status: "submitting",
+      price: cost.total ?? 0,
+      createdAt: new Date().toISOString(),
+      output: null,
+      failureCode: null,
+    };
+
     setSubmission({ status: "submitting" });
+    setRenders((current) => [render, ...current]);
+    setActiveRenderId(localId);
 
     const input: SubmitGenerationInput = {
       idempotencyKey: key,
       prompt: text,
       modelId: selectedModel.id,
-      settings: {
-        mode: initialMode,
-        resolution,
-        aspectRatio: aspect,
-        durationSeconds: initialMode === "image" ? null : duration,
-        audio,
-        task: resolveGenerationTask(resolvedTask ?? "text_to_video", inputs),
-      },
+      settings,
       inputs,
     };
 
@@ -338,9 +494,30 @@ export function useStudio(
 
       if (result.ok) {
         idempotencyKey.current = null;
+        setRenders((current) =>
+          current.map((item) =>
+            item.id === localId
+              ? {
+                  ...item,
+                  id: result.generation.id,
+                  generationId: result.generation.id,
+                  status: result.generation.status,
+                  price: microsToUSD(result.generation.priceMicros),
+                  failureCode: result.generation.failureCode,
+                }
+              : item,
+          ),
+        );
+        setActiveRenderId((current) => (current === localId ? result.generation.id : current));
+        setPrompt("");
+        setInputs([]);
+        setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
         setSubmission({ status: "accepted", generation: result.generation });
         return;
       }
+
+      setRenders((current) => current.filter((item) => item.id !== localId));
+      setActiveRenderId((current) => (current === localId ? "" : current));
 
       if (result.status === 401) {
         idempotencyKey.current = null;
@@ -360,10 +537,13 @@ export function useStudio(
 
       setSubmission({ status: "error", message });
     } catch (error) {
+      setRenders((current) => current.filter((item) => item.id !== localId));
+      setActiveRenderId((current) => (current === localId ? "" : current));
       setSubmission({ status: "error", message: error instanceof Error ? error.message : String(error) });
     }
   }, [
     submission.status,
+    activeRenderCount,
     prompt,
     initialMode,
     selectedModel,
@@ -376,9 +556,71 @@ export function useStudio(
     taskFields,
     inputs,
     consent,
+    cost.total,
+    credits,
+    setPrompt,
+    setInputs,
   ]);
 
-  const cost = useGenerationCost(initialMode, selectedModel);
+  useEffect(() => {
+    const pending = renders.filter(
+      (item) => item.generationId && (item.status === "queued" || item.status === "running"),
+    );
+
+    if (pending.length === 0) return;
+
+    let cancelled = false;
+
+    async function poll() {
+      await Promise.all(
+        pending.map(async (render) => {
+          const result = await getGeneration(render.generationId as string);
+
+          if (cancelled || !result.ok) return;
+
+          const generation = result.generation;
+
+          setRenders((current) => {
+            let changed = false;
+            const next = current.map((item) => {
+              if (item.generationId !== generation.id) return item;
+
+              const output = generation.output
+                ? outputItem(generation.output, generation.prompt ?? item.prompt, item.modelName)
+                : item.output;
+              const unchanged =
+                item.status === generation.status &&
+                item.failureCode === generation.failureCode &&
+                item.output?.src === output?.src;
+
+              if (unchanged) return item;
+
+              changed = true;
+
+              return {
+                ...item,
+                status: generation.status,
+                price: microsToUSD(generation.priceMicros),
+                output,
+                failureCode: generation.failureCode,
+              };
+            });
+
+            return changed ? next : current;
+          });
+        }),
+      );
+    }
+
+    void poll();
+    const timer = setInterval(() => void poll(), 3000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [renders]);
+
   const active = takes.find((item) => item.id === activeId) ?? null;
   const isVideo = initialMode === "video";
   const isAudio = initialMode === "audio";
@@ -398,6 +640,7 @@ export function useStudio(
     taskLabel: STUDIO_TASKS[initialMode].find((tab) => tab.task === resolvedTask)?.label,
     inputs,
     assets,
+    favorites,
     addInput,
     removeInput,
     consent,
@@ -425,6 +668,14 @@ export function useStudio(
     activeId,
     setActiveId,
     selectTake,
+    selectRender,
+    removeRender,
+    reuseRender,
+    activeRender,
+    activeRenderId,
+    renders,
+    activeRenderCount,
+    maxRenders: MAX_ACTIVE_RENDERS,
     previewTab,
     setPreviewTab,
     activeModels,
@@ -434,6 +685,7 @@ export function useStudio(
     resolutionOptions: resolutionsFor(selectedModel),
     cost,
     takes,
+    presets,
     active,
     mode: initialMode,
     isVideo,

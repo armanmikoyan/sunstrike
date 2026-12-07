@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { usePrefetch } from "@/hooks/use-prefetch";
 import { RollingNumber } from "@/motion/rolling-number";
 import { Button } from "@/ui/button";
@@ -96,7 +96,7 @@ export function PricingTopUpEstimate({ videoModels, imageModels, amount }: Prici
       >
         {PRICING_COPY.topUps.custom.topUp}{" "}
         <RollingNumber value={amount} useGrouping prefix={PRICING_COPY.topUps.currency} />
-        <ArrowRight className="size-3.5" />
+        <ArrowRight weight="bold" className="size-3.5" />
       </Button>
     </div>
   );

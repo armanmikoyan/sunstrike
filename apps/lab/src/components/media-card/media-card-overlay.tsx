@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Play } from "@phosphor-icons/react/ssr";
 import { MEDIA_CARD_COPY } from "./constants";
 import type { MediaCardOverlayProps } from "./types";
 
@@ -13,7 +13,7 @@ export function MediaCardOverlay({ item, showMeta }: MediaCardOverlayProps) {
             href={`/create/${item.kind}`}
             className="flex h-8 items-center gap-1.5 rounded-md bg-foreground px-2.5 text-xs font-medium text-background transition-colors hover:bg-foreground/90"
           >
-            <Play className="size-3 fill-current" />
+            <Play weight="bold" className="size-3 fill-current" />
             {MEDIA_CARD_COPY.remix}
           </Link>
           <Link
@@ -21,7 +21,7 @@ export function MediaCardOverlay({ item, showMeta }: MediaCardOverlayProps) {
             className="flex h-8 items-center gap-1.5 rounded-md border border-white/15 bg-black/35 px-2.5 text-xs font-medium text-white/85 backdrop-blur transition-colors hover:bg-black/55 hover:text-white"
           >
             {MEDIA_CARD_COPY.details}
-            <ArrowUpRight className="size-3" />
+            <ArrowUpRight weight="bold" className="size-3" />
           </Link>
         </div>
       </div>

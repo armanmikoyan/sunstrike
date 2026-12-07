@@ -9,7 +9,7 @@ export function UsageTransactionRow({ transaction }: UsageTransactionRowProps) {
   return (
     <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-hover">
       <IconBox>
-        <Icon className="size-3.5" strokeWidth={1.7} />
+        <Icon weight="bold" className="size-3.5" strokeWidth={1.7} />
       </IconBox>
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-medium">{transaction.title}</p>

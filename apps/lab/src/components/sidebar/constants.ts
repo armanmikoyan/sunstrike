@@ -1,4 +1,11 @@
-import { CircleHelp, Compass, Film, FolderOpen, Heart, Settings } from "lucide-react";
+import {
+  Question as CircleHelp,
+  Compass,
+  FilmSlate as Film,
+  FolderOpen,
+  Heart,
+  Gear as Settings,
+} from "@phosphor-icons/react/ssr";
 import { PricingIcon } from "./pricing-icon";
 import type { NavLink } from "./types";
 

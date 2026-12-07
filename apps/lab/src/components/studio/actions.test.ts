@@ -5,7 +5,7 @@ const engineSendMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
 
-import { submitGeneration } from "./actions";
+import { getGeneration, submitGeneration } from "./actions";
 
 const input: SubmitGenerationInput = {
   idempotencyKey: "key-1",
@@ -63,5 +63,32 @@ describe("submitGeneration", () => {
       status: 402,
       message: "Insufficient funds.",
     });
+  });
+});
+
+describe("getGeneration", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("reads one generation by id", async () => {
+    const view = {
+      ...generation,
+      prompt: "a lighthouse",
+      modelId: input.modelId,
+      settings: input.settings,
+      inputs: [],
+      output: null,
+    };
+    engineSendMock.mockResolvedValue({ ok: true, data: { generation: view } });
+
+    await expect(getGeneration(generation.id)).resolves.toEqual({ ok: true, generation: view });
+    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/generations/${generation.id}`, {});
+  });
+
+  it("passes a read failure through", async () => {
+    engineSendMock.mockResolvedValue({ ok: false, status: 404, message: "Not found." });
+
+    await expect(getGeneration(generation.id)).resolves.toEqual({ ok: false, status: 404, message: "Not found." });
   });
 });

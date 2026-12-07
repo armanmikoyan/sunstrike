@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/tabs";
 import { cn } from "cn";
 import { useHaptics } from "@/hooks/use-haptics";
-import type { LucideIcon } from "lucide-react";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 
 type SegmentedTabsOption<T extends string> = {
   value: T;
@@ -60,7 +60,7 @@ export function SegmentedTabs<T extends string>({
               fullWidth && "flex-1",
             )}
           >
-            {Icon ? <Icon className="size-3" /> : null}
+            {Icon ? <Icon weight="bold" className="size-3" /> : null}
             {option.label}
             {typeof option.count === "number" ? (
               <span className="tabular-nums text-[0.6875rem] text-muted-foreground/60">{option.count}</span>

@@ -1,6 +1,7 @@
 "use client";
 
-import { CountBadge } from "@/ui/count-badge";
+import { Warning as TriangleAlert } from "@phosphor-icons/react/ssr";
+import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
 import { StudioGenerating } from "./studio-generating";
@@ -13,69 +14,82 @@ import type { StudioPreviewProps, StudioPreviewTab } from "./types";
 
 const TAB_LABELS: Record<StudioPreviewTab, string> = {
   guide: STUDIO_COPY.preview.tabs.guide,
-  history: STUDIO_COPY.preview.tabs.history,
-  output: STUDIO_COPY.preview.tabs.output,
+  generations: STUDIO_COPY.preview.tabs.generations,
 };
 
 export function StudioPreview({ studio, children }: StudioPreviewProps) {
-  const { active, takes, previewTab, setPreviewTab, submission } = studio;
-  const generating = submission.status === "submitting" || submission.status === "accepted";
+  const { activeRender, renders, previewTab, setPreviewTab, submission } = studio;
+  const visibleTab = previewTab === "generations" ? "generations" : "guide";
   const failed = submission.status === "error" || submission.status === "funds" || submission.status === "signin";
-  const showOutput = Boolean(active) || generating || failed;
-  const tabs = (Object.keys(TAB_LABELS) as StudioPreviewTab[]).filter((id) => id !== "output" || showOutput);
-  const visibleTab = previewTab === "output" && !showOutput ? "guide" : previewTab;
+  const loading =
+    activeRender?.status === "submitting" || activeRender?.status === "queued" || activeRender?.status === "running";
+  const renderFailed = activeRender?.status === "failed";
+  const outputItem = activeRender?.output;
+  const hasGenerations = renders.length > 0;
 
   return (
     <section className="relative flex min-h-0 flex-1 flex-col">
       <div className="flex h-10 shrink-0 items-center border-b border-border px-3 sm:px-4">
-        <div role="tablist" aria-label={STUDIO_COPY.preview.title} className="flex h-full items-center gap-5">
-          {tabs.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={visibleTab === id}
-              onClick={() => setPreviewTab(id)}
-              className={cn(
-                "relative flex h-full items-center gap-1.5 text-xs font-medium transition-colors",
-                visibleTab === id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {TAB_LABELS[id]}
-              {id === "history" ? <CountBadge>{takes.length}</CountBadge> : null}
-              {visibleTab === id ? (
-                <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-foreground" />
-              ) : null}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs
+          value={visibleTab}
+          onValueChange={setPreviewTab}
+          ariaLabel={STUDIO_COPY.preview.title}
+          options={(["guide", "generations"] as StudioPreviewTab[]).map((id) => ({
+            value: id,
+            label: TAB_LABELS[id],
+          }))}
+        />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
         <div>
           {visibleTab === "guide" ? (
-            <StudioPreviewEmpty mode={studio.mode} task={studio.task} taskLabel={studio.taskLabel} />
-          ) : visibleTab === "history" ? (
-            takes.length > 0 ? (
-              <StudioTakes studio={studio} />
-            ) : (
-              <div className="rounded-xl border border-white/9 bg-surface px-5 py-12 text-center">
-                <p className="text-xs font-medium">{STUDIO_COPY.takes.emptyTitle}</p>
-                <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
-                  {STUDIO_COPY.takes.emptyBody}
-                </p>
-              </div>
-            )
-          ) : active ? (
             <>
-              <StudioPreviewStage studio={studio} />
-              <StudioPreviewInfo studio={studio} />
+              <StudioPreviewEmpty mode={studio.mode} task={studio.task} taskLabel={studio.taskLabel} />
               {failed ? <StudioOutputStatus studio={studio} /> : null}
             </>
-          ) : generating ? (
-            <StudioGenerating studio={studio} />
           ) : (
-            <StudioOutputStatus studio={studio} />
+            <>
+              <div className={cn("flex flex-col gap-4", activeRender && "xl:relative xl:block xl:pr-[19rem]")}>
+                <div className="min-w-0">
+                  {loading ? (
+                    <StudioGenerating studio={studio} />
+                  ) : outputItem ? (
+                    <StudioPreviewStage studio={studio} />
+                  ) : renderFailed ? (
+                    <div className="relative mx-auto flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-secondary px-6 text-center">
+                      <div>
+                        <span className="mx-auto grid size-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-muted-foreground">
+                          <TriangleAlert weight="bold" className="size-4" />
+                        </span>
+                        <p className="mt-3 text-sm font-medium">{STUDIO_COPY.preview.output.failedTitle}</p>
+                        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                          {STUDIO_COPY.preview.output.failedBody}
+                        </p>
+                      </div>
+                    </div>
+                  ) : !hasGenerations ? (
+                    <div className="rounded-xl border border-white/9 bg-surface px-5 py-12 text-center">
+                      <p className="text-xs font-medium">{STUDIO_COPY.preview.output.emptyTitle}</p>
+                      <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
+                        {STUDIO_COPY.preview.output.emptyBody}
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+
+                {activeRender ? (
+                  <div className="w-full shrink-0 xl:absolute xl:inset-y-0 xl:right-0 xl:w-72">
+                    <div className="h-full overflow-y-auto">
+                      <StudioPreviewInfo studio={studio} />
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {failed ? <StudioOutputStatus studio={studio} /> : null}
+              <StudioTakes studio={studio} />
+            </>
           )}
 
           {children}

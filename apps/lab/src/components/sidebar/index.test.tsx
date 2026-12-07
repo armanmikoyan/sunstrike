@@ -76,7 +76,7 @@ describe("sidebar rail", () => {
     renderSidebar(true);
 
     const pricing = screen.getByRole("link", { name: "Pricing" });
-    const gem = pricing.querySelector("svg.lucide-gem");
+    const gem = pricing.querySelector("svg");
     expect(gem).toBeInTheDocument();
     expect(gem).toHaveClass("text-brand-secondary");
     expect(gem?.getAttribute("class")).not.toContain("stroke-brand-tertiary");
@@ -139,7 +139,7 @@ describe("sidebar profile menu", () => {
     const trigger = await screen.findByRole("button", { name: "Account menu" });
 
     expect(trigger.querySelector("img")).toHaveAttribute("src", face);
-    expect(trigger.querySelector("svg.lucide-user-round")).not.toBeInTheDocument();
+    expect(trigger.querySelector("[data-avatar-placeholder]")).not.toBeInTheDocument();
   });
 
   it("falls back to the gradient mark for an email-code account", async () => {
@@ -149,7 +149,7 @@ describe("sidebar profile menu", () => {
     const trigger = await screen.findByRole("button", { name: "Account menu" });
 
     expect(trigger.querySelector("img")).not.toBeInTheDocument();
-    expect(trigger.querySelector("svg.lucide-user-round")).toBeInTheDocument();
+    expect(trigger.querySelector("[data-avatar-placeholder]")).toBeInTheDocument();
   });
 
   it("opens the profile on hover without a row highlight", async () => {

@@ -16,7 +16,12 @@ const repositoryMock = vi.hoisted(() => ({
 }));
 const billingMock = vi.hoisted(() => ({ reserve: vi.fn(), capture: vi.fn(), release: vi.fn() }));
 const catalogMock = vi.hoisted(() => ({ getModel: vi.fn(), validateGenerationInputs: vi.fn() }));
-const mediaMock = vi.hoisted(() => ({ getAsset: vi.fn(), getOwnedAssets: vi.fn(), registerOutput: vi.fn() }));
+const mediaMock = vi.hoisted(() => ({
+  getAsset: vi.fn(),
+  getOwnedAssets: vi.fn(),
+  getSharedAssets: vi.fn(),
+  registerOutput: vi.fn(),
+}));
 const pricingMock = vi.hoisted(() => ({ calculateQuote: vi.fn() }));
 const templatesMock = vi.hoisted(() => ({ getTemplate: vi.fn() }));
 const eventsMock = vi.hoisted(() => ({ publish: vi.fn(), subscribe: vi.fn() }));
@@ -197,6 +202,20 @@ describe("generation service", () => {
         status: "succeeded",
         failureCode: null,
       });
+    });
+
+    it("resolves shared system presets as inputs", async () => {
+      const run = vi.fn().mockResolvedValue({ ok: false, code: "bad_prompt", retryable: false });
+      repositoryMock.claimNext.mockResolvedValue(claimed);
+      mediaMock.getOwnedAssets.mockResolvedValue([]);
+      mediaMock.getSharedAssets.mockResolvedValue([{ id: ASSET, url: "https://cdn.test/shared" }]);
+
+      await service.processNextJob(provider(run));
+
+      expect(mediaMock.getSharedAssets).toHaveBeenCalledWith([ASSET]);
+      expect(run).toHaveBeenCalledWith(
+        expect.objectContaining({ inputs: [{ assetId: ASSET, role: "subject", url: "https://cdn.test/shared" }] }),
+      );
     });
 
     it("queues a retryable failure again", async () => {

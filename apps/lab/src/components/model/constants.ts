@@ -4,11 +4,13 @@
 export const MODEL_MARK_SIZES = {
   sm: "size-7 rounded-md",
   md: "size-8 rounded-md",
+  lg: "size-10 rounded-lg",
 };
 
 export const MODEL_MARK_LOGO_CLASSES = {
   sm: undefined,
   md: "size-4.5 rounded-md text-[0.625rem]",
+  lg: "size-5 rounded-lg text-[0.6875rem]",
 };
 
 export const MODEL_LOGO_CLASSES = "size-4 shrink-0 rounded-sm object-contain";

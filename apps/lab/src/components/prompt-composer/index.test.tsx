@@ -42,6 +42,11 @@ describe("home prompt composer", () => {
     expect(routerMock.push).toHaveBeenCalledWith("/create/video");
   });
 
+  it("does not show a keyboard shortcut badge", () => {
+    const { container } = renderComposer();
+    expect(container.textContent).not.toContain("⌘ ↵");
+  });
+
   it("submits on cmd+enter from the textarea", async () => {
     renderComposer();
     await userEvent.type(prompt(), "a lighthouse in fog");

@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import type { MegaMenuIntroProps } from "./types";
 
@@ -18,7 +18,7 @@ export function MegaMenuIntro({ menu, onClose }: MegaMenuIntroProps) {
       >
         <Link href={menu.href} onClick={onClose}>
           {menu.cta}
-          <ArrowUpRight className="size-3.5" />
+          <ArrowUpRight weight="bold" className="size-3.5" />
         </Link>
       </Button>
     </div>

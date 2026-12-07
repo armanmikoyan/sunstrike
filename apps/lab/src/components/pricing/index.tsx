@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";
@@ -32,7 +32,7 @@ export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPack
           <Button asChild size="cta">
             <Link href="/create/video">
               {PRICING_COPY.hero.primaryAction}
-              <ArrowRight className="size-3.5" />
+              <ArrowRight weight="bold" className="size-3.5" />
             </Link>
           </Button>
           <Button asChild variant="line" size="cta">

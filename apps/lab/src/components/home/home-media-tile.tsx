@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Coins } from "lucide-react";
+import { Coins } from "@phosphor-icons/react/ssr";
 import { MediaKindBadge } from "@/ui/media-kind-badge";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
@@ -42,7 +42,7 @@ export function HomeMediaTile({
 
       {showCost ? (
         <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-md border border-white/25 bg-black/75 px-2.5 py-2 text-sm font-normal leading-none text-white shadow-[0_0.125rem_0.625rem_rgba(0,0,0,0.5)] backdrop-blur-md transition-opacity duration-200 group-hover:opacity-0">
-          <Coins className="size-3.5 text-white/70" aria-hidden />
+          <Coins weight="bold" className="size-3.5 text-white/70" aria-hidden />
           <span className="tabular-nums font-normal">{formatUSD(item.cost)}</span>
           <span className="sr-only"> to generate {item.title}</span>
         </span>

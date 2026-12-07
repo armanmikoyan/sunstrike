@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeftClose } from "lucide-react";
+import { SidebarSimple as PanelLeftClose } from "@phosphor-icons/react/ssr";
 import { SIDEBAR_COPY } from "./constants";
 import { SidebarBody } from "./sidebar-body";
 import type { MobileSidebarPanelProps } from "./types";

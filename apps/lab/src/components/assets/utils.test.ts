@@ -70,9 +70,17 @@ describe("asset filters", () => {
     expect(filterAssets(assets, "all").map((item) => item.id)).toEqual(["a", "b", "c", "d"]);
     expect(filterAssets(assets, "generated").map((item) => item.id)).toEqual(["a", "c"]);
     expect(filterAssets(assets, "uploaded").map((item) => item.id)).toEqual(["b", "d"]);
+    expect(filterAssets(assets, "favorites", new Set(["b", "d"])).map((item) => item.id)).toEqual(["b", "d"]);
   });
 
   it("counts every source", () => {
-    expect(countSources(assets)).toEqual({ all: 4, generated: 2, uploaded: 2 });
+    expect(countSources(assets)).toEqual({ all: 4, favorites: 0, viral: 0, generated: 2, uploaded: 2 });
+    expect(countSources(assets, new Set(["a", "d"]))).toEqual({
+      all: 4,
+      favorites: 2,
+      viral: 0,
+      generated: 2,
+      uploaded: 2,
+    });
   });
 });

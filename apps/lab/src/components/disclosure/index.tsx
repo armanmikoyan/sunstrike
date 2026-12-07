@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import type { DisclosureProps } from "./types";
 
@@ -37,6 +37,7 @@ export function Disclosure({
       >
         <span>{question}</span>
         <ChevronDown
+          weight="bold"
           aria-hidden
           strokeWidth={1.8}
           className={cn(

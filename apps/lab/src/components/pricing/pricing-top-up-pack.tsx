@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { useHaptics } from "@/hooks/use-haptics";
 import { PRICING_COPY } from "./constants";
@@ -76,9 +76,12 @@ export function PricingTopUpPack({ pack, selected, onSelect }: PricingTopUpPackP
       <div className="relative mt-auto flex items-end justify-between gap-1.5 pt-3">
         <span className="text-xs text-muted-foreground">{pack.note}</span>
         {selected ? (
-          <Check className="size-3.5 shrink-0" strokeWidth={2.2} style={{ color: pack.accent }} />
+          <Check weight="bold" className="size-3.5 shrink-0" strokeWidth={2.2} style={{ color: pack.accent }} />
         ) : (
-          <ArrowRight className="size-3 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          <ArrowRight
+            weight="bold"
+            className="size-3 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+          />
         )}
       </div>
     </button>

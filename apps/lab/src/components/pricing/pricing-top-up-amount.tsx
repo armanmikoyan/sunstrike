@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "@phosphor-icons/react/ssr";
 import { RollingNumber } from "@/motion/rolling-number";
 import { amountLabel } from "@/components/pricing/utils";
 import { useHaptics } from "@/hooks/use-haptics";
@@ -37,14 +37,14 @@ export function PricingTopUpAmount({ amount, onAmountChange }: PricingTopUpAmoun
             disabled={amount <= PRICING_COPY.topUps.custom.min}
             aria-label={PRICING_COPY.topUps.custom.decreaseAmount}
           >
-            <Minus className="size-4" strokeWidth={2} />
+            <Minus weight="bold" className="size-4" strokeWidth={2} />
           </QuantityButton>
           <QuantityButton
             onClick={() => changeAmount(1)}
             disabled={amount >= PRICING_COPY.topUps.custom.max}
             aria-label={PRICING_COPY.topUps.custom.increaseAmount}
           >
-            <Plus className="size-4" strokeWidth={2} />
+            <Plus weight="bold" className="size-4" strokeWidth={2} />
           </QuantityButton>
         </div>
       </div>

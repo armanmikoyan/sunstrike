@@ -28,7 +28,11 @@ export function SidebarItem({
             active && "bg-secondary text-white",
           )}
         >
-          <Icon className={cn("size-4.5 shrink-0", iconClassName)} strokeWidth={1.8} />
+          <Icon
+            weight={active ? "bold" : "regular"}
+            className={cn("size-4.5 shrink-0", iconClassName)}
+            strokeWidth={1.8}
+          />
           <span
             className={cn(
               "truncate text-[0.8125rem] leading-[1.125rem] font-semibold transition-opacity duration-200 motion-reduce:transition-none",

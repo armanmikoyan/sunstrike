@@ -1,6 +1,6 @@
 "use client";
 
-import { UploadCloud } from "lucide-react";
+import { CloudArrowUp as UploadCloud } from "@phosphor-icons/react/ssr";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/ui/button";
 import { ASSETS_COPY } from "./constants";
@@ -15,7 +15,7 @@ export function AssetsHeader({ fileInputRef }: AssetsHeaderProps) {
         description={ASSETS_COPY.description}
         action={
           <Button variant="subtle" size="cta-sm" onClick={() => fileInputRef.current?.click()}>
-            <UploadCloud className="size-3.5" />
+            <UploadCloud weight="bold" className="size-3.5" />
             {ASSETS_COPY.upload}
           </Button>
         }

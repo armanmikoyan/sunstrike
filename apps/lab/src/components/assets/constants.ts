@@ -17,6 +17,8 @@ export const ASSETS_COPY = {
   undated: "Earlier",
   sources: {
     all: "All",
+    favorites: "Favorites",
+    viral: "Viral",
     generated: "Generated",
     uploaded: "Uploaded",
   },

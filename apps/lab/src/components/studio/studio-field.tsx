@@ -1,9 +1,12 @@
 import type { StudioFieldProps } from "./types";
 
-export function StudioField({ label, children }: StudioFieldProps) {
+export function StudioField({ label, icon, children }: StudioFieldProps) {
   return (
     <div className="mt-5">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        {icon}
+        {label}
+      </p>
       {children}
     </div>
   );

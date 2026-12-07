@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { DEFAULT_TOP_UP_PACKS, PRICING_COPY } from "./constants";
 import { usePricingModels } from "./hooks";
@@ -25,7 +25,7 @@ export function PricingTopUps({
         description={PRICING_COPY.topUps.description}
         action={
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="size-3.5" />
+            <ShieldCheck weight="bold" className="size-3.5" />
             {PRICING_COPY.topUps.secure}
           </span>
         }

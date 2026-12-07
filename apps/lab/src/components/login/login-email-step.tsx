@@ -1,4 +1,4 @@
-import { ArrowRight, LoaderCircle } from "lucide-react";
+import { ArrowRight, CircleNotch as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import { cn } from "cn";
 import { Button } from "@/ui/button";
@@ -52,9 +52,9 @@ export function LoginEmailStep({
       >
         {pending === "email" ? loginCopy.sending : loginCopy.sendCode}
         {pending === "email" ? (
-          <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
+          <LoaderCircle weight="bold" className="size-3.5 animate-spin motion-reduce:animate-none" />
         ) : (
-          <ArrowRight className="size-3.5" />
+          <ArrowRight weight="bold" className="size-3.5" />
         )}
       </Button>
     </motion.form>

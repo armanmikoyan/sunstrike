@@ -1,18 +1,63 @@
 "use client";
 
+import { Link } from "@/components/link";
 import { Button } from "@/ui/button";
 import { STUDIO_COPY } from "./constants";
 import { StudioCost } from "./studio-cost";
 import type { StudioScopedProps } from "./types";
 
 export function StudioCostFooter({ studio }: StudioScopedProps) {
+  const requirements: boolean[] = [];
+
+  if (studio.taskFields.prompt && studio.inputs.length === 0) {
+    requirements.push(studio.prompt.trim().length > 0);
+  }
+
+  for (const slot of studio.taskSlots) {
+    if (slot.min > 0) {
+      requirements.push(studio.inputs.filter((input) => input.role === slot.role).length >= slot.min);
+    }
+  }
+
+  if (studio.taskFields.consent) requirements.push(studio.consent);
+
+  const done = requirements.filter(Boolean).length;
+  const showProgress = studio.validation.version > 0 && done < requirements.length;
+  const showFunds =
+    studio.submission.status === "funds" && (studio.cost.total === null || studio.credits < studio.cost.total);
+  const atLimit = studio.activeRenderCount >= studio.maxRenders;
+
   return (
     <div className="border-t border-border bg-surface p-4">
+      {atLimit ? (
+        <p className="mb-2 text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
+      ) : showFunds ? (
+        <div className="mb-2 rounded-lg border border-destructive/25 bg-destructive/5 px-2.5 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-destructive">{STUDIO_COPY.queue.fundsTitle}</p>
+            <Link
+              href="/pricing"
+              className="shrink-0 rounded-full border border-white/12 bg-surface-raised px-2 py-0.5 text-[0.6875rem] font-medium text-foreground transition-colors hover:bg-surface-hover"
+            >
+              {STUDIO_COPY.queue.addCredits}
+            </Link>
+          </div>
+          <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">{STUDIO_COPY.queue.fundsBody}</p>
+        </div>
+      ) : showProgress ? (
+        <p
+          key={`missing-${studio.validation.version}`}
+          className="field-shake mb-2 text-xs font-medium text-destructive"
+          role="status"
+        >
+          {STUDIO_COPY.controls.requiredFields} {done}/{requirements.length}
+        </p>
+      ) : null}
       <Button
         type="button"
         size="cta"
         onClick={() => void studio.submit()}
-        disabled={studio.submission.status === "submitting"}
+        disabled={studio.submission.status === "submitting" || atLimit}
         className="w-full whitespace-nowrap"
       >
         {studio.submission.status === "submitting"

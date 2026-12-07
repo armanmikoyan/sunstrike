@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { CircleNotch as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { OAUTH_PROVIDERS } from "@/app/api/auth/oauth/constants";
 import { ProviderIcon } from "@/components/auth/provider-icon";
 import { Button } from "@/ui/button";
@@ -22,7 +22,7 @@ export function LoginOAuthButtons({ pending, onSelect }: LoginOAuthButtonsProps)
             <span className="flex items-center justify-center gap-2">
               <span className="grid place-items-center">
                 {pending === provider ? (
-                  <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
+                  <LoaderCircle weight="bold" className="size-3.5 animate-spin motion-reduce:animate-none" />
                 ) : (
                   <ProviderIcon provider={provider} className="size-3.5" />
                 )}

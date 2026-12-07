@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { MEGA_MENU_COPY } from "./constants";
 import type { MegaMenuFooterProps } from "./types";
 
@@ -21,7 +21,7 @@ export function MegaMenuFooter({ onClose }: MegaMenuFooterProps) {
           className="flex items-center gap-1 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           {MEGA_MENU_COPY.payg}
-          <ArrowRight className="size-3" />
+          <ArrowRight weight="bold" className="size-3" />
         </Link>
       </div>
     </div>

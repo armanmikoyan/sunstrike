@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, UserRound } from "lucide-react";
+import { SignIn as LogIn, UserCircle as UserRound } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { AVATAR_FRAME_CLASS, AVATAR_PLACEHOLDER_CLASS } from "./constants";
 import type { AccountAvatarProps } from "./types";
@@ -37,7 +37,7 @@ export function AccountAvatar({ avatarUrl, variant = "user" }: AccountAvatarProp
 
   return (
     <span className={cn(AVATAR_FRAME_CLASS, "grid place-items-center bg-white/8 text-foreground/70")}>
-      <UserRound className="size-3.5" strokeWidth={2} />
+      <UserRound className="size-3.5" strokeWidth={2} data-avatar-placeholder />
     </span>
   );
 }

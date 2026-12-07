@@ -1,20 +1,20 @@
 import {
-  AudioLines,
-  Blocks,
+  Waveform as AudioLines,
+  SquaresFour as Blocks,
   Camera,
-  CircleUserRound,
-  Clapperboard,
-  Disc3,
-  Film,
-  ImageIcon,
-  Maximize2,
-  Mic,
-  Music,
+  UserCircle as CircleUserRound,
+  FilmSlate as Clapperboard,
+  VinylRecord as Disc3,
+  FilmStrip as Film,
+  Image as ImageIcon,
+  CornersOut as Maximize2,
+  Microphone as Mic,
+  MusicNote as Music,
   Shapes,
-  WandSparkles,
+  MagicWand as WandSparkles,
   Waves,
-  type LucideIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react/ssr";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import type { MegaMenu } from "./types";
 
 export const NAV_FEATURE_ICONS: Record<string, LucideIcon> = {

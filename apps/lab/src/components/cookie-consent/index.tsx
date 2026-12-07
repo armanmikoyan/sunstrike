@@ -1,6 +1,6 @@
 "use client";
 
-import { Cookie } from "lucide-react";
+import { Cookie } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { cn } from "cn";
 import { Button } from "@/ui/button";
@@ -27,7 +27,7 @@ export function CookieConsent() {
           aria-hidden
           className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/8 bg-surface-raised text-foreground/70"
         >
-          <Cookie className="size-4" />
+          <Cookie weight="bold" className="size-4" />
         </span>
         <div className="min-w-0">
           <p className="text-sm font-medium tracking-[-0.02em]">{COOKIE_CONSENT_COPY.title}</p>

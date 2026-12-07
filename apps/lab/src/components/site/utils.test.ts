@@ -8,6 +8,7 @@ import {
   cssAspectFor,
   resolveAudioTakes,
   resolveMediaItems,
+  resolvePresetItems,
 } from "./utils";
 
 const VIDEO_ASSET: SiteAsset = {
@@ -99,6 +100,26 @@ describe("site utils", () => {
       wallSrc: undefined,
       poster: POSTER_ASSET.url,
     });
+  });
+
+  it("uses the shared asset id for system presets", () => {
+    const seed: SiteMediaSeed = {
+      id: "extra-time",
+      title: "Extra Time",
+      prompt: "Stadium night match",
+      kind: "video",
+      category: "Fashion",
+      model: "Motion 2",
+      cost: 0.51,
+      duration: "0:15",
+      createdAt: "12 min ago",
+      assetId: VIDEO_ASSET.id,
+    };
+
+    expect(resolvePresetItems(undefined, {})).toEqual([]);
+    expect(resolvePresetItems([seed, { ...seed, id: "missing", assetId: "missing" }], { a1: VIDEO_ASSET })).toEqual([
+      expect.objectContaining({ id: VIDEO_ASSET.id, title: "Extra Time", src: VIDEO_ASSET.url }),
+    ]);
   });
 
   it("resolves audio takes with hydrated poster URLs and drops unresolved entries", () => {

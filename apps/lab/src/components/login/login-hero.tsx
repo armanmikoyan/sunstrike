@@ -1,4 +1,4 @@
-import { Clapperboard, Maximize } from "lucide-react";
+import { FilmSlate as Clapperboard, ArrowsOut as Maximize } from "@phosphor-icons/react/ssr";
 import { LogoLockup } from "@/components/brand";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
@@ -47,11 +47,11 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
             ))}
             <div className="ml-1 flex flex-col gap-2 pb-1">
               <span className="flex items-center gap-1.5 text-xs text-white/70">
-                <Clapperboard className="size-3 text-white/70" />
+                <Clapperboard weight="bold" className="size-3 text-white/70" />
                 {loginCopy.motion}
               </span>
               <span className="flex items-center gap-1.5 text-xs text-white/70">
-                <Maximize className="size-3 text-white/70" />
+                <Maximize weight="bold" className="size-3 text-white/70" />
                 {loginCopy.upscale}
               </span>
             </div>

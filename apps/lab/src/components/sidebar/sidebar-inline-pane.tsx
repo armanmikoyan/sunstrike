@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Coins, LogOut, Plus } from "lucide-react";
+import { Coins, SignOut as LogOut, Plus } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { formatUSD } from "@/components/pricing/utils";
 import { ACCOUNT_LINKS, ACCOUNT_MENU_COPY, ACCOUNT_PANE_ITEM_CLASS } from "./constants";

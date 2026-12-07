@@ -2,7 +2,13 @@
 
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineSend } from "@/lib/engine/data";
-import type { GenerationResponse, SubmitGenerationInput, SubmitGenerationResult } from "./types";
+import type {
+  EngineGenerationView,
+  GenerationResponse,
+  GetGenerationResult,
+  SubmitGenerationInput,
+  SubmitGenerationResult,
+} from "./types";
 
 const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
@@ -19,6 +25,18 @@ export async function submitGeneration(input: SubmitGenerationInput): Promise<Su
       inputs: input.inputs,
     },
   });
+
+  if (!result.ok) return { ok: false, status: result.status, message: result.message };
+
+  return { ok: true, generation: result.data.generation };
+}
+
+/** Read one generation; polling uses this until the job is terminal. */
+export async function getGeneration(id: string): Promise<GetGenerationResult> {
+  const result = await engineSend<{ generation: EngineGenerationView }>(
+    `${ENGINE_PATHS.generations}/${encodeURIComponent(id)}`,
+    {},
+  );
 
   if (!result.ok) return { ok: false, status: result.status, message: result.message };
 

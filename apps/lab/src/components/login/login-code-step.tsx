@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { CircleNotch as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import { cn } from "cn";
 import { CodeInput } from "./code-input";
@@ -73,7 +73,7 @@ export function LoginCodeStep({
         <span className="ml-auto flex min-w-0 items-center gap-1.5 text-xs leading-4 text-brand-secondary lg:text-[0.8125rem]">
           {pending === "code" ? (
             <span aria-live="polite" className="flex items-center gap-1.5">
-              <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />
+              <LoaderCircle weight="bold" className="size-3 animate-spin motion-reduce:animate-none" />
               {loginCopy.verifying}
             </span>
           ) : (
@@ -84,7 +84,9 @@ export function LoginCodeStep({
               aria-busy={resending}
               className="flex shrink-0 items-center gap-1.5 underline-offset-2 transition-colors hover:text-brand-tertiary hover:underline disabled:pointer-events-none disabled:no-underline disabled:opacity-60"
             >
-              {resending ? <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" /> : null}
+              {resending ? (
+                <LoaderCircle weight="bold" className="size-3 animate-spin motion-reduce:animate-none" />
+              ) : null}
               {resending
                 ? loginCopy.sending
                 : cooldown > 0

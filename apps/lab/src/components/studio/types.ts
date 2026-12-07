@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import type { MediaItem, MediaKind } from "@/components/media-card/types";
+import type { MediaItem, MediaKind, MediaOrigin } from "@/components/media-card/types";
 import type { FieldProps } from "@/components/settings/types";
 import type { useStudio } from "./hooks";
 import type { StudioTaskTab } from "./constants";
 
 export type GenerationMode = MediaKind;
 
-export type StudioPreviewTab = "guide" | "history" | "output";
+export type StudioPreviewTab = "guide" | "generations";
 
 /** What a generation does with its inputs, mirroring the engine's task names. */
 export type GenerationTask =
@@ -177,7 +177,9 @@ export type StudioProps = {
   initialMode: GenerationMode;
   models?: ModelOption[];
   takes?: StudioTake[];
+  presets?: MediaItem[];
   assets?: MediaItem[];
+  favorites?: MediaItem[];
   balance?: number;
 };
 
@@ -191,7 +193,9 @@ export type StudioPreviewProps = StudioScopedProps & {
   children?: ReactNode;
 };
 
-export type StudioFieldProps = Pick<FieldProps, "label" | "children">;
+export type StudioFieldProps = Pick<FieldProps, "label" | "children"> & {
+  icon?: ReactNode;
+};
 
 export type StudioSelectOption = {
   value: string;
@@ -204,9 +208,11 @@ export type StudioSelectOption = {
 
 export type StudioSelectFieldProps = {
   label: string;
+  icon?: ReactNode;
   value: string;
   options: StudioSelectOption[];
   onChange: (value: string) => void;
+  contentClassName?: string;
 };
 
 /** The engine's setting shape for a generation; audio is not a catalog mode yet. */
@@ -238,9 +244,38 @@ export type EngineGeneration = {
   completedAt: string | null;
 };
 
+export type EngineAssetView = {
+  id: string;
+  kind: MediaKind;
+  origin: MediaOrigin;
+  contentType: string;
+  sizeBytes: number;
+  width: number | null;
+  height: number | null;
+  durationMs: number | null;
+  aspectRatio: string | null;
+  createdAt: string;
+  url: string | null;
+  urlExpiresAt: string | null;
+  status: string;
+};
+
+/** The generation as `GET /api/v1/generations/:id` returns it, with signed output. */
+export type EngineGenerationView = EngineGeneration & {
+  prompt: string | null;
+  modelId: string;
+  settings: GenerationSettingInput;
+  inputs: { assetId: string; role: string; url: string | null }[];
+  output: EngineAssetView | null;
+};
+
 export type GenerationResponse = {
   generation: EngineGeneration;
 };
+
+export type GetGenerationResult =
+  | { ok: true; generation: EngineGenerationView }
+  | { ok: false; status: number; message: string };
 
 export type SubmitGenerationInput = {
   idempotencyKey: string;
@@ -253,6 +288,24 @@ export type SubmitGenerationInput = {
 export type SubmitGenerationResult =
   | { ok: true; generation: EngineGeneration }
   | { ok: false; status: number; message: string };
+
+export type StudioRenderStatus = "submitting" | EngineGenerationStatus;
+
+/** One take in the output workspace; settings are snapshotted when Generate is pressed. */
+export type StudioRender = {
+  id: string;
+  generationId: string | null;
+  prompt: string;
+  modelId: string;
+  modelName: string;
+  settings: GenerationSettingInput;
+  inputs: GenerationInputRef[];
+  status: StudioRenderStatus;
+  price: number;
+  createdAt: string;
+  output: MediaItem | null;
+  failureCode: string | null;
+};
 
 /** What the generate button is doing, from pressed to accepted or rejected. */
 export type StudioSubmission =

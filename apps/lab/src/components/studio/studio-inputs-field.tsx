@@ -1,35 +1,225 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
-import { Check, Layers3, Plus, Search, X } from "lucide-react";
+import { ArrowUpRight, Check, CloudArrowUp, Fire, Heart, Images, Play, Plus, X } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
+import { SearchInput } from "@/ui/search-input";
 import { cn } from "cn";
 import { AssetsSourceFilter } from "@/components/assets/assets-source-filter";
+import { uploadAssetFile } from "@/components/assets/upload";
+import { ASSETS_COPY } from "@/components/assets/constants";
+import { StudioFieldBadge } from "./studio-field-badge";
 import { countSources, filterAssets } from "@/components/assets/utils";
 import type { MediaSourceFilter } from "@/components/media-card/types";
 import { STUDIO_COPY } from "./constants";
-import { slotHint, slotLabel } from "./utils";
+import { referenceEntries, slotHint, slotLabel } from "./utils";
 import type { MediaItem } from "@/components/media-card/types";
+import type { Icon } from "@phosphor-icons/react";
 import type { InputRole, InputSlot, StudioScopedProps } from "./types";
 
-function AssetThumb({ asset, index, onRemove }: { asset: MediaItem; index: number; onRemove: () => void }) {
+const UPLOAD_ACCEPT: Record<InputSlot["kind"], string> = {
+  image: "image/png,image/jpeg,image/webp",
+  video: "video/mp4,video/quicktime,video/webm",
+  audio: "audio/mpeg,audio/wav,audio/mp4",
+};
+
+const PICKER_SOURCE_FILTERS: { value: MediaSourceFilter; label: string }[] = [
+  { value: "all", label: ASSETS_COPY.sources.all },
+  { value: "favorites", label: ASSETS_COPY.sources.favorites },
+  { value: "viral", label: ASSETS_COPY.sources.viral },
+  { value: "generated", label: ASSETS_COPY.sources.generated },
+  { value: "uploaded", label: ASSETS_COPY.sources.uploaded },
+];
+
+function pickerAnchor(rect: DOMRect) {
+  const gap = 12;
+  const isMobile = window.innerWidth < 1024;
+  const width = isMobile ? window.innerWidth - gap * 2 : Math.min(560, window.innerWidth - rect.right - gap * 2);
+  const left = isMobile ? gap : rect.right + gap;
+  const height = Math.min(560, window.innerHeight - gap * 2);
+  const top = isMobile ? gap : Math.max(gap, Math.min(rect.top, window.innerHeight - height - gap));
+
+  return { left, top, width, height };
+}
+
+function PickerMessage({
+  icon: Icon,
+  title,
+  body,
+  children,
+}: {
+  icon: Icon;
+  title: string;
+  body: string;
+  children?: ReactNode;
+}) {
   return (
-    <div className="group relative size-17.5 overflow-hidden rounded-xl border border-white/15 bg-surface-raised">
-      <MediaPoster item={asset} alt={asset.title} sizes="70px" />
-      <span className="absolute left-1 top-1 grid size-4.5 place-items-center rounded-full bg-black/70 font-mono text-[0.625rem] text-white/85">
-        {index}
+    <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-8 text-center">
+      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/10 bg-surface-raised text-muted-foreground">
+        <span
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(255,255,255,0.14),transparent_68%)]"
+        />
+        <Icon weight="bold" className="relative size-5" />
       </span>
+      <p className="mt-4 text-sm font-medium">{title}</p>
+      <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">{body}</p>
+      {children ? (
+        <div className="pointer-events-auto mt-4 flex flex-wrap items-center justify-center gap-2">{children}</div>
+      ) : null}
+    </div>
+  );
+}
+
+function PickerEmpty({
+  source,
+  favoritesEmpty,
+  viralEmpty,
+  searching,
+  canShowAll,
+  onShowAll,
+}: {
+  source: MediaSourceFilter;
+  favoritesEmpty: boolean;
+  viralEmpty: boolean;
+  searching: boolean;
+  canShowAll: boolean;
+  onShowAll: () => void;
+}) {
+  const favorites = source === "favorites";
+  const viral = source === "viral";
+  const title = favorites
+    ? favoritesEmpty
+      ? STUDIO_COPY.controls.noFavorites
+      : STUDIO_COPY.controls.noFavoriteMatches
+    : viral
+      ? viralEmpty
+        ? STUDIO_COPY.controls.noViral
+        : STUDIO_COPY.controls.noMatches
+      : searching || source !== "all"
+        ? STUDIO_COPY.controls.noMatches
+        : STUDIO_COPY.controls.noAssets;
+  const body = favorites
+    ? favoritesEmpty
+      ? STUDIO_COPY.controls.noFavoritesBody
+      : STUDIO_COPY.controls.noFavoriteMatchesBody
+    : viral
+      ? viralEmpty
+        ? STUDIO_COPY.controls.noViralBody
+        : STUDIO_COPY.controls.noMatchesBody
+      : searching || source !== "all"
+        ? STUDIO_COPY.controls.noMatchesBody
+        : STUDIO_COPY.controls.noAssetsBody;
+
+  return (
+    <div className="flex min-h-0 flex-1">
+      <PickerMessage icon={favorites ? Heart : viral ? Fire : Images} title={title} body={body}>
+        <Button asChild size="sm">
+          <Link href="/explore">
+            <ArrowUpRight weight="bold" className="size-3.5" />
+            {STUDIO_COPY.controls.explore}
+          </Link>
+        </Button>
+        {canShowAll ? (
+          <Button variant="quiet" size="sm" onClick={onShowAll}>
+            {STUDIO_COPY.controls.showAll}
+          </Button>
+        ) : null}
+      </PickerMessage>
+    </div>
+  );
+}
+
+function AssetMedia({ asset, sizes, hovered }: { asset: MediaItem; sizes: string; hovered: boolean }) {
+  return (
+    <>
+      <MediaPoster item={asset} alt={asset.title} sizes={sizes} />
+      {asset.kind === "video" && hovered ? (
+        <video
+          aria-hidden
+          src={asset.src}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="pointer-events-none absolute inset-0 size-full object-cover"
+        />
+      ) : null}
+      {asset.kind === "video" ? (
+        <span className="pointer-events-none absolute inset-0 grid place-items-center">
+          <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0">
+            <Play weight="fill" className="size-3.5 fill-current" />
+          </span>
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => void }) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <div
+      className="group relative size-17.5 overflow-hidden rounded-xl border border-white/15 bg-surface-raised"
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+    >
+      <AssetMedia asset={asset} sizes="70px" hovered={hovered} />
       <button
         type="button"
         onClick={onRemove}
         className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-black/70 text-white/85 transition-colors hover:bg-black/90 hover:text-white"
         aria-label={`${STUDIO_COPY.controls.remove} ${asset.title}`}
       >
-        <X className="size-3" />
+        <X weight="bold" className="size-3" />
       </button>
     </div>
+  );
+}
+
+function PickerAssetButton({
+  asset,
+  selected,
+  disabled,
+  onSelect,
+}: {
+  asset: MediaItem;
+  selected: boolean;
+  disabled: boolean;
+  onSelect: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <button
+      type="button"
+      aria-label={asset.title}
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onSelect}
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+      className={cn(
+        "group relative aspect-square overflow-hidden rounded-lg border bg-surface-raised transition-all",
+        selected ? "border-white/45 ring-2 ring-white/25" : "border-white/8 hover:border-white/25",
+        disabled && "cursor-not-allowed opacity-35 hover:border-white/8",
+      )}
+    >
+      <AssetMedia asset={asset} sizes="120px" hovered={hovered} />
+      {selected ? (
+        <span className="absolute right-1.5 top-1.5 grid size-4.5 place-items-center rounded-full bg-foreground text-background">
+          <Check weight="bold" className="size-2.5" />
+        </span>
+      ) : null}
+    </button>
   );
 }
 
@@ -40,14 +230,32 @@ function InputSlotRow({
   onOpen,
   onClose,
 }: StudioScopedProps & { slot: InputSlot; open: boolean; onOpen: () => void; onClose: () => void }) {
+  const addRef = useRef<HTMLButtonElement>(null);
+  const [anchor, setAnchor] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   const task = studio.task;
-  const selected = studio.inputs.flatMap((input, index) => {
-    if (input.role !== slot.role) return [];
-    const asset = studio.assets.find((item) => item.id === input.assetId);
-    return asset ? [{ asset, index: index + 1 }] : [];
-  });
+  const selected = referenceEntries(studio.inputs, studio.assets, studio.presets).filter(
+    (reference) => reference.input.role === slot.role,
+  );
   const full = selected.length >= slot.max;
   const missing = slot.min > 0 && selected.length < slot.min && studio.validation.inputs.includes(slot.role);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const update = () => {
+      const rect = addRef.current?.getBoundingClientRect();
+      if (rect) setAnchor(pickerAnchor(rect));
+    };
+
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+    };
+  }, [open]);
 
   if (!task) return null;
 
@@ -62,60 +270,78 @@ function InputSlotRow({
           <span className="font-mono text-[0.6875rem] text-muted-foreground">
             {selected.length}/{slot.max}
           </span>
-          <span
-            className={cn(
-              "rounded border px-1.5 py-0.5 text-[0.6875rem]",
-              missing
-                ? "border-white/12 text-destructive"
-                : slot.min > 0
-                  ? "border-white/12 text-foreground/70"
-                  : "border-white/7 text-muted-foreground",
-            )}
-          >
-            {slot.min > 0 ? STUDIO_COPY.controls.required : STUDIO_COPY.controls.optional}
-          </span>
+          <StudioFieldBadge required={slot.min > 0} missing={missing} />
         </div>
       </div>
       <div className="relative mt-2 flex flex-wrap gap-2">
         <button
+          ref={addRef}
           type="button"
           data-studio-input-add
-          onClick={onOpen}
+          onClick={() => {
+            const rect = addRef.current?.getBoundingClientRect();
+            if (rect) setAnchor(pickerAnchor(rect));
+            onOpen();
+          }}
           disabled={full}
           aria-label={`${STUDIO_COPY.controls.addReference}: ${slotLabel(task, slot.role)}`}
           className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/12 bg-surface text-muted-foreground transition-colors hover:border-white/25 hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-white/12 disabled:hover:bg-surface disabled:hover:text-muted-foreground"
         >
-          <Plus className="size-3.5" />
+          <Plus weight="bold" className="size-3.5" />
           <span className="text-xs">{STUDIO_COPY.controls.add}</span>
         </button>
-        {selected.map(({ asset, index }) => (
-          <AssetThumb key={asset.id} asset={asset} index={index} onRemove={() => studio.removeInput(asset.id)} />
+        {selected.map(({ asset }) => (
+          <AssetThumb key={asset.id} asset={asset} onRemove={() => studio.removeInput(asset.id)} />
         ))}
-        {open ? (
-          <div
-            data-studio-picker
-            className="absolute inset-x-0 top-[4.875rem] z-20 overflow-hidden rounded-xl border border-white/10 bg-surface shadow-2xl"
-          >
-            <AssetPickerContent studio={studio} slot={slot} onClose={onClose} />
-          </div>
-        ) : null}
+        {open && anchor
+          ? createPortal(
+              <>
+                <div aria-hidden className="fixed inset-0 z-40" />
+                <div
+                  data-studio-picker
+                  style={{
+                    position: "fixed",
+                    left: anchor.left,
+                    top: anchor.top,
+                    width: anchor.width,
+                    height: anchor.height,
+                  }}
+                  className="z-50 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-popover/80 shadow-[0_1.5rem_4rem_-1rem_rgba(0,0,0,0.95),0_0_0_1px_rgba(0,0,0,0.45)] backdrop-blur-2xl backdrop-saturate-150"
+                >
+                  <AssetPickerContent studio={studio} slot={slot} onClose={onClose} />
+                </div>
+              </>,
+              document.body,
+            )
+          : null}
       </div>
     </div>
   );
 }
 
 function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slot: InputSlot; onClose: () => void }) {
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<MediaSourceFilter>("all");
   const [query, setQuery] = useState("");
+  const [uploads, setUploads] = useState<MediaItem[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const task = studio.task;
   if (!task) return null;
 
   const selectedIds = new Set(studio.inputs.filter((input) => input.role === slot.role).map((input) => input.assetId));
-  const inputNumbers = new Map(studio.inputs.map((input, index) => [input.assetId, index + 1]));
-  const matchingKind = studio.assets.filter((asset) => asset.kind === slot.kind);
-  const counts = countSources(matchingKind);
+  const favoriteIds = new Set(studio.favorites.map((asset) => asset.id));
+  const uploadedIds = new Set(uploads.map((asset) => asset.id));
+  const allAssets =
+    uploads.length > 0 ? [...uploads, ...studio.assets.filter((asset) => !uploadedIds.has(asset.id))] : studio.assets;
+  const kindAssets = allAssets.filter((asset) => asset.kind === slot.kind);
+  const kindFavorites = studio.favorites.filter((asset) => asset.kind === slot.kind);
+  const kindPresets = studio.presets.filter((asset) => asset.kind === slot.kind);
+  const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAssets;
+  const counts = { ...countSources(kindAssets), favorites: kindFavorites.length, viral: kindPresets.length };
   const needle = query.trim().toLowerCase();
-  const options = filterAssets(matchingKind, source).filter(
+  const options = (source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds)).filter(
     (asset) =>
       !needle ||
       asset.title.toLowerCase().includes(needle) ||
@@ -125,8 +351,38 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
   const full = selectedIds.size >= slot.max;
   const hasFilters = source !== "all" || needle.length > 0;
 
+  async function upload(file: File | undefined) {
+    if (!file) return;
+
+    setUploadError(null);
+
+    if (!file.type.startsWith(`${slot.kind}/`)) {
+      setUploadError(STUDIO_COPY.controls.uploadWrongTypeByKind[slot.kind]);
+      return;
+    }
+
+    setUploading(true);
+    const result = await uploadAssetFile(file);
+    setUploading(false);
+
+    if (!result.ok) {
+      setUploadError(result.message || STUDIO_COPY.controls.uploadFailed);
+      return;
+    }
+
+    setUploads((current) => [result.item, ...current]);
+    setSource("uploaded");
+    setQuery("");
+    router.refresh();
+
+    if (slot.max === 1) {
+      studio.addInput(result.item.id, slot.role);
+      onClose();
+    }
+  }
+
   return (
-    <div role="region" aria-label={slotLabel(task, slot.role)} className="flex min-h-0 flex-col">
+    <div role="region" aria-label={slotLabel(task, slot.role)} className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-start justify-between gap-3 border-b border-white/7 px-4 py-3.5">
         <div>
           <p className="text-sm font-medium">{slotLabel(task, slot.role)}</p>
@@ -140,98 +396,126 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
           aria-label="Close"
           className="grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
         >
-          <X className="size-3.5" />
+          <X weight="bold" className="size-3.5" />
         </button>
       </div>
 
       <div className="border-b border-white/7 px-4 py-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={STUDIO_COPY.controls.search}
-            aria-label={STUDIO_COPY.controls.search}
-            className="h-8 w-full rounded-lg border border-white/10 bg-surface pl-8 pr-3 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-white/25"
-          />
-        </div>
+        <SearchInput
+          value={query}
+          onValueChange={setQuery}
+          placeholder={STUDIO_COPY.controls.search}
+          ariaLabel={STUDIO_COPY.controls.search}
+        />
         <div className="mt-2.5">
-          <AssetsSourceFilter source={source} counts={counts} onSourceChange={setSource} />
+          <AssetsSourceFilter
+            source={source}
+            counts={counts}
+            onSourceChange={setSource}
+            options={PICKER_SOURCE_FILTERS}
+            showCounts={false}
+            showLabel={false}
+          />
         </div>
       </div>
 
-      {options.length > 0 ? (
-        <div className="grid min-h-0 max-h-[min(52vh,26rem)] auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-5">
-          {options.map((asset) => {
-            const selected = selectedIds.has(asset.id);
-            const index = selected ? (inputNumbers.get(asset.id) ?? null) : null;
-            const disabled = !selected && full;
+      {uploadError ? (
+        <p role="alert" className="px-4 pt-3 text-xs leading-relaxed text-destructive">
+          {uploadError}
+        </p>
+      ) : null}
 
-            return (
+      {options.length > 0 || source === "uploaded" ? (
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div
+            className={cn(
+              "grid min-h-0 auto-rows-max grid-cols-3 content-start gap-2 overflow-y-auto p-4 sm:grid-cols-4",
+              source === "uploaded" && options.length === 0 ? "flex-none" : "flex-1",
+            )}
+          >
+            {source === "uploaded" ? (
               <button
-                key={asset.id}
                 type="button"
-                aria-label={asset.title}
-                aria-pressed={selected}
-                disabled={disabled}
-                onClick={() => {
-                  if (selected) {
-                    studio.removeInput(asset.id);
-                    return;
-                  }
-
-                  studio.addInput(asset.id, slot.role);
-                  if (slot.max === 1) onClose();
-                }}
-                className={cn(
-                  "group relative aspect-square overflow-hidden rounded-lg border bg-surface-raised transition-all",
-                  selected ? "border-white/45 ring-2 ring-white/25" : "border-white/8 hover:border-white/25",
-                  disabled && "cursor-not-allowed opacity-35 hover:border-white/8",
-                )}
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploading}
+                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-surface text-muted-foreground transition-colors hover:border-white/30 hover:bg-surface-hover hover:text-foreground disabled:cursor-wait disabled:opacity-60"
               >
-                <MediaPoster item={asset} alt={asset.title} sizes="120px" />
-                {index ? (
-                  <span className="absolute left-1.5 top-1.5 grid size-4.5 place-items-center rounded-full bg-black/70 font-mono text-[0.625rem] text-white/85">
-                    {index}
-                  </span>
-                ) : null}
-                {selected ? (
-                  <span className="absolute right-1.5 top-1.5 grid size-4.5 place-items-center rounded-full bg-foreground text-background">
-                    <Check className="size-2.5" />
-                  </span>
-                ) : null}
-                <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/75 to-transparent px-1.5 pb-1 pt-4 text-left text-[0.6875rem] text-white/80">
-                  {asset.title}
+                <CloudArrowUp weight="bold" className="size-5" />
+                <span className="text-xs">
+                  {uploading ? STUDIO_COPY.controls.uploading : STUDIO_COPY.controls.upload}
                 </span>
               </button>
-            );
-          })}
-        </div>
-      ) : hasFilters ? (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-10 text-center">
-          <p className="text-xs text-muted-foreground">{STUDIO_COPY.controls.noMatches}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="mt-3 border-white/10"
-            onClick={() => {
-              setSource("all");
-              setQuery("");
-            }}
-          >
-            {STUDIO_COPY.controls.showAll}
-          </Button>
+            ) : null}
+            {options.map((asset) => {
+              const selected = selectedIds.has(asset.id);
+
+              return (
+                <PickerAssetButton
+                  key={asset.id}
+                  asset={asset}
+                  selected={selected}
+                  disabled={!selected && full}
+                  onSelect={() => {
+                    if (selected) {
+                      studio.removeInput(asset.id);
+                      return;
+                    }
+
+                    studio.addInput(asset.id, slot.role);
+                    if (slot.max === 1) onClose();
+                  }}
+                />
+              );
+            })}
+          </div>
+          {source === "uploaded" && options.length === 0 ? (
+            <div className="pointer-events-none absolute inset-0">
+              <PickerMessage
+                icon={CloudArrowUp}
+                title={
+                  needle.length > 0 ? STUDIO_COPY.controls.noMatches : STUDIO_COPY.controls.noUploadsByKind[slot.kind]
+                }
+                body={
+                  needle.length > 0
+                    ? STUDIO_COPY.controls.noMatchesBody
+                    : STUDIO_COPY.controls.noUploadsBodyByKind[slot.kind]
+                }
+              >
+                <Button asChild size="sm">
+                  <Link href="/explore">
+                    <ArrowUpRight weight="bold" className="size-3.5" />
+                    {STUDIO_COPY.controls.explore}
+                  </Link>
+                </Button>
+              </PickerMessage>
+            </div>
+          ) : null}
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 py-10 text-center">
-          <p className="text-xs text-muted-foreground">{STUDIO_COPY.controls.noAssets}</p>
-          <Button asChild variant="outline" size="sm" className="mt-3 border-white/10">
-            <Link href="/assets">{STUDIO_COPY.controls.openAssets}</Link>
-          </Button>
-        </div>
+        <PickerEmpty
+          source={source}
+          favoritesEmpty={kindFavorites.length === 0}
+          viralEmpty={kindPresets.length === 0}
+          searching={needle.length > 0}
+          canShowAll={hasFilters && source !== "favorites"}
+          onShowAll={() => {
+            setSource("all");
+            setQuery("");
+          }}
+        />
       )}
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={UPLOAD_ACCEPT[slot.kind]}
+        className="hidden"
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          void upload(file);
+        }}
+      />
 
       <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/7 bg-surface px-4 py-3">
         <span className="text-xs text-muted-foreground">
@@ -268,18 +552,9 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
 
   return (
     <div className="relative mt-5">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.library}</p>
-        <Link
-          href="/assets"
-          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <Layers3 className="size-2.5" />
-          {STUDIO_COPY.controls.openAssets}
-        </Link>
-      </div>
-      <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted-foreground">
-        {STUDIO_COPY.controls.referenceOrder}
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Images weight="bold" className="size-3.5" />
+        {STUDIO_COPY.controls.library}
       </p>
       {studio.taskSlots.map((slot) => (
         <InputSlotRow

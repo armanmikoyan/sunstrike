@@ -65,13 +65,24 @@ export function assetTime(asset: MediaItem): string {
   return new Intl.DateTimeFormat(MEDIA_DATE_LOCALE, { hour: "numeric", minute: "2-digit" }).format(date);
 }
 
-export function filterAssets(assets: readonly MediaItem[], source: MediaSourceFilter): MediaItem[] {
+export function filterAssets(
+  assets: readonly MediaItem[],
+  source: MediaSourceFilter,
+  favoriteIds: ReadonlySet<string> = new Set(),
+): MediaItem[] {
+  if (source === "favorites") return assets.filter((asset) => favoriteIds.has(asset.id));
+
   return source === "all" ? [...assets] : assets.filter((asset) => asset.origin === source);
 }
 
-export function countSources(assets: readonly MediaItem[]): Record<MediaSourceFilter, number> {
+export function countSources(
+  assets: readonly MediaItem[],
+  favoriteIds: ReadonlySet<string> = new Set(),
+): Record<MediaSourceFilter, number> {
   return {
     all: assets.length,
+    favorites: assets.filter((asset) => favoriteIds.has(asset.id)).length,
+    viral: 0,
     generated: assets.filter((asset) => asset.origin === "generated").length,
     uploaded: assets.filter((asset) => asset.origin === "uploaded").length,
   };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { ArrowsClockwise as RefreshCw } from "@phosphor-icons/react/ssr";
 import { IconBox } from "@/ui/icon-box";
 import { Switch } from "@/ui/switch";
 import { cn } from "cn";
@@ -15,7 +15,7 @@ export function AutoTopUpCard() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <IconBox>
-            <RefreshCw className="size-3.5" strokeWidth={1.8} />
+            <RefreshCw weight="bold" className="size-3.5" strokeWidth={1.8} />
           </IconBox>
           <div>
             <p className="text-xs font-medium">{AUTO_TOP_UP_COPY.title}</p>

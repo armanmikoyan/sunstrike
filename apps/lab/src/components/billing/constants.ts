@@ -1,4 +1,10 @@
-import { ArrowDownToLine, Coins, Film, Image as ImageIcon, type LucideIcon } from "lucide-react";
+import {
+  DownloadSimple as ArrowDownToLine,
+  Coins,
+  FilmStrip as Film,
+  Image as ImageIcon,
+} from "@phosphor-icons/react/ssr";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import type { EngineTransactionType, TransactionDisplay, UsageTransactionKind } from "./types";
 
 export const TRANSACTION_DISPLAY: Record<EngineTransactionType, TransactionDisplay> = {

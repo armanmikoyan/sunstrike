@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { SidebarSimple as PanelLeftClose, SidebarSimple as PanelLeftOpen } from "@phosphor-icons/react/ssr";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { SIDEBAR_COPY } from "./constants";
 import type { SidebarToggleProps } from "./types";

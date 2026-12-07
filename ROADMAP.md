@@ -28,8 +28,11 @@ signed input URLs), so this is a drop-in adapter.
 - **Scope.** `generations/providers/runware/` implementing `GenerationProvider`:
   map settings to `imageInference`/`videoInference`, submit to Runware, poll the
   `taskUUID` for video, download the result and return `OutputFile`; map errors
-  and timeouts to retryable vs terminal. Select the provider at the composition
-  root (`worker.ts`) by env, keeping fake for dev.
+  and timeouts to retryable vs terminal. Map `ProviderJob.inputs` by role to
+  Runware's `frameImages`, `referenceImages`, `referenceVideos` and
+  `referenceAudios`, and strip UI-only `@Image 1` / `@Video 1` / `@Audio 1`
+  handles from the prompt before submission. Select the provider at the
+  composition root (`worker.ts`) by env, keeping fake for dev.
 - **Done when.** A queued job for a catalog model renders real media that lands
   in `/assets`; a provider failure refunds and notifies.
 - **Depends on.** P1 to trigger jobs from the UI (testable via the API before).

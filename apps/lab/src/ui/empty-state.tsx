@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
-import type { LucideIcon } from "lucide-react";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 
 type EmptyStateProps = {
   icon: LucideIcon;
@@ -18,7 +18,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
         className,
       )}
     >
-      <Icon className="size-5 text-muted-foreground" />
+      <Icon weight="bold" className="size-5 text-muted-foreground" />
       <p className="mt-3 text-sm font-medium">{title}</p>
       <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       {action ? <div className="mt-4">{action}</div> : null}

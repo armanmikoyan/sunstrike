@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Layers3, Paperclip, Plus, Upload } from "lucide-react";
+import { Stack as Layers3, Paperclip, Plus, UploadSimple as Upload } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,
@@ -38,7 +38,7 @@ export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachme
                 className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                 aria-label={COMPOSER_COPY.attach.ariaLabel}
               >
-                <Paperclip className="size-3.75" />
+                <Paperclip weight="bold" className="size-3.75" />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
@@ -47,16 +47,16 @@ export function ComposerAttachMenu({ composer: { fileInputRef, mode, setAttachme
         <DropdownMenuContent align="start" className="w-56 p-1">
           <DropdownMenuLabel>{COMPOSER_COPY.attach.menuLabel}</DropdownMenuLabel>
           <DropdownMenuItem onSelect={() => fileInputRef.current?.click()}>
-            <Upload className="text-muted-foreground" />
+            <Upload weight="bold" className="text-muted-foreground" />
             {COMPOSER_COPY.attach.upload}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setAttachment(COMPOSER_COPY.attach.pastedName)}>
-            <Plus className="text-muted-foreground" />
+            <Plus weight="bold" className="text-muted-foreground" />
             {COMPOSER_COPY.attach.paste}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/assets">
-              <Layers3 className="text-muted-foreground" />
+              <Layers3 weight="bold" className="text-muted-foreground" />
               {COMPOSER_COPY.attach.fromLibrary}
             </Link>
           </DropdownMenuItem>

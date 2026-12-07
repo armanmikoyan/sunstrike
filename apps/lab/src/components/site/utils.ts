@@ -69,6 +69,23 @@ export function resolveMediaItems(
   return seeds.map((seed) => resolveMediaItem(seed, assets)).filter((item): item is MediaItem => item !== null);
 }
 
+/** System presets use the underlying shared asset id so they can be selected as generation inputs. */
+export function resolvePresetItems(
+  seeds: readonly SiteMediaSeed[] | undefined,
+  assets: Record<string, SiteAsset>,
+): MediaItem[] {
+  if (!seeds) return [];
+
+  return seeds
+    .map((seed): MediaItem | null => {
+      const item = resolveMediaItem(seed, assets);
+      const main = assets[seed.assetId];
+
+      return item && main ? { ...item, id: main.id } : null;
+    })
+    .filter((item): item is MediaItem => item !== null);
+}
+
 export function resolveAudioTakes(
   seeds: readonly SiteAudioTakeSeed[] | undefined,
   assets: Record<string, SiteAsset>,

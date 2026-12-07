@@ -1,7 +1,7 @@
 import { Provider } from "jotai";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { testMediaItems, testModels } from "@/test/fixtures";
 import { Studio } from ".";
 import { StudioSkeleton } from "./studio-skeleton";
@@ -31,6 +31,10 @@ async function renderStudio(mode: GenerationMode = "video", models = testModels,
 
 const priced = (amount: string) => (_: string, node: Element | null) =>
   node?.textContent === amount && Boolean(node?.classList.contains("tabular-nums"));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("studio", () => {
   it("opens in video mode", async () => {
@@ -120,7 +124,9 @@ describe("studio", () => {
 
   it("shows the aspect ratio presets", async () => {
     await renderStudio("video");
-    expect(screen.getAllByRole("button", { name: /Landscape|Portrait|Square/ }).length).toBeGreaterThan(0);
+    await userEvent.click(screen.getByRole("button", { name: /16:9/ }));
+    expect(screen.getByText("Landscape")).toBeInTheDocument();
+    expect(screen.getByText("Portrait")).toBeInTheDocument();
   });
 
   it("gives each video task its own controls", async () => {
@@ -134,9 +140,10 @@ describe("studio", () => {
     expect(screen.getByText("Motion video")).toBeInTheDocument();
     expect(screen.getByText("Character image")).toBeInTheDocument();
     expect(screen.queryByText("Inputs")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Type @/)).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Prompt" })).not.toBeInTheDocument();
     expect(screen.queryByText("Aspect ratio")).not.toBeInTheDocument();
-    expect(screen.getByRole("checkbox")).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
 
   it("explains the selected task until a take is chosen", async () => {
@@ -163,60 +170,37 @@ describe("studio", () => {
     expect(clips).toEqual(["/studio/guides/motion.mp4", "/studio/guides/character.mp4", "/studio/guides/generate.mp4"]);
   });
 
-  it("switches between how it works and history without an output tab", async () => {
+  it("switches between how it works and my generations", async () => {
     await renderStudio("video");
 
     expect(screen.getByRole("tab", { name: /How it works/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
     expect(screen.getByText("Describe a shot and the model generates an original clip.")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("tab", { name: /History/ }));
+    await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
-    expect(screen.getByRole("tab", { name: /History/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Recent takes")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /My generations/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("Nothing rendered yet")).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
     expect(screen.queryByText("Describe a shot and the model generates an original clip.")).not.toBeInTheDocument();
   });
 
-  it("shows an empty history state", async () => {
+  it("shows an empty generations state", async () => {
     await renderStudio("video", testModels, []);
 
-    await userEvent.click(screen.getByRole("tab", { name: /History/ }));
+    await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
-    expect(screen.getByText("No takes yet")).toBeInTheDocument();
+    expect(screen.getByText("Nothing rendered yet")).toBeInTheDocument();
   });
 
-  it("reveals output only after a take is selected", async () => {
+  it("keeps old mock takes out of my generations", async () => {
     await renderStudio("video");
 
-    expect(screen.queryByRole("tab", { name: /Output/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: /My generations/ }));
 
-    await userEvent.click(screen.getByRole("tab", { name: /History/ }));
-    await userEvent.click(screen.getByRole("button", { name: /Motion Clip 01/ }));
-
-    expect(screen.getByRole("tab", { name: /Output/ })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("button", { name: "Play preview" })).toBeInTheDocument();
-    expect(screen.queryByText("Describe a shot and the model generates an original clip.")).not.toBeInTheDocument();
-  });
-
-  it("shows image take details without video duration", async () => {
-    await renderStudio("image", testModels, [testMediaItems[1]]);
-
-    await userEvent.click(screen.getByRole("tab", { name: /History/ }));
-    await userEvent.click(screen.getByRole("button", { name: /Image Frame 02/ }));
-
-    expect(screen.getAllByText("Image Frame 02").length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Play preview" })).toBeInTheDocument();
-  });
-
-  it("shows audio take details without a video stage", async () => {
-    await renderStudio("audio", testModels, [testMediaItems[0]]);
-
-    await userEvent.click(screen.getByRole("tab", { name: /History/ }));
-    await userEvent.click(screen.getByRole("button", { name: /Motion Clip 01/ }));
-
-    expect(screen.getAllByText("Motion Clip 01").length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Play preview" })).toBeInTheDocument();
+    expect(screen.queryByText("Recent takes")).not.toBeInTheDocument();
+    expect(screen.queryByText("Motion Clip 01")).not.toBeInTheDocument();
+    expect(screen.getByText("Nothing rendered yet")).toBeInTheDocument();
   });
 
   it("returns home from its back control", async () => {
@@ -237,6 +221,7 @@ describe("studio skeleton", () => {
       title: "Image Studio",
       generate: "Generate image",
       assets: false,
+      references: false,
       duration: false,
       format: false,
     },
@@ -245,6 +230,7 @@ describe("studio skeleton", () => {
       title: "Video Studio",
       generate: "Generate video",
       assets: true,
+      references: true,
       duration: true,
       format: false,
     },
@@ -253,20 +239,24 @@ describe("studio skeleton", () => {
       title: "Audio Studio",
       generate: "Generate audio",
       assets: false,
+      references: false,
       duration: true,
       format: true,
     },
-  ])("matches the $path chrome before the studio loads", ({ path, title, generate, assets, duration, format }) => {
-    setPathname(path);
-    render(<StudioSkeleton />);
+  ])(
+    "matches the $path chrome before the studio loads",
+    ({ path, title, generate, assets, references, duration, format }) => {
+      setPathname(path);
+      render(<StudioSkeleton />);
 
-    expect(screen.getByText(title)).toBeInTheDocument();
-    expect(screen.getByText("Prompt")).toBeInTheDocument();
-    expect(screen.queryByText("Assets") !== null).toBe(assets);
-    expect(screen.queryByText(/Assets have numbers/) !== null).toBe(assets);
-    expect(screen.getByText(generate, { exact: false })).toBeInTheDocument();
-    expect(screen.queryByText("Duration") !== null).toBe(duration);
-    expect(screen.queryByText("Format") !== null).toBe(format);
-    expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);
-  });
+      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.getByText("Prompt")).toBeInTheDocument();
+      expect(screen.queryByText("Assets") !== null).toBe(assets);
+      expect(screen.queryByText(/Type @/) !== null).toBe(references);
+      expect(screen.getByText(generate, { exact: false })).toBeInTheDocument();
+      expect(screen.queryByText("Duration") !== null).toBe(duration);
+      expect(screen.queryByText("Format") !== null).toBe(format);
+      expect(screen.queryByText("Aspect ratio") !== null).toBe(!format);
+    },
+  );
 });

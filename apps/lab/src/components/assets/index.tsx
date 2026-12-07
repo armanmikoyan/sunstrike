@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid } from "lucide-react";
+import { SquaresFour as LayoutGrid } from "@phosphor-icons/react/ssr";
 import { useRef, useState } from "react";
 import { GenerateEmptyState } from "@/components/generate-empty-state";
 import { Button } from "@/ui/button";
@@ -14,13 +14,22 @@ import { ASSETS_COPY } from "./constants";
 import { countSources, filterAssets, groupAssetsByDay } from "./utils";
 import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
 
-export function Assets({ assets = [], trending = [] }: { assets?: MediaItem[]; trending?: MediaItem[] }) {
+export function Assets({
+  assets = [],
+  trending = [],
+  favoriteIds = [],
+}: {
+  assets?: MediaItem[];
+  trending?: MediaItem[];
+  favoriteIds?: string[];
+}) {
   const [source, setSource] = useState<MediaSourceFilter>("all");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const favoriteSet = new Set(favoriteIds);
 
-  const visible = filterAssets(assets, source);
+  const visible = filterAssets(assets, source, favoriteSet);
   const groups = groupAssetsByDay(visible);
-  const counts = countSources(assets);
+  const counts = countSources(assets, favoriteSet);
   const empty = assets.length === 0;
   const filterEmpty = !empty && visible.length === 0;
 
@@ -46,7 +55,7 @@ export function Assets({ assets = [], trending = [] }: { assets?: MediaItem[]; t
         />
       ) : null}
 
-      {visible.length ? <AssetsGrid groups={groups} /> : null}
+      {visible.length ? <AssetsGrid groups={groups} favoriteIds={favoriteSet} /> : null}
     </PageShell>
   );
 }

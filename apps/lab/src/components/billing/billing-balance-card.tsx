@@ -1,4 +1,4 @@
-import { Coins } from "lucide-react";
+import { Coins } from "@phosphor-icons/react/ssr";
 import { formatUSD } from "@/components/pricing/utils";
 import { BILLING_COPY } from "./constants";
 
@@ -27,7 +27,7 @@ export function BillingBalanceCard({ balance = 0, loading = false }: { balance?:
       <div>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Coins className="size-3 text-muted-foreground" />
+            <Coins weight="bold" className="size-3 text-muted-foreground" />
             {BILLING_COPY.balance.label}
           </span>
           <span className="font-mono text-xs text-muted-foreground">{BILLING_COPY.balance.tag}</span>

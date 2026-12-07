@@ -1,4 +1,4 @@
-import { AudioLines, Film, ImageIcon } from "lucide-react";
+import { Waveform as AudioLines, FilmStrip as Film, Image as ImageIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import type { MediaKind } from "@/components/media-card/types";
 
@@ -20,11 +20,11 @@ export function MediaKindBadge({ kind, label, time, iconOnly = false, className 
   const iconClass = iconOnly ? "size-2.5" : "size-3.5 shrink-0";
   const icon =
     kind === "video" ? (
-      <Film className={iconClass} />
+      <Film weight="bold" className={iconClass} />
     ) : kind === "audio" ? (
-      <AudioLines className={iconClass} />
+      <AudioLines weight="bold" className={iconClass} />
     ) : (
-      <ImageIcon className={iconClass} />
+      <ImageIcon weight="bold" className={iconClass} />
     );
 
   if (iconOnly) {

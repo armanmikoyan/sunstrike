@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Download } from "lucide-react";
+import { DownloadSimple as Download } from "@phosphor-icons/react/ssr";
 import { PaneHeader } from "@/components/pane-header";
 import { Button } from "@/ui/button";
 import { BILLING_COPY } from "./constants";
@@ -14,7 +14,7 @@ export function UsagePane({ transactions = [] }: { transactions?: UsageTransacti
         description={BILLING_COPY.usage.description}
         action={
           <Button variant="quiet" className="shrink-0 border-white/8">
-            <Download className="size-3" />
+            <Download weight="bold" className="size-3" />
             {BILLING_COPY.receipts.download}
           </Button>
         }

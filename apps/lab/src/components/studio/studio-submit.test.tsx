@@ -1,15 +1,23 @@
-import { Provider } from "jotai";
-import { render, screen } from "@testing-library/react";
+import { useEffect, useState } from "react";
+import { Provider, useSetAtom } from "jotai";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/ui/tooltip";
 import { testMediaItems, testModels } from "@/test/fixtures";
+import type { MediaItem } from "@/components/media-card/types";
+import { PromptComposer } from "@/components/prompt-composer";
+import { routerMock } from "~/vitest.setup";
 import { Studio } from ".";
-import type { EngineGeneration, GenerationMode, GenerationTask } from "./types";
+import { attachmentAtom } from "./state";
+import type { EngineAssetView, EngineGeneration, EngineGenerationView, GenerationMode, GenerationTask } from "./types";
 
 const submitGenerationMock = vi.hoisted(() => vi.fn());
+const getGenerationMock = vi.hoisted(() => vi.fn());
+const uploadAssetFileMock = vi.hoisted(() => vi.fn());
 
-vi.mock("./actions", () => ({ submitGeneration: submitGenerationMock }));
+vi.mock("./actions", () => ({ submitGeneration: submitGenerationMock, getGeneration: getGenerationMock }));
+vi.mock("@/components/assets/upload", () => ({ uploadAssetFile: uploadAssetFileMock }));
 
 const GENERATE: Record<GenerationMode, RegExp> = {
   video: /^Generate video/,
@@ -28,11 +36,93 @@ const generation: EngineGeneration = {
   completedAt: null,
 };
 
-function renderStudio(mode: GenerationMode = "video", assets = testMediaItems, models = testModels) {
+const outputAsset: EngineAssetView = {
+  id: "asset-1",
+  kind: "image",
+  origin: "generated",
+  contentType: "image/png",
+  sizeBytes: 1024,
+  width: 1024,
+  height: 1024,
+  durationMs: null,
+  aspectRatio: "1:1",
+  createdAt: generation.createdAt,
+  url: "https://example.com/output.png",
+  urlExpiresAt: null,
+  status: "ready",
+};
+
+const generationView: EngineGenerationView = {
+  ...generation,
+  status: "succeeded",
+  prompt: "a lighthouse",
+  modelId: testModels[0]?.id ?? "model",
+  settings: {
+    mode: "video",
+    resolution: "720p",
+    aspectRatio: "16:9",
+    durationSeconds: 5,
+    audio: false,
+    task: "text_to_video",
+  },
+  inputs: [],
+  output: outputAsset,
+};
+
+function AttachmentSeed({ name }: { name: string }) {
+  const setAttachment = useSetAtom(attachmentAtom);
+
+  useEffect(() => {
+    setAttachment(name);
+  }, [name, setAttachment]);
+
+  return null;
+}
+
+function TransitionHarness({ mode }: { mode: GenerationMode }) {
+  const [inStudio, setInStudio] = useState(false);
+
+  useEffect(() => {
+    routerMock.push.mockImplementation(() => setInStudio(true));
+  }, []);
+
+  if (inStudio) {
+    return (
+      <Studio
+        initialMode={mode}
+        models={testModels}
+        takes={testMediaItems.slice(0, 4)}
+        assets={testMediaItems}
+        balance={10.54}
+      />
+    );
+  }
+
+  return <PromptComposer models={testModels} />;
+}
+
+function renderStudio(
+  mode: GenerationMode = "video",
+  assets = testMediaItems,
+  models = testModels,
+  balance = 10.54,
+  attachment?: string,
+  favorites: MediaItem[] = [],
+  presets: MediaItem[] = [],
+) {
   return render(
     <Provider>
+      {attachment ? <AttachmentSeed name={attachment} /> : null}
       <TooltipProvider>
-        <Studio initialMode={mode} models={models} takes={testMediaItems.slice(0, 4)} assets={assets} balance={10.54} />
+        <Studio
+          initialMode={mode}
+          models={models}
+          takes={testMediaItems.slice(0, 4)}
+          assets={assets}
+          favorites={favorites}
+          presets={presets}
+          balance={balance}
+        />
       </TooltipProvider>
     </Provider>,
   );
@@ -45,7 +135,11 @@ async function generate(mode: GenerationMode = "video", text = "a lighthouse") {
 
 describe("studio generation submit", () => {
   beforeEach(() => {
+    window.sessionStorage.clear();
     submitGenerationMock.mockReset();
+    getGenerationMock.mockReset();
+    uploadAssetFileMock.mockReset();
+    getGenerationMock.mockResolvedValue({ ok: false, status: 404, message: "not found" });
   });
 
   it("submits the prompt and shows the accepted state", async () => {
@@ -55,7 +149,7 @@ describe("studio generation submit", () => {
     await generate();
 
     expect(await screen.findByText("Rendering your video…")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Output/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: /My generations/ })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(submitGenerationMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -65,6 +159,136 @@ describe("studio generation submit", () => {
         settings: expect.objectContaining({ task: "text_to_video" }),
       }),
     );
+  });
+
+  it("restores renders after a reload", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+
+    const { unmount } = renderStudio();
+    await generate();
+    await screen.findByText("Rendering your video…");
+    unmount();
+
+    renderStudio();
+
+    expect(await screen.findByText("Rendering your video…")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /My generations/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("moves a queued render to ready when polling completes", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    getGenerationMock.mockResolvedValue({ ok: true, generation: generationView });
+
+    renderStudio();
+    await generate();
+
+    expect(await screen.findByRole("link", { name: "Download" })).toBeInTheDocument();
+    expect(getGenerationMock).toHaveBeenCalledWith(generation.id);
+  });
+
+  it("does not repoll immediately when a queued render has not changed", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    getGenerationMock.mockResolvedValue({
+      ok: true,
+      generation: { ...generationView, status: "queued", output: null, failureCode: null },
+    });
+
+    renderStudio();
+    await generate();
+
+    await waitFor(() => expect(getGenerationMock).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(getGenerationMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a failed render and reuses its settings", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+    getGenerationMock.mockResolvedValue({
+      ok: true,
+      generation: { ...generationView, status: "failed", output: null, failureCode: "MODEL_ERROR" },
+    });
+
+    renderStudio();
+    await generate();
+
+    expect(await screen.findByText("This render didn't finish")).toBeInTheDocument();
+    expect(screen.getByText("MODEL_ERROR")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Reuse settings" }));
+
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
+    expect(screen.getByRole("tab", { name: /How it works/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("keeps multiple renders in the rail and switches between them", async () => {
+    submitGenerationMock
+      .mockResolvedValueOnce({
+        ok: true,
+        generation: { ...generation, id: "11111111-1111-4111-8111-111111111111" },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        generation: { ...generation, id: "22222222-2222-4222-8222-222222222222" },
+      });
+
+    renderStudio();
+    await generate();
+    await userEvent.type(screen.getByRole("textbox", { name: "Prompt" }), "second");
+    await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
+
+    expect(await screen.findByRole("button", { name: "a lighthouse" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "second" })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "a lighthouse" }));
+
+    expect(screen.getByRole("button", { name: "a lighthouse" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps the prompt when the request fails unexpectedly", async () => {
+    submitGenerationMock.mockRejectedValue(new Error("Network down"));
+
+    renderStudio();
+    await generate();
+
+    expect(await screen.findByText("Network down")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
+  });
+
+  it("clears the prompt and references after the generation is accepted", async () => {
+    submitGenerationMock.mockResolvedValue({ ok: true, generation });
+
+    renderStudio();
+    await generate();
+
+    expect(await screen.findByText("Rendering your video…")).toBeInTheDocument();
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    expect(prompt).toHaveValue("");
+    expect(prompt).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("carries the home prompt into the studio", async () => {
+    render(
+      <Provider>
+        <TooltipProvider>
+          <TransitionHarness mode="video" />
+        </TooltipProvider>
+      </Provider>,
+    );
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Describe your generation" }), "a lighthouse");
+    await userEvent.click(screen.getByRole("button", { name: "Start generation" }));
+
+    expect(await screen.findByRole("textbox", { name: "Prompt" })).toHaveValue("a lighthouse");
+    expect(routerMock.push).toHaveBeenCalledWith("/create/video");
+  });
+
+  it("attaches a matching home reference on load", async () => {
+    renderStudio("video", testMediaItems, testModels, 10.54, "Image Frame 02.png");
+
+    await waitFor(() => expect(screen.getByText("Reference images")).toBeInTheDocument());
+    expect(screen.getByText("1/9")).toBeInTheDocument();
   });
 
   it("shows how many references a slot takes and closes the picker when full", async () => {
@@ -131,6 +355,95 @@ describe("studio generation submit", () => {
     await userEvent.type(screen.getByRole("searchbox", { name: "Search assets" }), "frame 10");
     expect(screen.getByRole("button", { name: "Image Frame 10" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Image Frame 02" })).not.toBeInTheDocument();
+  });
+
+  it("plays video assets while hovered", async () => {
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+
+    const tile = screen.getByRole("button", { name: "Motion Clip 01" });
+    expect(tile.querySelector("video")).toBeNull();
+
+    fireEvent.pointerEnter(tile);
+    const video = tile.querySelector("video");
+    expect(video).toHaveAttribute("src", testMediaItems[0]?.src);
+    expect(video).toHaveAttribute("autoplay");
+    expect(video).toHaveAttribute("loop");
+    expect(video?.muted).toBe(true);
+
+    fireEvent.pointerLeave(tile);
+    expect(tile.querySelector("video")).toBeNull();
+  });
+
+  it("picks a reference from favorites", async () => {
+    renderStudio("video", testMediaItems, testModels, 10.54, undefined, [testMediaItems[1]!]);
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+
+    expect(screen.getByRole("button", { name: "Image Frame 02" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Image Frame 04" })).not.toBeInTheDocument();
+  });
+
+  it("picks a system preset from the Viral tab", async () => {
+    const preset = {
+      ...testMediaItems[2]!,
+      id: "10000000-0000-4000-8000-000000000011",
+      title: "Viral Preset",
+      kind: "image" as const,
+    };
+
+    renderStudio("video", [], testModels, 10.54, undefined, [], [preset]);
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Viral" }));
+
+    const choose = screen.getByRole("button", { name: "Viral Preset" });
+    await userEvent.click(choose);
+
+    expect(choose).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Remove Viral Preset" })).toBeInTheDocument();
+  });
+
+  it("offers upload and explore when favorites are empty", async () => {
+    renderStudio("video", testMediaItems, testModels, 10.54, undefined, []);
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Favorites" }));
+
+    expect(screen.getByText("No favorites yet")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore assets" })).toHaveAttribute("href", "/explore");
+  });
+
+  it("uploads from an empty picker and shows the new asset", async () => {
+    const uploaded = {
+      ...testMediaItems[0]!,
+      id: "uploaded-1",
+      title: "Image Upload",
+      kind: "image" as const,
+      origin: "uploaded" as const,
+    };
+    uploadAssetFileMock.mockResolvedValue({ ok: true, item: uploaded });
+
+    renderStudio("video", [], testModels, 10.54);
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Uploaded" }));
+
+    expect(screen.getByRole("button", { name: "Upload" })).toBeInTheDocument();
+    expect(screen.getByText("No image uploads yet")).toBeInTheDocument();
+    expect(screen.getByText("Upload an image file to use it as a reference.")).toBeInTheDocument();
+
+    const input = document.querySelector('[data-studio-picker] input[type="file"]') as HTMLInputElement;
+    expect(input).toHaveAttribute("accept", "image/png,image/jpeg,image/webp");
+    fireEvent.change(input, { target: { files: [new File(["image"], "frame.png", { type: "image/png" })] } });
+
+    await waitFor(() => expect(uploadAssetFileMock).toHaveBeenCalled());
+    expect(await screen.findByRole("button", { name: "Image Upload" })).toBeInTheDocument();
   });
 
   it("shows every asset again when a filter hides them all", async () => {
@@ -200,7 +513,6 @@ describe("studio generation submit", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Character image" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
 
-    await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
     expect(submitGenerationMock).toHaveBeenCalledWith(
@@ -214,14 +526,13 @@ describe("studio generation submit", () => {
     );
   });
 
-  it("marks Motion Control fields until its inputs and consent are present", async () => {
+  it("marks Motion Control fields until its inputs are present", async () => {
     submitGenerationMock.mockResolvedValue({ ok: true, generation });
 
     renderStudio();
     await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
-    expect(screen.getByRole("checkbox")).toHaveAttribute("aria-invalid", "true");
     expect(submitGenerationMock).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
@@ -229,9 +540,6 @@ describe("studio generation submit", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add reference: Character image" }));
     await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
 
-    expect(screen.getByRole("checkbox")).toHaveAttribute("aria-invalid", "true");
-
-    await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(screen.getByRole("button", { name: GENERATE.video }));
 
     expect(submitGenerationMock).toHaveBeenCalled();
@@ -246,22 +554,157 @@ describe("studio generation submit", () => {
     expect(prompt).toHaveAttribute("aria-invalid", "true");
     expect(prompt.className).not.toContain("border-destructive");
     expect(prompt.closest(".field-shake")).not.toBeNull();
-    expect(screen.getByText("Required")).toBeInTheDocument();
+    expect(screen.getByText("Required")).toHaveClass("border");
+    expect(screen.getByRole("status")).toHaveTextContent("Required fields 0/1");
+    expect(screen.getByRole("status")).toHaveClass("field-shake");
     expect(submitGenerationMock).not.toHaveBeenCalled();
 
     await userEvent.type(prompt, "a lighthouse");
 
     expect(screen.getByRole("textbox", { name: "Prompt" })).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("checks the balance before queuing", async () => {
+    renderStudio("video", testMediaItems, testModels, 0);
+    await screen.findByText("$0.43");
+    await generate();
+
+    expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);
+    expect(submitGenerationMock).not.toHaveBeenCalled();
+  });
+
+  it("hides the balance warning when the new options are affordable", async () => {
+    renderStudio("video", testMediaItems, testModels, 0.4);
+    await screen.findByText("$0.43");
+    await generate();
+
+    expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);
+
+    await userEvent.click(screen.getByRole("button", { name: "Duration: 5s" }));
+    screen.getByRole("slider", { name: "Duration" }).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+
+    await waitFor(() => expect(screen.queryByText("Not enough balance")).not.toBeInTheDocument());
+  });
+
+  it("inserts an @ reference into the prompt", async () => {
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.type(prompt, "use @");
+
+    expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("option", { name: /@Image 1/ }));
+
+    expect(prompt).toHaveValue("use @Image 1 ");
+    expect(screen.getByText("@Image 1")).toHaveClass("text-brand-secondary");
+
+    await userEvent.hover(screen.getByText("@Image 1"));
+    expect(await screen.findByTestId("prompt-reference-preview")).toBeInTheDocument();
+  });
+
+  it("clears a prompt reference when its asset is removed", async () => {
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.type(prompt, "use @");
+    await userEvent.click(screen.getByRole("option", { name: /@Image 1/ }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove Image Frame 02" }));
+
+    await waitFor(() => expect(prompt).toHaveValue("use"));
+  });
+
+  it("renumbers remaining prompt references when an earlier asset is removed", async () => {
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 08" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.type(prompt, "use @");
+    await userEvent.click(screen.getByRole("option", { name: /@Image 2/ }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Remove Image Frame 02" }));
+
+    await waitFor(() => expect(prompt).toHaveValue("use @Image 1 "));
+  });
+
+  it("adds a space before a reference inserted from the chip", async () => {
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.type(prompt, "use");
+    await userEvent.click(screen.getByRole("button", { name: "@assets" }));
+    await userEvent.click(screen.getByRole("option", { name: /@Image 1/ }));
+
+    expect(prompt).toHaveValue("use @Image 1 ");
+  });
+
+  it("hides reference controls when the task takes no inputs", () => {
+    renderStudio("image");
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+
+    expect(prompt).toHaveAttribute("placeholder", "Describe the frame, light and lens");
+    expect(screen.queryByRole("button", { name: "@assets" })).not.toBeInTheDocument();
+  });
+
+  it("says when @ has no attached assets", async () => {
+    renderStudio();
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+
+    await userEvent.type(prompt, "@");
+
+    expect(await screen.findByText("No attached assets yet.")).toBeInTheDocument();
+  });
+
+  it("opens @ references from the prompt button and inserts with the keyboard", async () => {
+    renderStudio();
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getAllByRole("button", { name: /Add reference/ })[0]);
+    await userEvent.click(screen.getByRole("button", { name: "Image Frame 02" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+
+    const prompt = screen.getByRole("textbox", { name: "Prompt" });
+    await userEvent.click(screen.getByRole("button", { name: "@assets" }));
+    await waitFor(() => expect(prompt).toHaveFocus());
+
+    expect(prompt).toHaveValue("@");
+    expect(screen.getByRole("listbox", { name: "Attached references" })).toBeInTheDocument();
+
+    await userEvent.keyboard("{Enter}");
+
+    expect(prompt).toHaveValue("@Image 1 ");
   });
 
   it("routes a short balance to top-ups", async () => {
     submitGenerationMock.mockResolvedValue({ ok: false, status: 402, message: "Insufficient funds." });
 
-    renderStudio();
+    renderStudio("video", testMediaItems, testModels, 0.4);
     await generate();
 
-    expect(await screen.findByText("Not enough balance")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Top up" })).toHaveAttribute("href", "/pricing");
+    expect((await screen.findAllByText("Not enough balance")).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: "Add credits" })).toHaveAttribute("href", "/pricing");
+    expect(
+      screen.getAllByText("Your balance is too low for this generation. Top up and try again.").length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole("tab", { name: /My generations/ })).not.toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

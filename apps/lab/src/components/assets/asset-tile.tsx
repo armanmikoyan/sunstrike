@@ -1,10 +1,11 @@
 import { MediaKindBadge } from "@/ui/media-kind-badge";
 import { MediaPoster } from "@/components/media-poster";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { ASSETS_COPY } from "./constants";
 import { assetTime } from "./utils";
 import type { AssetTileProps } from "./types";
 
-export function AssetTile({ asset }: AssetTileProps) {
+export function AssetTile({ asset, favorite }: AssetTileProps) {
   const extension = asset.kind === "video" ? "mp4" : asset.kind === "audio" ? "mp3" : "jpg";
 
   return (
@@ -18,6 +19,12 @@ export function AssetTile({ asset }: AssetTileProps) {
         />
         <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/5" />
         <MediaKindBadge kind={asset.kind} className="absolute left-2 top-2" />
+        <FavoriteButton
+          key={`${asset.id}-${favorite}`}
+          assetId={asset.id}
+          favorite={favorite}
+          className="absolute right-2 top-2 z-10"
+        />
         <div className="absolute inset-x-2 bottom-2">
           <p className="truncate font-mono text-xs text-white/90">
             {ASSETS_COPY.storagePrefix}

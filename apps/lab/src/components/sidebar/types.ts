@@ -69,6 +69,7 @@ export type NavLink = Pick<SidebarItemProps, "label" | "href" | "icon" | "iconCl
 export type PricingIconProps = {
   className?: string;
   strokeWidth?: number;
+  weight?: "regular" | "bold";
 };
 
 export type SidebarExpandedState = {

@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { BILLING_COPY } from "./constants";
 
 export function BillingFooter() {
@@ -15,7 +15,7 @@ export function BillingFooter() {
           className="flex items-center gap-1 text-foreground/70 transition-colors hover:text-foreground"
         >
           {BILLING_COPY.footer.tax}
-          <ArrowRight className="size-2.5" />
+          <ArrowRight weight="bold" className="size-2.5" />
         </Link>
       </div>
     </div>

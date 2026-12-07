@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { testMediaItems } from "@/test/fixtures";
 import type { ModelOption, Offering } from "./types";
 import { ASPECT_RATIOS } from "./constants";
 import {
@@ -10,6 +11,7 @@ import {
   formatRate,
   modelsForMode,
   quoteQuery,
+  referenceEntries,
   resolutionsFor,
   spokenDuration,
   toModelOption,
@@ -85,6 +87,29 @@ describe("modelsForMode", () => {
 
     expect(modelsForMode([model(), imageModel], "image")).toEqual([imageModel]);
     expect(modelsForMode([model(), imageModel], "video")).toEqual([model()]);
+  });
+});
+
+describe("referenceEntries", () => {
+  it("labels attached assets per media kind, in attachment order", () => {
+    const entries = referenceEntries(
+      [
+        { assetId: testMediaItems[1].id, role: "first_frame" },
+        { assetId: testMediaItems[3].id, role: "last_frame" },
+        { assetId: testMediaItems[0].id, role: "reference_video" },
+        { assetId: testMediaItems[2].id, role: "source_video" },
+      ],
+      testMediaItems,
+    );
+
+    expect(entries.map((entry) => entry.label)).toEqual(["@Image 1", "@Image 2", "@Video 1", "@Video 2"]);
+  });
+
+  it("resolves system presets that are not in the user library", () => {
+    const preset = { ...testMediaItems[0], id: "system-preset" };
+    const entries = referenceEntries([{ assetId: preset.id, role: "reference_video" }], [], [preset]);
+
+    expect(entries).toEqual([expect.objectContaining({ asset: preset, label: "@Video 1" })]);
   });
 });
 

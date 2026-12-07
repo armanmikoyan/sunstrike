@@ -19,8 +19,10 @@ export type AssetGroup = {
 
 export type AssetsGridProps = {
   groups: AssetGroup[];
+  favoriteIds: ReadonlySet<string>;
 };
 
 export type AssetTileProps = {
   asset: MediaItem;
+  favorite: boolean;
 };

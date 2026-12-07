@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ComponentProps, type RefObject } from "react";
-import { Search, X } from "lucide-react";
+import { MagnifyingGlass as Search, X } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 
 type SearchInputProps = {
@@ -38,7 +38,10 @@ export function SearchInput({
 
   return (
     <div className={cn("relative min-w-0", className)}>
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      <Search
+        weight="bold"
+        className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+      />
       <input
         ref={fieldRef}
         type="search"
@@ -69,7 +72,7 @@ export function SearchInput({
               aria-label={clearLabel}
               className="grid size-3.5 shrink-0 appearance-none place-items-center rounded-full bg-white/20 p-0 leading-none text-background transition-colors hover:bg-white/35"
             >
-              <X className="block size-3 shrink-0" strokeWidth={2.5} />
+              <X weight="bold" className="block size-3 shrink-0" strokeWidth={2.5} />
             </button>
           ) : (
             <kbd

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { cn } from "cn";
 import { Button } from "@/ui/button";
@@ -32,6 +32,7 @@ export function SectionMore({ href, label, className }: SectionMoreProps) {
           <Link href={href}>
             {label}
             <ArrowUpRight
+              weight="bold"
               aria-hidden
               className="size-4 text-brand/70 transition-colors group-hover/button:text-brand"
             />

@@ -1,5 +1,8 @@
 import { formatUSDRate } from "@/components/pricing/utils";
+import type { MediaItem, MediaKind } from "@/components/media-card/types";
 import type {
+  EngineAssetView,
+  GenerationInputRef,
   GenerationMode,
   GenerationTask,
   InputRole,
@@ -97,6 +100,33 @@ export function formatDuration(seconds: number) {
   return `${seconds}s`;
 }
 
+/** A finished generation's signed asset as a media card for the output stage. */
+export function outputItem(asset: EngineAssetView, prompt: string, modelName: string): MediaItem | null {
+  if (!asset.url) return null;
+
+  const aspect = asset.aspectRatio?.includes(":")
+    ? asset.aspectRatio.replace(":", " / ")
+    : asset.width && asset.height
+      ? `${asset.width} / ${asset.height}`
+      : "16 / 9";
+
+  return {
+    id: asset.id,
+    title: prompt.trim() || "Take",
+    prompt,
+    kind: asset.kind,
+    category: "Cinematic",
+    src: asset.url,
+    poster: asset.kind === "image" ? asset.url : undefined,
+    aspect,
+    model: modelName,
+    cost: 0,
+    createdAt: new Date(asset.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    uploadedAt: asset.createdAt,
+    origin: asset.origin,
+  };
+}
+
 export function formatDurationRange(options: readonly number[]) {
   const first = options[0];
   const last = options.at(-1);
@@ -137,9 +167,76 @@ export function slots(count: number) {
   return Array.from({ length: count }, (_, index) => index);
 }
 
+const REFERENCE_NOUNS: Record<MediaKind, string> = { image: "Image", video: "Video", audio: "Audio" };
+
+export type StudioReference = {
+  asset: MediaItem;
+  input: GenerationInputRef;
+  kind: MediaKind;
+  label: string;
+  index: number;
+};
+
+/** Stable prompt handles for attached assets, numbered per media kind like Higgsfield. */
+export function referenceEntries(
+  inputs: readonly GenerationInputRef[],
+  assets: readonly MediaItem[],
+  presets: readonly MediaItem[] = [],
+): StudioReference[] {
+  const counts: Record<MediaKind, number> = { image: 0, video: 0, audio: 0 };
+  const pool = presets.length > 0 ? [...assets, ...presets] : assets;
+
+  return inputs.flatMap((input, index) => {
+    const asset = pool.find((item) => item.id === input.assetId);
+    if (!asset) return [];
+
+    counts[asset.kind] += 1;
+
+    return [
+      {
+        asset,
+        input,
+        kind: asset.kind,
+        label: `@${REFERENCE_NOUNS[asset.kind]} ${counts[asset.kind]}`,
+        index: index + 1,
+      },
+    ];
+  });
+}
+
+export function splitPromptReferences(prompt: string, referenceByLabel: Map<string, StudioReference>) {
+  let offset = 0;
+
+  return prompt.split(/(@(?:Image|Video|Audio) \d+)/g).map((part) => {
+    const start = offset;
+    offset += part.length;
+
+    return { part, start, reference: referenceByLabel.get(part) };
+  });
+}
+
+/** Best-effort match for a home-composer attachment name against the asset titles. */
+export function attachmentAsset(assets: readonly MediaItem[], attachment: string): MediaItem | null {
+  const name = attachment
+    .trim()
+    .toLowerCase()
+    .replace(/\.[^.]+$/, "");
+  if (!name) return null;
+
+  return (
+    assets.find(
+      (asset) =>
+        asset.title
+          .trim()
+          .toLowerCase()
+          .replace(/\.[^.]+$/, "") === name,
+    ) ?? null
+  );
+}
+
 const ROLE_LABELS: Record<InputRole, string> = {
-  first_frame: "Start frame",
-  last_frame: "End frame",
+  first_frame: "First frame",
+  last_frame: "Last frame",
   reference_image: "Reference images",
   source_video: "Source video",
   reference_video: "Reference video",

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Link } from "@/components/link";
-import { PanelLeft } from "lucide-react";
+import { Sidebar as PanelLeft } from "@phosphor-icons/react/ssr";
 import { BrandMark } from "@/components/brand";
 import { cn } from "cn";
 import { NAV_COPY } from "./constants";
@@ -44,7 +44,7 @@ export function TopNav({
             aria-label={NAV_COPY.openNavigation}
             className="-ml-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground lg:hidden"
           >
-            <PanelLeft className="size-4.5" strokeWidth={1.8} />
+            <PanelLeft weight="bold" className="size-4.5" strokeWidth={1.8} />
           </button>
           <Link
             href="/"

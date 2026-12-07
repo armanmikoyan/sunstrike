@@ -1,6 +1,6 @@
 "use client";
 
-import { Paperclip, X } from "lucide-react";
+import { Paperclip, X } from "@phosphor-icons/react/ssr";
 import { COMPOSER_COPY } from "./constants";
 import type { ComposerProps } from "./types";
 
@@ -9,7 +9,7 @@ export function ComposerAttachmentChip({ composer: { attachment, setAttachment }
 
   return (
     <div className="mx-2 mb-1.5 flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-lg border border-white/10 bg-surface-raised px-2 py-1.5">
-      <Paperclip className="size-3 shrink-0 text-muted-foreground" />
+      <Paperclip weight="bold" className="size-3 shrink-0 text-muted-foreground" />
       <span className="truncate text-xs text-foreground">{attachment}</span>
       <button
         type="button"
@@ -17,7 +17,7 @@ export function ComposerAttachmentChip({ composer: { attachment, setAttachment }
         className="text-muted-foreground transition-colors hover:text-foreground"
         aria-label={COMPOSER_COPY.attach.remove}
       >
-        <X className="size-3" />
+        <X weight="bold" className="size-3" />
       </button>
     </div>
   );

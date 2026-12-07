@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { cn } from "cn";
 import { STUDIO_COPY, STUDIO_LABELS } from "./constants";
@@ -16,7 +16,7 @@ export function StudioHeader({ mode, task = null, taskTabs = [], onTaskChange }:
           className="text-muted-foreground hover:bg-surface-hover hover:text-foreground"
         >
           <Link href="/" aria-label={STUDIO_COPY.header.backHome}>
-            <ArrowLeft className="size-3.5" />
+            <ArrowLeft weight="bold" className="size-3.5" />
           </Link>
         </Button>
         <span className="hidden h-4 w-px bg-border sm:inline" />

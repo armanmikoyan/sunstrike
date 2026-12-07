@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { ModelVendor } from "@/components/studio/types";
 
-export type ModelMarkSize = "sm" | "md";
+export type ModelMarkSize = "sm" | "md" | "lg";
 
 export type ModelLogoProps = {
   vendor: ModelVendor | null;

@@ -1,7 +1,15 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { AudioLines, Clapperboard, ImageIcon, Scissors, Sparkles, UserRound, Wand2 } from "lucide-react";
+import {
+  Waveform as AudioLines,
+  FilmSlate as Clapperboard,
+  Image as ImageIcon,
+  Scissors,
+  Sparkle as Sparkles,
+  UserCircle as UserRound,
+  MagicWand as Wand2,
+} from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./constants";
 import type { GenerationTask, GenerationMode } from "./types";
@@ -38,7 +46,7 @@ export function StudioPreviewEmpty({
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(255,255,255,0.05),transparent_60%)]" />
       {showIcon ? (
         <div className="relative mx-auto grid size-12 place-items-center rounded-xl border border-white/12 bg-white/4 text-foreground/85">
-          <Icon className="size-5" strokeWidth={1.6} />
+          <Icon weight="bold" className="size-5" strokeWidth={1.6} />
         </div>
       ) : null}
       <p className={cn("relative text-base font-medium tracking-[-0.02em]", showIcon && "mt-3")}>{title}</p>

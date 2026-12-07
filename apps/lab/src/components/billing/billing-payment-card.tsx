@@ -1,4 +1,4 @@
-import { ArrowRight, CreditCard } from "lucide-react";
+import { ArrowRight, CreditCard } from "@phosphor-icons/react/ssr";
 import { IconBox } from "@/ui/icon-box";
 import { BILLING_COPY } from "./constants";
 
@@ -8,7 +8,7 @@ export function BillingPaymentCard() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <IconBox>
-            <CreditCard className="size-3.5" strokeWidth={1.8} />
+            <CreditCard weight="bold" className="size-3.5" strokeWidth={1.8} />
           </IconBox>
           <div>
             <p className="text-xs font-medium">{BILLING_COPY.payment.title}</p>
@@ -33,7 +33,7 @@ export function BillingPaymentCard() {
         className="mt-3 flex w-full items-center justify-between text-xs text-muted-foreground transition-colors hover:text-foreground"
       >
         {BILLING_COPY.payment.manage}
-        <ArrowRight className="size-2.5" />
+        <ArrowRight weight="bold" className="size-2.5" />
       </button>
     </div>
   );

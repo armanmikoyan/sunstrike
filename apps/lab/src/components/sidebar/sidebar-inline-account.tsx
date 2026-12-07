@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { Link } from "@/components/link";
-import { ChevronDown } from "lucide-react";
+import { CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { useLoginHref, useSessionUser, useSignOut } from "@/components/auth/hooks";
 import { AccountAvatar } from "./account-avatar";

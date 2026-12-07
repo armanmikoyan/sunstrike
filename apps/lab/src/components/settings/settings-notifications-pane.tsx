@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell } from "@phosphor-icons/react/ssr";
 import { PaneHeader } from "@/components/pane-header";
 import { NOTIFICATION_TYPE_LABELS } from "@/components/nav/constants";
 import { useNotifications } from "@/components/nav/hooks";
@@ -36,7 +36,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
                     notification.readAt ? "text-muted-foreground" : "text-foreground",
                   )}
                 >
-                  <Bell className="size-3.5" />
+                  <Bell weight="bold" className="size-3.5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-medium">

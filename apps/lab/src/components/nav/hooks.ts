@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ImageIcon } from "lucide-react";
+import { Image as ImageIcon } from "@phosphor-icons/react/ssr";
 import { useDelayedClose } from "@/hooks/use-delayed-close";
 import { MEGA_MENUS, MENU_CLOSE_DELAY_MS, NAV_FEATURE_ICONS, PANEL_GUTTER, PANEL_MAX_WIDTH } from "./constants";
 import { markNotificationRead } from "./actions";

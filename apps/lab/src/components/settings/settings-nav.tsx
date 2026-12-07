@@ -27,7 +27,11 @@ export function SettingsNav() {
               active && "bg-white/5.5 text-foreground",
             )}
           >
-            <Icon className={cn("size-3.5", active && "text-foreground")} strokeWidth={1.8} />
+            <Icon
+              weight={active ? "bold" : "regular"}
+              className={cn("size-3.5", active && "text-foreground")}
+              strokeWidth={1.8}
+            />
             {item.label}
           </Link>
         );

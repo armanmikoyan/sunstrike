@@ -1,12 +1,12 @@
 import { Link } from "@/components/link";
-import { Coins } from "lucide-react";
+import { Coins } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { BILLING_COPY } from "./constants";
 
 export function BillingLowBalanceCard() {
   return (
     <div className="flex flex-col rounded-xl border border-white/8 glass-card p-4">
-      <Coins className="size-3.5 text-muted-foreground" />
+      <Coins weight="bold" className="size-3.5 text-muted-foreground" />
       <p className="mt-3 text-xs font-medium">{BILLING_COPY.low.title}</p>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{BILLING_COPY.low.description}</p>
       <Button

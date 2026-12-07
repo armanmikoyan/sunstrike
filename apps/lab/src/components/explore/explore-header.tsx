@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/ui/button";
@@ -16,7 +16,7 @@ export function ExploreHeader() {
         <Button asChild size="cta">
           <Link href="/create/video">
             {EXPLORE_COPY.action}
-            <ArrowUpRight className="size-3.5" />
+            <ArrowUpRight weight="bold" className="size-3.5" />
           </Link>
         </Button>
       }

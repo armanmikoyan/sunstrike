@@ -48,7 +48,6 @@ export const COMPOSER_COPY = {
     pastedName: "pasted-reference.png",
   },
   submit: "Start generation",
-  shortcut: "⌘ ↵",
   modeLabel: "Generation mode",
 };
 

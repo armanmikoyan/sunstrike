@@ -40,9 +40,12 @@ async function assetsFor(generations: Generation[]): Promise<Map<string, AssetVi
   }
 
   const ownerId = generations[0]?.userId;
-  const assets = ownerId && ids.size > 0 ? await media.getOwnedAssets(ownerId, [...ids]) : [];
+  const owned = ownerId && ids.size > 0 ? await media.getOwnedAssets(ownerId, [...ids]) : [];
+  const ownedIds = new Set(owned.map((asset) => asset.id));
+  const missing = [...ids].filter((id) => !ownedIds.has(id));
+  const shared = missing.length > 0 ? await media.getSharedAssets(missing) : [];
 
-  return new Map(assets.map((asset) => [asset.id, asset]));
+  return new Map([...owned, ...shared].map((asset) => [asset.id, asset]));
 }
 
 async function toView(generation: Generation): Promise<GenerationView> {
@@ -185,11 +188,13 @@ type PreparedJob = { ok: true; job: ProviderJob } | { ok: false; code: string };
 async function prepareJob(generation: Generation): Promise<PreparedJob> {
   const model = await catalog.getModel(generation.modelId, true);
 
-  const owned = await media.getOwnedAssets(
-    generation.userId,
-    generation.inputs.map((input) => input.assetId),
-  );
-  const byId = new Map(owned.map((asset) => [asset.id, asset]));
+  const inputIds = generation.inputs.map((input) => input.assetId);
+  const owned = await media.getOwnedAssets(generation.userId, inputIds);
+  const ownedIds = new Set(owned.map((asset) => asset.id));
+  const shared = inputIds.some((id) => !ownedIds.has(id))
+    ? await media.getSharedAssets(inputIds.filter((id) => !ownedIds.has(id)))
+    : [];
+  const byId = new Map([...owned, ...shared].map((asset) => [asset.id, asset]));
   const inputs: ProviderInput[] = [];
 
   for (const input of generation.inputs) {

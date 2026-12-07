@@ -1,4 +1,4 @@
-import { Bell, CreditCard, Gauge, UserRound } from "lucide-react";
+import { Bell, CreditCard, Gauge, UserCircle as UserRound } from "@phosphor-icons/react/ssr";
 import type { SettingsTab } from "./types";
 
 export const SETTINGS_NAV: {

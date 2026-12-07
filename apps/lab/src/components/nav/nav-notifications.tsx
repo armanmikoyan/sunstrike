@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Bell, Check } from "lucide-react";
+import { Bell, Check } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { NOTIFICATION_TYPE_LABELS, NOTIFICATIONS_COPY } from "@/components/nav/constants";
 import { useNotifications } from "@/components/nav/hooks";
@@ -28,7 +28,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
           className="relative size-8 rounded-lg text-muted-foreground hover:bg-surface-hover hover:text-foreground"
           aria-label={NOTIFICATIONS_COPY.label}
         >
-          <Bell className="size-4.25" />
+          <Bell weight="bold" className="size-4.25" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 p-1">
@@ -49,7 +49,11 @@ export function NavNotifications({ notifications: initial = [] }: { notification
                     item.readAt ? "text-muted-foreground" : "text-foreground",
                   )}
                 >
-                  {item.readAt ? <Check className="size-3.5" /> : <Bell className="size-3.5" />}
+                  {item.readAt ? (
+                    <Check weight="bold" className="size-3.5" />
+                  ) : (
+                    <Bell weight="bold" className="size-3.5" />
+                  )}
                 </span>
                 <span>
                   <span className="block font-medium">{NOTIFICATION_TYPE_LABELS[item.type] ?? item.type}</span>

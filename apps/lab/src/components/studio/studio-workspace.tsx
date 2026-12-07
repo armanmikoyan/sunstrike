@@ -6,8 +6,17 @@ import { StudioHeader } from "./studio-header";
 import { StudioPreview } from "./studio-preview";
 import type { StudioWorkspaceProps } from "./types";
 
-export function StudioWorkspace({ initialMode, models, selectedModel, takes, assets, balance }: StudioWorkspaceProps) {
-  const studio = useStudio(initialMode, models, selectedModel, takes, assets, balance);
+export function StudioWorkspace({
+  initialMode,
+  models,
+  selectedModel,
+  takes,
+  presets,
+  assets,
+  favorites,
+  balance,
+}: StudioWorkspaceProps) {
+  const studio = useStudio(initialMode, models, selectedModel, takes, presets, assets, favorites, balance);
 
   return (
     <div className="flex min-h-[calc(100vh-3rem)] flex-col lg:h-[calc(100vh-3rem)] lg:min-h-180 lg:overflow-hidden">
