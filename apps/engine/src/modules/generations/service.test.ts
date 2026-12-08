@@ -8,6 +8,8 @@ const repositoryMock = vi.hoisted(() => ({
   findByIdempotencyKey: vi.fn(),
   findForUser: vi.fn(),
   listForUser: vi.fn(),
+  listActiveForUser: vi.fn(),
+  countForUser: vi.fn(),
   markDue: vi.fn(),
   removeUnpaid: vi.fn(),
   claimNext: vi.fn(),
@@ -33,7 +35,7 @@ vi.mock("@/modules/media", () => ({ media: mediaMock }));
 vi.mock("@/modules/pricing", () => ({ pricing: pricingMock }));
 vi.mock("@/modules/templates", () => ({ templates: templatesMock }));
 vi.mock("@/infra/events", () => eventsMock);
-vi.mock("@/infra/logger", () => ({ logger: { warn: vi.fn(), error: vi.fn() } }));
+vi.mock("@/infra/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 import * as service from "./service";
 
@@ -100,6 +102,36 @@ describe("generation service", () => {
     mediaMock.getOwnedAssets.mockResolvedValue([{ id: ASSET, url: "https://cdn.test/asset" }]);
     catalogMock.getModel.mockResolvedValue({ id: MODEL, providerModelKey: "runware:kling" });
     pricingMock.calculateQuote.mockResolvedValue(quote);
+  });
+
+  describe("listGenerations", () => {
+    it("returns every active generation without paginating", async () => {
+      repositoryMock.listActiveForUser.mockResolvedValue([]);
+
+      await expect(
+        service.listGenerations(USER, { limit: 2, cursor: null, status: "active", mode: null }),
+      ).resolves.toEqual({
+        generations: [],
+        nextCursor: null,
+        total: 0,
+      });
+      expect(repositoryMock.listActiveForUser).toHaveBeenCalledWith(USER);
+      expect(repositoryMock.listForUser).not.toHaveBeenCalled();
+    });
+
+    it("passes a concrete status filter to the paginated repository", async () => {
+      repositoryMock.listForUser.mockResolvedValue([]);
+      repositoryMock.countForUser.mockResolvedValue(0);
+
+      await expect(
+        service.listGenerations(USER, { limit: 2, cursor: null, status: "succeeded", mode: "video" }),
+      ).resolves.toEqual({
+        generations: [],
+        nextCursor: null,
+        total: 0,
+      });
+      expect(repositoryMock.listForUser).toHaveBeenCalledWith(USER, 3, null, "succeeded", "video");
+    });
   });
 
   describe("createGeneration", () => {

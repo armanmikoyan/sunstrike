@@ -19,7 +19,7 @@ export function SettingsAccountSkeleton() {
         >
           <span
             aria-hidden="true"
-            className="mt-1.5 block h-9 w-full animate-pulse rounded-lg border border-white/8 bg-surface"
+            className="mt-1.5 block h-9 w-full skeleton-pulse rounded-lg border border-white/8 bg-surface"
           />
         </SettingsField>
 
@@ -27,13 +27,13 @@ export function SettingsAccountSkeleton() {
           <SettingsField label={SETTINGS_COPY.account.userId}>
             <span
               aria-hidden="true"
-              className="mt-1.5 block h-9 w-full animate-pulse rounded-lg border border-white/8 bg-surface"
+              className="mt-1.5 block h-9 w-full skeleton-pulse rounded-lg border border-white/8 bg-surface"
             />
           </SettingsField>
           <SettingsField label={SETTINGS_COPY.account.createdAt}>
             <span
               aria-hidden="true"
-              className="mt-1.5 block h-9 w-full animate-pulse rounded-lg border border-white/8 bg-surface"
+              className="mt-1.5 block h-9 w-full skeleton-pulse rounded-lg border border-white/8 bg-surface"
             />
           </SettingsField>
         </div>
@@ -53,7 +53,7 @@ export function SettingsNotificationsSkeleton() {
       <PaneHeader title={SETTINGS_COPY.notifications.title} description={SETTINGS_COPY.notifications.description} />
 
       <div className="p-5">
-        <div aria-hidden="true" className="animate-pulse divide-y divide-white/6 rounded-xl border border-white/7">
+        <div aria-hidden="true" className="skeleton-pulse divide-y divide-white/6 rounded-xl border border-white/7">
           {NOTIFICATION_SLOTS.map((slot) => (
             <div key={slot} className="flex items-start gap-3 px-4 py-3">
               <span className="mt-0.5 size-7 shrink-0 rounded-full bg-white/5" />

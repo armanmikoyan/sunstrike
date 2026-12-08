@@ -225,7 +225,7 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
         </label>
         <StudioFieldBadge required={studio.inputs.length === 0} missing={invalid} />
       </div>
-      <div className="mt-2 overflow-hidden rounded-lg border border-white/8 bg-surface transition-colors focus-within:border-white/25 focus-within:ring-2 focus-within:ring-white/10">
+      <div className="mt-2 overflow-hidden rounded-lg border border-white/8 bg-surface">
         <div className="relative">
           <div
             aria-hidden

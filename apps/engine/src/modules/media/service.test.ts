@@ -9,6 +9,7 @@ const repositoryMock = vi.hoisted(() => ({
   markCompleted: vi.fn(),
   findAbandoned: vi.fn(),
   deletePending: vi.fn(),
+  setFavorite: vi.fn(),
 }));
 
 const storageMock = vi.hoisted(() => ({
@@ -42,6 +43,7 @@ const pending: MediaAsset = {
   height: null,
   durationMs: null,
   aspectRatio: null,
+  favorite: false,
   completedAt: null,
   createdAt: "2026-11-26T09:00:00.000Z",
 };
@@ -59,6 +61,7 @@ describe("media service", () => {
       height: null,
       durationMs: null,
       aspectRatio: null,
+      favorite: false,
       completedAt: completed ? ready.completedAt : null,
       createdAt: pending.createdAt,
     }));
@@ -201,6 +204,33 @@ describe("media service", () => {
     });
   });
 
+  describe("setFavorite", () => {
+    it("saves or clears the flag on the owner's ready asset", async () => {
+      repositoryMock.findById.mockResolvedValue(ready);
+
+      await service.setFavorite(OWNER, ASSET_ID, true);
+      await service.setFavorite(OWNER, ASSET_ID, false);
+
+      expect(repositoryMock.setFavorite).toHaveBeenNthCalledWith(1, ASSET_ID, true);
+      expect(repositoryMock.setFavorite).toHaveBeenNthCalledWith(2, ASSET_ID, false);
+    });
+
+    it("rejects a pending asset when saving", async () => {
+      repositoryMock.findById.mockResolvedValue(pending);
+
+      await expect(service.setFavorite(OWNER, ASSET_ID, true)).rejects.toMatchObject({ status: 422 });
+      expect(repositoryMock.setFavorite).not.toHaveBeenCalled();
+    });
+
+    it("rejects another user's asset and a malformed id", async () => {
+      repositoryMock.findById.mockResolvedValue(ready);
+
+      await expect(service.setFavorite(OTHER, ASSET_ID, true)).rejects.toMatchObject({ status: 404 });
+      await expect(service.setFavorite(OWNER, "not-a-uuid", true)).rejects.toMatchObject({ status: 404 });
+      expect(repositoryMock.setFavorite).not.toHaveBeenCalled();
+    });
+  });
+
   describe("getAsset", () => {
     it("signs a short-lived URL for the owner", async () => {
       repositoryMock.findById.mockResolvedValue(ready);
@@ -255,9 +285,15 @@ describe("media service", () => {
       const older: MediaAsset = { ...ready, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" };
       repositoryMock.listForOwner.mockResolvedValue([ready, older]);
 
-      const page = await service.listAssets(OWNER, { limit: 1, cursor: null });
+      const page = await service.listAssets(OWNER, {
+        limit: 1,
+        cursor: null,
+        kind: null,
+        origin: null,
+        favorite: null,
+      });
 
-      expect(repositoryMock.listForOwner).toHaveBeenCalledWith(OWNER, 2, null);
+      expect(repositoryMock.listForOwner).toHaveBeenCalledWith(OWNER, 2, null, null, null, null);
       expect(page).toEqual({
         assets: [expect.objectContaining({ id: ASSET_ID, url: `https://storage.test/${pending.storageKey}?sig=d` })],
         nextCursor: ASSET_ID,

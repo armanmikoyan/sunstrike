@@ -75,13 +75,32 @@ describe("generation controller", () => {
   });
 
   it("lists the user's page", async () => {
-    serviceMock.listGenerations.mockResolvedValue({ generations: [], nextCursor: null });
+    serviceMock.listGenerations.mockResolvedValue({ generations: [], nextCursor: null, total: 0 });
     const { response, status } = createResponse();
 
     await listGenerations({ auth, query: { limit: "5" } } as unknown as Request, response);
 
-    expect(serviceMock.listGenerations).toHaveBeenCalledWith(USER, { limit: 5, cursor: null });
+    expect(serviceMock.listGenerations).toHaveBeenCalledWith(USER, {
+      limit: 5,
+      cursor: null,
+      status: null,
+      mode: null,
+    });
     expect(status).toHaveBeenCalledWith(200);
+  });
+
+  it("forwards the active status filter", async () => {
+    serviceMock.listGenerations.mockResolvedValue({ generations: [], nextCursor: null, total: 0 });
+    const { response } = createResponse();
+
+    await listGenerations({ auth, query: { status: "active" } } as unknown as Request, response);
+
+    expect(serviceMock.listGenerations).toHaveBeenCalledWith(USER, {
+      limit: 20,
+      cursor: null,
+      status: "active",
+      mode: null,
+    });
   });
 
   it("replies with one generation", async () => {

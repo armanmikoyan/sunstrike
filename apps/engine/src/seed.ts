@@ -1653,12 +1653,6 @@ async function seedAssets(): Promise<void> {
   }
 }
 
-function extensionFor(contentType: string): string {
-  const extension = contentType.split("/")[1]?.toLowerCase() ?? "bin";
-
-  return extension === "jpeg" ? "jpg" : extension;
-}
-
 /**
  * A demo library for local accounts: the same files across several upload
  * days, so the assets grid can show day grouping. Never runs in production,
@@ -1678,21 +1672,43 @@ async function seedDemoLibrary(): Promise<void> {
       const source = assetsById.get(demo.assetId);
       if (!source) continue;
 
-      const key = `${user.id}/demo-${String(index + 1).padStart(2, "0")}.${extensionFor(source.contentType)}`;
+      const key = `${user.id}/demo-${String(index + 1).padStart(2, "0")}`;
+      const object = await storage.getObject({ bucket: STORAGE_BUCKETS.static, key: source.storageKey });
+
+      if (!object) {
+        logger.warn({ key: source.storageKey }, "Demo library source missing from R2");
+        continue;
+      }
+
       const existing = await query<{ id: string }>(
         "select id from media_assets where owner_user_id = $1 and storage_key = $2",
         [user.id, key],
       );
 
       if (existing.length > 0) {
-        await query("update media_assets set origin = $2 where id = $1", [existing[0].id, demo.origin]);
-        continue;
-      }
-
-      const object = await storage.getObject({ bucket: STORAGE_BUCKETS.static, key: source.storageKey });
-
-      if (!object) {
-        logger.warn({ key: source.storageKey }, "Demo library source missing from R2");
+        await query(
+          `update media_assets
+           set origin = $2,
+               kind = $3,
+               content_type = $4,
+               size_bytes = $5,
+               width = $6,
+               height = $7,
+               duration_ms = $8,
+               aspect_ratio = $9
+           where id = $1`,
+          [
+            existing[0].id,
+            demo.origin,
+            source.kind,
+            source.contentType,
+            object.body.length,
+            source.width,
+            source.height,
+            source.durationMs,
+            source.aspectRatio,
+          ],
+        );
         continue;
       }
 

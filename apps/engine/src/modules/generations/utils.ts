@@ -1,17 +1,43 @@
 import { catalog } from "@/modules/catalog";
 import type { AssetView } from "@/modules/media";
 import type { ParseResult } from "@/shared/types";
-import { isNonEmptyText, isOneOf, isRecord, isUuid, parseFailure, toIsoString } from "@/shared/utils";
-import { GENERATION_ERRORS, GENERATION_KINDS, LIMITS, QUEUE } from "./constants";
+import { isNonEmptyText, isOneOf, isRecord, isUuid, parseFailure, parsePageQuery, toIsoString } from "@/shared/utils";
+import { GENERATION_ERRORS, GENERATION_KINDS, GENERATION_STATUS, LIMITS, QUEUE } from "./constants";
 import type { ProviderInput, ProviderJob } from "./providers/types";
 import type {
   CreateGenerationRequest,
   Generation,
   GenerationInput,
+  GenerationListQuery,
   GenerationRow,
   GenerationSettings,
   GenerationView,
 } from "./types";
+
+const LIST_STATUSES = ["active", ...Object.values(GENERATION_STATUS)] as const;
+
+export function parseGenerationListQuery(query: unknown): ParseResult<GenerationListQuery> {
+  const page = parsePageQuery(query);
+
+  if (!page.ok) return page;
+
+  const status = isRecord(query) ? query.status : undefined;
+  const mode = isRecord(query) ? query.mode : undefined;
+
+  let parsedStatus: GenerationListQuery["status"] = null;
+  let parsedMode: GenerationListQuery["mode"] = null;
+
+  if (status !== undefined) {
+    if (!isOneOf(LIST_STATUSES, status)) return parseFailure(GENERATION_ERRORS.invalidStatus);
+    parsedStatus = status;
+  }
+  if (mode !== undefined) {
+    if (!catalog.isGenerationMode(mode)) return parseFailure(GENERATION_ERRORS.invalidMode);
+    parsedMode = mode;
+  }
+
+  return { ok: true, value: { ...page.value, status: parsedStatus, mode: parsedMode } };
+}
 
 export function parseIdempotencyKey(value: unknown): ParseResult<string> {
   if (value === undefined) return parseFailure(GENERATION_ERRORS.missingKey);

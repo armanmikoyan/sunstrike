@@ -39,6 +39,7 @@ export type EngineAsset = {
   height: number | null;
   durationMs: number | null;
   aspectRatio: string | null;
+  favorite?: boolean;
   createdAt: string;
   url: string | null;
 };
@@ -58,8 +59,11 @@ export type MediaCardItemProps = {
 
 export type MediaCardMediaProps = MediaCardItemProps & {
   priority: boolean;
+  loaded: boolean;
+  onLoad: () => void;
 };
 
 export type MediaCardOverlayProps = MediaCardItemProps & {
   showMeta: boolean;
+  loaded: boolean;
 };

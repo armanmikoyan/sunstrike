@@ -7,4 +7,8 @@ export type MediaPosterProps = {
   sizes: string;
   priority?: boolean;
   className?: string;
+  onLoad?: () => void;
+  onError?: () => void;
+  /** Set false when the caller draws its own full-item skeleton. */
+  skeleton?: boolean;
 };

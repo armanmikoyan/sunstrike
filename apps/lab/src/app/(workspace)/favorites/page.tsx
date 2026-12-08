@@ -1,8 +1,7 @@
 import { Favorites } from "@/components/favorites";
-import type { FavoriteAssetsResponse } from "@/components/favorites/types";
-import type { MediaItem } from "@/components/media-card/types";
+import type { EngineAsset, MediaItem } from "@/components/media-card/types";
 import { toMediaItem } from "@/components/media-card/utils";
-import { ENGINE_PATHS } from "@/lib/engine/constants";
+import { mediaPath } from "@/lib/media/query";
 import { engineGet } from "@/lib/engine/data";
 
 export const metadata = {
@@ -10,7 +9,7 @@ export const metadata = {
 };
 
 export default async function Page() {
-  const favorites = await engineGet<FavoriteAssetsResponse>(ENGINE_PATHS.favorites);
+  const favorites = await engineGet<{ assets: EngineAsset[] }>(mediaPath({ favorite: true }));
   const items = (favorites?.assets ?? []).map(toMediaItem).filter((item): item is MediaItem => item !== null);
 
   return <Favorites items={items} />;

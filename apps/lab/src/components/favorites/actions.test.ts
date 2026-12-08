@@ -19,7 +19,7 @@ describe("favorite actions", () => {
   it("likes an asset and refreshes the pages that read favorites", async () => {
     await expect(setFavorite(ASSET, true)).resolves.toEqual({ ok: true });
 
-    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/favorites/${ASSET}`, { method: "PUT" });
+    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/media/${ASSET}/favorite`, { method: "PUT" });
     expect(revalidatePathMock).toHaveBeenCalledWith("/assets");
     expect(revalidatePathMock).toHaveBeenCalledWith("/favorites");
     expect(revalidatePathMock).toHaveBeenCalledWith("/create/video");
@@ -28,7 +28,7 @@ describe("favorite actions", () => {
   it("unlikes an asset", async () => {
     await setFavorite(ASSET, false);
 
-    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/favorites/${ASSET}`, { method: "DELETE" });
+    expect(engineSendMock).toHaveBeenCalledWith(`/api/v1/media/${ASSET}/favorite`, { method: "DELETE" });
   });
 
   it("returns the engine message when the toggle fails", async () => {

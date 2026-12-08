@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { testMediaItems } from "@/test/fixtures";
-import type { ModelOption, Offering } from "./types";
+import type { EngineGenerationView, ModelOption, Offering } from "./types";
 import { ASPECT_RATIOS } from "./constants";
 import {
   aspectRatiosFor,
@@ -9,6 +9,9 @@ import {
   formatDuration,
   formatDurationRange,
   formatRate,
+  assetToRender,
+  generationToRender,
+  mergeRenders,
   modelsForMode,
   quoteQuery,
   referenceEntries,
@@ -173,6 +176,94 @@ describe("quoteQuery", () => {
     );
 
     expect(params.has("durationSeconds")).toBe(false);
+  });
+});
+
+const generation = (overrides: Partial<EngineGenerationView> = {}): EngineGenerationView => ({
+  id: "99999999-9999-4999-8999-999999999999",
+  status: "succeeded",
+  prompt: "a lighthouse",
+  modelId: "mdl_test",
+  settings: {
+    mode: "video",
+    resolution: "720p",
+    aspectRatio: "16:9",
+    durationSeconds: 5,
+    audio: false,
+    task: "text_to_video",
+  },
+  inputs: [{ assetId: "asset-in", role: "reference_image", url: "https://cdn.test/input" }],
+  priceMicros: 510_000,
+  currency: "USD",
+  outputAssetId: "asset-out",
+  output: {
+    id: "asset-out",
+    kind: "video",
+    origin: "generated",
+    contentType: "video/mp4",
+    sizeBytes: 1024,
+    width: 1280,
+    height: 720,
+    durationMs: 5000,
+    aspectRatio: "16:9",
+    createdAt: "2026-11-26T09:00:00.000Z",
+    url: "https://cdn.test/out.mp4",
+    urlExpiresAt: null,
+    status: "ready",
+  },
+  failureCode: null,
+  createdAt: "2026-11-26T09:00:00.000Z",
+  completedAt: "2026-11-26T09:01:00.000Z",
+  ...overrides,
+});
+
+describe("generation history", () => {
+  it("maps a completed generation to a take", () => {
+    const render = generationToRender(generation(), "Chronolab Motion 2");
+
+    expect(render).toMatchObject({
+      id: generation().id,
+      generationId: generation().id,
+      prompt: "a lighthouse",
+      modelName: "Chronolab Motion 2",
+      status: "succeeded",
+      price: 0.51,
+      failureCode: null,
+      output: { src: `/api/media/asset-out`, model: "Chronolab Motion 2" },
+      inputs: [{ assetId: "asset-in", role: "reference_image" }],
+    });
+  });
+
+  it("maps a generated media asset without a prompt or model snapshot", () => {
+    const output = generation().output;
+    if (!output) throw new Error("fixture output missing");
+
+    expect(assetToRender(output)).toMatchObject({
+      id: output.id,
+      generationId: null,
+      prompt: "",
+      modelId: "",
+      modelName: "Generated",
+      status: "succeeded",
+      settings: { mode: "video", aspectRatio: "16:9", durationSeconds: 5 },
+      output: { src: `/api/media/${output.id}` },
+    });
+  });
+
+  it("keeps the newest copy of each generation and sorts newest first", () => {
+    const older = generationToRender(generation({ id: "11111111-1111-4111-8111-111111111111" }), "Model");
+    const newer = generationToRender(
+      generation({ id: "22222222-2222-4222-8222-222222222222", createdAt: "2026-11-27T09:00:00.000Z" }),
+      "Model",
+    );
+    const withOutput = { ...older, status: "succeeded" as const, output: newer.output };
+    const withoutOutput = { ...older, status: "running" as const, output: null };
+
+    expect(mergeRenders([withoutOutput], [withOutput], [newer]).map((render) => render.id)).toEqual([
+      newer.id,
+      older.id,
+    ]);
+    expect(mergeRenders([withoutOutput], [withOutput])[0]).toMatchObject({ status: "succeeded" });
   });
 });
 

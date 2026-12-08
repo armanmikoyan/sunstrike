@@ -8,7 +8,7 @@ export function StudioCost({ cost: { total, pending } }: StudioCostProps) {
   if (total === null) {
     return (
       <span className="inline-flex items-center align-middle">
-        <span className={cn(SKELETON_BAR, "h-2 w-8 animate-pulse bg-white/10")} />
+        <span className={cn(SKELETON_BAR, "h-2 w-8 skeleton-pulse bg-white/10")} />
         <span className="sr-only">{STUDIO_COPY.controls.pricing}</span>
       </span>
     );

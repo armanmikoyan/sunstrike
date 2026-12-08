@@ -7,7 +7,7 @@ describe("studio cost", () => {
     const { container } = render(<StudioCost cost={{ total: null, pending: true }} />);
 
     expect(screen.getByText("Calculating price")).toBeInTheDocument();
-    expect(container.querySelector(".animate-pulse")).not.toBeNull();
+    expect(container.querySelector(".skeleton-pulse")).not.toBeNull();
     expect(container.textContent).not.toMatch(/\$/);
   });
 

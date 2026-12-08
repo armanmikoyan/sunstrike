@@ -6,7 +6,6 @@ import { catalog } from "@/modules/catalog";
 import { type AssetView, type MediaKind, media, type OutputFile } from "@/modules/media";
 import { pricing } from "@/modules/pricing";
 import { templates } from "@/modules/templates";
-import type { PageQuery } from "@/shared/types";
 import { conflict, notFound, toPage, unprocessable } from "@/shared/utils";
 import { FAILURE_CODES, GENERATION_ERRORS, GENERATION_EVENTS, QUEUE, TEMPLATE_SOURCE_ROLE } from "./constants";
 import type { GenerationProvider, ProviderInput, ProviderJob, ProviderResult } from "./providers/types";
@@ -16,6 +15,7 @@ import type {
   Generation,
   GenerationFinished,
   GenerationInput,
+  GenerationListQuery,
   GenerationPage,
   GenerationView,
   TerminalStatus,
@@ -132,10 +132,22 @@ export async function createGeneration(
   return toView(await admit(created));
 }
 
-export async function listGenerations(userId: string, query: PageQuery): Promise<GenerationPage> {
-  const page = toPage(await repository.listForUser(userId, query.limit + 1, query.cursor), query.limit);
+export async function listGenerations(userId: string, query: GenerationListQuery): Promise<GenerationPage> {
+  const status = query.status;
 
-  return { generations: await toViews(page.items), nextCursor: page.nextCursor };
+  if (status === "active") {
+    const active = await repository.listActiveForUser(userId);
+
+    return { generations: await toViews(active), nextCursor: null, total: active.length };
+  }
+
+  const [rows, total] = await Promise.all([
+    repository.listForUser(userId, query.limit + 1, query.cursor, status, query.mode),
+    repository.countForUser(userId, status, query.mode),
+  ]);
+  const page = toPage(rows, query.limit);
+
+  return { generations: await toViews(page.items), nextCursor: page.nextCursor, total };
 }
 
 /** One of the user's generations; another user's is reported as not found. */
@@ -168,6 +180,7 @@ async function succeed(job: Generation, output: OutputFile): Promise<void> {
 
   await billing.capture(job.id);
   announce(done, "succeeded");
+  logger.info({ generationId: done.id, status: done.status }, "Generation job finished");
 }
 
 async function fail(job: Generation, failureCode: string): Promise<void> {
@@ -177,6 +190,7 @@ async function fail(job: Generation, failureCode: string): Promise<void> {
 
   await billing.release(job.id);
   announce(done, "failed");
+  logger.info({ generationId: done.id, status: done.status, failureCode: done.failureCode }, "Generation job finished");
 }
 
 type PreparedJob = { ok: true; job: ProviderJob } | { ok: false; code: string };
@@ -238,6 +252,11 @@ export async function processNextJob(provider: GenerationProvider): Promise<bool
   const job = await repository.claimNext(QUEUE.leaseSeconds);
 
   if (!job) return false;
+
+  logger.info(
+    { generationId: job.id, attempt: job.attempts, provider: provider.name, kind: job.kind },
+    "Generation job started",
+  );
 
   if (job.attempts > QUEUE.maxAttempts) {
     await fail(job, FAILURE_CODES.attemptsExhausted);

@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import { badRequest, parsePageQuery, unauthorized } from "@/shared/utils";
+import { badRequest, unauthorized } from "@/shared/utils";
 import { IDEMPOTENCY_HEADER } from "./constants";
 import * as service from "./service";
-import { parseCreateRequest, parseIdempotencyKey } from "./utils";
+import { parseCreateRequest, parseGenerationListQuery, parseIdempotencyKey } from "./utils";
 
 export async function createGeneration(request: Request, response: Response) {
   const auth = request.auth;
@@ -27,7 +27,7 @@ export async function listGenerations(request: Request, response: Response) {
 
   if (!auth) throw unauthorized();
 
-  const parsed = parsePageQuery(request.query);
+  const parsed = parseGenerationListQuery(request.query);
 
   if (!parsed.ok) throw badRequest(parsed.message);
 

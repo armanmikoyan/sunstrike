@@ -5,9 +5,11 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";
+import { MediaSkeleton } from "@/components/media-skeleton";
 import { ArrowUpRight, Check, CloudArrowUp, Fire, Heart, Images, Play, Plus, X } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { SearchInput } from "@/ui/search-input";
+import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { cn } from "cn";
 import { AssetsSourceFilter } from "@/components/assets/assets-source-filter";
 import { uploadAssetFile } from "@/components/assets/upload";
@@ -134,23 +136,49 @@ function PickerEmpty({
   );
 }
 
-function AssetMedia({ asset, sizes, hovered }: { asset: MediaItem; sizes: string; hovered: boolean }) {
+function HoverVideo({ asset }: { asset: MediaItem }) {
+  const [ready, setReady] = useState(false);
+
+  return (
+    <video
+      aria-hidden
+      src={asset.src}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      onLoadedData={() => setReady(true)}
+      className={cn(
+        "pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-200",
+        ready ? "opacity-100" : "opacity-0",
+      )}
+    />
+  );
+}
+
+function AssetMedia({
+  asset,
+  sizes,
+  hovered,
+  ready = true,
+  onLoad,
+  onError,
+  skeleton = true,
+}: {
+  asset: MediaItem;
+  sizes: string;
+  hovered: boolean;
+  ready?: boolean;
+  onLoad?: () => void;
+  onError?: () => void;
+  skeleton?: boolean;
+}) {
   return (
     <>
-      <MediaPoster item={asset} alt={asset.title} sizes={sizes} />
-      {asset.kind === "video" && hovered ? (
-        <video
-          aria-hidden
-          src={asset.src}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="pointer-events-none absolute inset-0 size-full object-cover"
-        />
-      ) : null}
-      {asset.kind === "video" ? (
+      <MediaPoster item={asset} alt={asset.title} sizes={sizes} onLoad={onLoad} onError={onError} skeleton={skeleton} />
+      {asset.kind === "video" && hovered ? <HoverVideo asset={asset} /> : null}
+      {asset.kind === "video" && ready ? (
         <span className="pointer-events-none absolute inset-0 grid place-items-center">
           <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0">
             <Play weight="fill" className="size-3.5 fill-current" />
@@ -163,6 +191,7 @@ function AssetMedia({ asset, sizes, hovered }: { asset: MediaItem; sizes: string
 
 function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => void }) {
   const [hovered, setHovered] = useState(false);
+  const [loaded, setLoaded] = useState(asset.kind === "audio");
 
   return (
     <div
@@ -170,7 +199,14 @@ function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => voi
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
-      <AssetMedia asset={asset} sizes="70px" hovered={hovered} />
+      <AssetMedia
+        asset={asset}
+        sizes="70px"
+        hovered={hovered}
+        ready={loaded}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+      />
       <button
         type="button"
         onClick={onRemove}
@@ -187,11 +223,15 @@ function PickerAssetButton({
   asset,
   selected,
   disabled,
+  loaded,
+  onLoaded,
   onSelect,
 }: {
   asset: MediaItem;
   selected: boolean;
   disabled: boolean;
+  loaded: boolean;
+  onLoaded: () => void;
   onSelect: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
@@ -213,7 +253,18 @@ function PickerAssetButton({
         disabled && "cursor-not-allowed opacity-35 hover:border-white/8",
       )}
     >
-      <AssetMedia asset={asset} sizes="120px" hovered={hovered} />
+      <span className={cn("absolute inset-0 transition-opacity duration-200", loaded ? "opacity-100" : "opacity-0")}>
+        <AssetMedia
+          asset={asset}
+          sizes="120px"
+          hovered={hovered}
+          ready={loaded}
+          onLoad={onLoaded}
+          onError={onLoaded}
+          skeleton={false}
+        />
+      </span>
+      {!loaded ? <MediaSkeleton /> : null}
       {selected ? (
         <span className="absolute right-1.5 top-1.5 grid size-4.5 place-items-center rounded-full bg-foreground text-background">
           <Check weight="bold" className="size-2.5" />
@@ -321,6 +372,8 @@ function InputSlotRow({
 
 function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slot: InputSlot; onClose: () => void }) {
   const router = useRouter();
+  const loginHref = useLoginHref();
+  const { user, loading: sessionLoading } = useSessionUser();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<MediaSourceFilter>("all");
   const [query, setQuery] = useState("");
@@ -338,8 +391,15 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
   const kindAssets = allAssets.filter((asset) => asset.kind === slot.kind);
   const kindFavorites = studio.favorites.filter((asset) => asset.kind === slot.kind);
   const kindPresets = studio.presets.filter((asset) => asset.kind === slot.kind);
-  const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAssets;
-  const counts = { ...countSources(kindAssets), favorites: kindFavorites.length, viral: kindPresets.length };
+  const assetIds = new Set(kindAssets.map((asset) => asset.id));
+  const kindAll = [...kindPresets.filter((asset) => !assetIds.has(asset.id)), ...kindAssets];
+  const matchingKind = source === "favorites" ? kindFavorites : source === "viral" ? kindPresets : kindAll;
+  const counts = {
+    ...countSources(kindAssets),
+    all: kindAll.length,
+    favorites: kindFavorites.length,
+    viral: kindPresets.length,
+  };
   const needle = query.trim().toLowerCase();
   const options = (source === "viral" ? matchingKind : filterAssets(matchingKind, source, favoriteIds)).filter(
     (asset) =>
@@ -353,6 +413,13 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
 
   async function upload(file: File | undefined) {
     if (!file) return;
+
+    if (sessionLoading) return;
+
+    if (!user) {
+      router.push(loginHref);
+      return;
+    }
 
     setUploadError(null);
 
@@ -455,6 +522,8 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
                   asset={asset}
                   selected={selected}
                   disabled={!selected && full}
+                  loaded={studio.loadedAssetIds.has(asset.id)}
+                  onLoaded={() => studio.markAssetLoaded(asset.id)}
                   onSelect={() => {
                     if (selected) {
                       studio.removeInput(asset.id);

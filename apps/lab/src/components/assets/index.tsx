@@ -1,7 +1,7 @@
 "use client";
 
 import { SquaresFour as LayoutGrid } from "@phosphor-icons/react/ssr";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { GenerateEmptyState } from "@/components/generate-empty-state";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
@@ -24,8 +24,19 @@ export function Assets({
   favoriteIds?: string[];
 }) {
   const [source, setSource] = useState<MediaSourceFilter>("all");
+  const [loadedIds, setLoadedIds] = useState<ReadonlySet<string>>(() => new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const favoriteSet = new Set(favoriteIds);
+  const markAssetLoaded = useCallback((id: string) => {
+    setLoadedIds((current) => {
+      if (current.has(id)) return current;
+
+      const next = new Set(current);
+      next.add(id);
+
+      return next;
+    });
+  }, []);
 
   const visible = filterAssets(assets, source, favoriteSet);
   const groups = groupAssetsByDay(visible);
@@ -55,7 +66,9 @@ export function Assets({
         />
       ) : null}
 
-      {visible.length ? <AssetsGrid groups={groups} favoriteIds={favoriteSet} /> : null}
+      {visible.length ? (
+        <AssetsGrid groups={groups} favoriteIds={favoriteSet} loadedIds={loadedIds} onAssetLoaded={markAssetLoaded} />
+      ) : null}
     </PageShell>
   );
 }

@@ -1,10 +1,10 @@
-import { createHash, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import type { ProviderJob } from "@/modules/generations";
 import type { AspectRatio, OutputFile } from "@/modules/media";
 import { FAKE_MEDIA } from "./constants";
-import { renderSolidPng } from "./png";
-import type { Rgb } from "./types";
-import { renderColorVideo } from "./video";
+import { renderGradientPng } from "./png";
+import type { Gradient, Rgb } from "./types";
+import { renderGradientVideo } from "./video";
 
 /** What the media table's `aspect_ratio` check accepts; anything else stays null and width/height speak. */
 const STORED_ASPECT_RATIOS = new Set<string>(["21:9", "16:9", "4:3", "4:5", "2:3", "1:1", "3:4", "9:16"]);
@@ -86,34 +86,39 @@ export function randomColor(): Rgb {
   return [channel(), channel(), channel()];
 }
 
-/** The same attached files always tint the same way, so a reference visibly drives the output. */
-export function seededColor(seed: string): Rgb {
-  const digest = createHash("sha256").update(seed).digest();
-  const span = FAKE_MEDIA.colorMax - FAKE_MEDIA.colorMin + 1;
-  const channel = (index: number) => FAKE_MEDIA.colorMin + (digest[index]! % span);
+function colorDistance(a: Rgb, b: Rgb): number {
+  return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+}
 
-  return [channel(0), channel(1), channel(2)];
+export function randomGradient(): Gradient {
+  const from = randomColor();
+  let to = randomColor();
+
+  for (let attempt = 0; attempt < 8 && colorDistance(from, to) < FAKE_MEDIA.colorMinDistance; attempt += 1) {
+    to = randomColor();
+  }
+
+  return [from, to];
 }
 
 function storedAspect(aspectRatio: string): AspectRatio | null {
   return STORED_ASPECT_RATIOS.has(aspectRatio) ? (aspectRatio as AspectRatio) : null;
 }
 
-/** Render what the job asked for: a random-colored image, or a random-colored still clip. */
+/** Render what the job asked for: a random gradient image, or a random gradient still clip. */
 export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
   const { mode, resolution, aspectRatio, durationSeconds } = job.settings;
-  const seed = job.inputs.map((input) => input.assetId).join(":");
-  const color = seed ? seededColor(seed) : randomColor();
+  const colors = randomGradient();
   const aspect = storedAspect(aspectRatio);
 
   if (mode === "video") {
     const { width, height } = videoSize(resolution, aspectRatio);
     const durationMs = videoDurationMs(durationSeconds);
-    const video = await renderColorVideo({
+    const video = await renderGradientVideo({
       width,
       height,
       durationSeconds: durationMs / 1000,
-      color,
+      colors,
       audio: job.settings.audio,
     });
 
@@ -131,7 +136,7 @@ export async function renderFakeOutput(job: ProviderJob): Promise<OutputFile> {
 
   return {
     contentType: "image/png",
-    body: renderSolidPng(width, height, color),
+    body: renderGradientPng(width, height, colors),
     width,
     height,
     durationMs: null,

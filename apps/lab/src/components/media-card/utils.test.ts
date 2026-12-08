@@ -28,11 +28,18 @@ describe("toMediaItem", () => {
       title: "Video upload",
       prompt: "video/mp4",
       kind: "video",
-      src: asset.url,
+      src: "/api/media/ast_1",
       aspect: "1920 / 1080",
       model: "Upload",
       cost: 0,
       createdAt: "Mar 14",
+    });
+  });
+
+  it("uses a stable app URL for the asset and its image poster", () => {
+    expect(toMediaItem({ ...asset, kind: "image" })).toMatchObject({
+      src: "/api/media/ast_1",
+      poster: "/api/media/ast_1",
     });
   });
 

@@ -1,3 +1,4 @@
+import type { PageQuery } from "@/shared/types";
 import type { ASPECT_RATIOS, ASSET_ORIGINS, ASSET_STATUS, MEDIA_KINDS } from "./constants";
 
 export type MediaKind = (typeof MEDIA_KINDS)[number];
@@ -20,6 +21,7 @@ export interface MediaAsset {
   height: number | null;
   durationMs: number | null;
   aspectRatio: AspectRatio | null;
+  favorite: boolean;
   completedAt: string | null;
   createdAt: string;
 }
@@ -36,6 +38,7 @@ export interface AssetRow {
   height: number | null;
   duration_ms: number | null;
   aspect_ratio: AspectRatio | null;
+  favorite: boolean;
   completed_at: Date | string | null;
   created_at: Date | string;
 }
@@ -74,6 +77,12 @@ export interface OutputFile {
   height?: number | null;
   durationMs?: number | null;
   aspectRatio?: AspectRatio | null;
+}
+
+export interface MediaListQuery extends PageQuery {
+  kind: MediaKind | null;
+  origin: AssetOrigin | null;
+  favorite: boolean | null;
 }
 
 export interface AssetPage {

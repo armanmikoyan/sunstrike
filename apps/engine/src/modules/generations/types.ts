@@ -1,6 +1,7 @@
 import type { GenerationMode, GenerationTask } from "@/modules/catalog";
 import type { AssetView } from "@/modules/media";
 import type { Quote } from "@/modules/pricing";
+import type { PageQuery } from "@/shared/types";
 import type { GENERATION_KINDS, GENERATION_STATUS } from "./constants";
 
 export type GenerationKind = (typeof GENERATION_KINDS)[number];
@@ -8,6 +9,13 @@ export type GenerationKind = (typeof GENERATION_KINDS)[number];
 export type GenerationStatus = (typeof GENERATION_STATUS)[keyof typeof GENERATION_STATUS];
 
 export type TerminalStatus = Extract<GenerationStatus, "succeeded" | "failed">;
+
+export type GenerationListStatus = GenerationStatus | "active";
+
+export interface GenerationListQuery extends PageQuery {
+  status: GenerationListStatus | null;
+  mode: GenerationMode | null;
+}
 
 /** An uploaded asset the generation starts from, and the part it plays, such as `subject`. */
 export interface GenerationInput {
@@ -111,6 +119,7 @@ export interface GenerationView {
 export interface GenerationPage {
   generations: GenerationView[];
   nextCursor: string | null;
+  total: number;
 }
 
 /** Published once, when a generation reaches a terminal status. */

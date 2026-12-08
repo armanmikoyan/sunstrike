@@ -15,7 +15,7 @@ async function step(provider: GenerationProvider): Promise<boolean> {
 
 /** Run due jobs through `provider` back to back until `signal` aborts, pausing while the queue is empty. */
 export async function runWorker(signal: AbortSignal, provider: GenerationProvider): Promise<void> {
-  logger.info({ provider: provider.name }, "Generation worker running");
+  logger.info({ provider: provider.name, idleDelayMs: QUEUE.idleDelayMs }, "Generation worker loop running");
 
   while (!signal.aborted) {
     if (!(await step(provider))) await sleep(QUEUE.idleDelayMs, undefined, { signal }).catch(() => undefined);

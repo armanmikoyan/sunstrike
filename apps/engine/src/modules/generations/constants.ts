@@ -53,5 +53,7 @@ export const GENERATION_ERRORS = {
   editNeedsTemplate: "An edit starts from a template; send templateId.",
   nothingToGenerate: "Send a prompt or at least one input.",
   inputNotReady: "Every input must be an asset that has finished uploading.",
+  invalidStatus: "status must be active, queued, running, succeeded or failed.",
+  invalidMode: "mode must be video or image.",
   retry: "The generation could not be recorded. Retry with the same Idempotency-Key.",
 } as const;

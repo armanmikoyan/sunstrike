@@ -1,11 +1,11 @@
 export const FAKE_PROVIDER = {
   name: "fake",
-  renderDelayMs: 3000,
+  renderDelayMs: 500,
   failMarker: "[fail]",
   failureCode: "fake_failure",
 } as const;
 
-/** How the dev stand-in renders: a solid random color, sized from the job's settings. */
+/** How the dev stand-in renders: a random gradient, sized from the job's settings. */
 export const FAKE_MEDIA = {
   imageDefaultEdge: 1024,
   imageMaxEdge: 4096,
@@ -18,6 +18,7 @@ export const FAKE_MEDIA = {
   frameRate: 24,
   colorMin: 40,
   colorMax: 216,
+  colorMinDistance: 120,
 } as const;
 
 /** A 1×1-second, 160×90 black clip, returned only when `ffmpeg` is not installed. */

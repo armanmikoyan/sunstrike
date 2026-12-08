@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { testMediaItems } from "@/test/fixtures";
 import { HomeMediaTile } from "./home-media-tile";
@@ -8,7 +8,9 @@ const imageItem = testMediaItems.find((item) => item.kind === "image")!;
 
 describe("home media tile", () => {
   it("labels a video and shows its cost when asked", () => {
-    render(<HomeMediaTile item={videoItem} showCost compact showBadges />);
+    const { container } = render(<HomeMediaTile item={videoItem} showCost compact showBadges />);
+
+    fireEvent.load(container.querySelector("img")!);
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/create/video");
     expect(screen.getByText("Video")).toBeInTheDocument();
@@ -16,11 +18,21 @@ describe("home media tile", () => {
   });
 
   it("labels an image and omits the cost by default", () => {
-    render(<HomeMediaTile item={imageItem} showBadges />);
+    const { container } = render(<HomeMediaTile item={imageItem} showBadges />);
+
+    fireEvent.load(container.querySelector("img")!);
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/create/image");
     expect(screen.getByText("Image")).toBeInTheDocument();
     expect(screen.queryByText(/^\$\d\.\d{2}$/)).not.toBeInTheDocument();
+  });
+
+  it("reveals the label when the poster fails", () => {
+    const { container } = render(<HomeMediaTile item={imageItem} showBadges />);
+
+    fireEvent.error(container.querySelector("img")!);
+
+    expect(screen.getByText("Image")).toBeInTheDocument();
   });
 
   it("keeps every tile in a section on one forced ratio", () => {

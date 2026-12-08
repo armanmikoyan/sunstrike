@@ -7,7 +7,6 @@ import authRouter from "@/modules/auth/router";
 import billingRouter from "@/modules/billing/router";
 import catalogRouter from "@/modules/catalog/router";
 import fakeRouter from "@/modules/fake/router";
-import favoritesRouter from "@/modules/favorites/router";
 import generationsRouter from "@/modules/generations/router";
 import healthRouter from "@/modules/health/router";
 import mediaRouter from "@/modules/media/router";
@@ -28,7 +27,6 @@ export function createApp(): Express {
   instance.use("/api/v1/auth", authRouter);
   instance.use("/api/v1/billing", auth.requireAuth, billingRouter);
   instance.use("/api/v1/catalog", catalogRouter);
-  instance.use("/api/v1/favorites", auth.requireAuth, favoritesRouter);
   instance.use("/api/v1/generations", auth.requireAuth, generationsRouter);
   instance.use("/api/v1/media", auth.requireAuth, mediaRouter);
   instance.use("/api/v1/notifications", auth.requireAuth, notificationsRouter);

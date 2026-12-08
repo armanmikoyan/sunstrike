@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useStore, type WritableAtom } from "jotai";
+import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import type { MediaItem } from "@/components/media-card/types";
 import type {
   GenerationInputRef,
@@ -15,6 +17,7 @@ import type {
   StudioRender,
   StudioSubmission,
   StudioTake,
+  EngineGenerationView,
   StudioValidation,
   SubmitGenerationInput,
 } from "./types";
@@ -27,13 +30,15 @@ import {
   STUDIO_TASKS,
   TASK_FIELDS,
 } from "./constants";
-import { getGeneration, submitGeneration } from "./actions";
+import { getActiveGenerations, getGeneratedMedia, getGeneration, submitGeneration } from "./actions";
 import {
   aspectRatiosFor,
+  assetToRender,
   attachmentAsset,
   durationsFor,
   formatDuration,
   inputSlotsForTask,
+  mergeRenders,
   microsToUSD,
   modelsForMode,
   outputItem,
@@ -155,7 +160,9 @@ export function useGenerationCost(mode: GenerationMode, model: ModelOption | nul
   );
 }
 
-const RENDERS_STORAGE_PREFIX = "studio:renders";
+const RENDERS_STORAGE_PREFIX = "studio:renders:v3";
+const RENDER_POLL_MS = 2000;
+const RENDER_POLL_RETRY_MS = 5000;
 
 type StoredRenders = {
   renders: StudioRender[];
@@ -195,7 +202,12 @@ export function useStudio(
   assets: MediaItem[] = [],
   favorites: MediaItem[] = [],
   credits = 0,
+  initialGenerations: StudioRender[] = [],
+  initialGenerationsCursor: string | null = null,
 ) {
+  const router = useRouter();
+  const loginHref = useLoginHref();
+  const { user: signedInUser, loading: sessionLoading } = useSessionUser();
   const [task, setTaskValue] = useSharedState(taskAtom);
   const [prompt, setPrompt] = useSharedState(promptAtom);
   const [, setModel] = useSharedState(selectedModelAtom);
@@ -215,8 +227,14 @@ export function useStudio(
   const idempotencyKey = useRef<string | null>(null);
   const [activeId, setActiveId] = useState("");
   const [previewTab, setPreviewTab] = useState<StudioPreviewTab>("guide");
-  const [renders, setRenders] = useState<StudioRender[]>([]);
+  const [renders, setRenders] = useState<StudioRender[]>(initialGenerations);
   const [activeRenderId, setActiveRenderId] = useState("");
+  const [historyCursor, setHistoryCursor] = useState(initialGenerationsCursor);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [loadedAssetIds, setLoadedAssetIds] = useState<ReadonlySet<string>>(() => new Set());
+  const initialGenerationsRef = useRef(initialGenerations);
+  const historyCursorRef = useRef(initialGenerationsCursor);
+  const loadingHistoryRef = useRef(false);
   const storageKey = `${RENDERS_STORAGE_PREFIX}:${initialMode}`;
   const skipPersist = useRef(true);
 
@@ -230,9 +248,12 @@ export function useStudio(
     queueMicrotask(() => {
       if (cancelled) return;
 
-      setRenders(stored.renders);
-      setActiveRenderId(stored.activeRenderId || stored.renders[0]?.id || "");
-      if (stored.renders.length > 0) setPreviewTab("generations");
+      const known = new Set(initialGenerationsRef.current.map((render) => render.id));
+      const storedRenders = stored.renders.filter((render) => render.status !== "succeeded" || known.has(render.id));
+      const restored = mergeRenders(initialGenerationsRef.current, storedRenders);
+
+      setRenders(restored);
+      setActiveRenderId(stored.activeRenderId || restored[0]?.id || "");
     });
 
     return () => {
@@ -389,6 +410,48 @@ export function useStudio(
     setActiveRenderId((current) => (current === id ? "" : current));
   }, []);
 
+  const markAssetLoaded = useCallback((id: string) => {
+    setLoadedAssetIds((current) => {
+      if (current.has(id)) return current;
+
+      const next = new Set(current);
+      next.add(id);
+
+      return next;
+    });
+  }, []);
+
+  const loadMoreGenerations = useCallback(async () => {
+    const cursor = historyCursorRef.current;
+
+    if (initialMode === "audio" || !cursor || loadingHistoryRef.current) return;
+
+    loadingHistoryRef.current = true;
+    setLoadingHistory(true);
+
+    try {
+      const result = await getGeneratedMedia(initialMode, cursor);
+
+      if (!result.ok) {
+        historyCursorRef.current = null;
+        setHistoryCursor(null);
+        return;
+      }
+
+      const page = result.assets.map(assetToRender);
+
+      setRenders((current) => mergeRenders(current, page));
+      historyCursorRef.current = result.nextCursor;
+      setHistoryCursor(result.nextCursor);
+    } catch {
+      historyCursorRef.current = null;
+      setHistoryCursor(null);
+    } finally {
+      loadingHistoryRef.current = false;
+      setLoadingHistory(false);
+    }
+  }, [initialMode]);
+
   const reuseRender = useCallback(
     (render: StudioRender) => {
       setPrompt(render.prompt);
@@ -417,6 +480,13 @@ export function useStudio(
 
   const submit = useCallback(async () => {
     if (submission.status === "submitting" || activeRenderCount >= MAX_ACTIVE_RENDERS) return;
+
+    if (sessionLoading) return;
+
+    if (!signedInUser) {
+      router.push(loginHref);
+      return;
+    }
 
     const text = prompt.trim();
     const missingInputs = taskSlots
@@ -521,7 +591,7 @@ export function useStudio(
 
       if (result.status === 401) {
         idempotencyKey.current = null;
-        setSubmission({ status: "signin" });
+        router.push(loginHref);
         return;
       }
 
@@ -558,8 +628,12 @@ export function useStudio(
     consent,
     cost.total,
     credits,
+    loginHref,
+    router,
+    sessionLoading,
     setPrompt,
     setInputs,
+    signedInUser,
   ]);
 
   useEffect(() => {
@@ -570,20 +644,45 @@ export function useStudio(
     if (pending.length === 0) return;
 
     let cancelled = false;
+    let inFlight = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    function schedule(delay: number) {
+      if (!cancelled) timer = setTimeout(() => void poll(), delay);
+    }
 
     async function poll() {
-      await Promise.all(
-        pending.map(async (render) => {
-          const result = await getGeneration(render.generationId as string);
+      if (cancelled || inFlight) return;
 
-          if (cancelled || !result.ok) return;
+      if (document.visibilityState === "hidden" || !navigator.onLine) return;
 
-          const generation = result.generation;
+      inFlight = true;
+
+      try {
+        const result = await getActiveGenerations();
+
+        if (cancelled) return;
+        if (!result.ok) {
+          schedule(RENDER_POLL_RETRY_MS);
+          return;
+        }
+
+        const activeIds = new Set(result.generations.map((generation) => generation.id));
+        const missing = pending
+          .map((item) => item.generationId)
+          .filter((id): id is string => typeof id === "string" && !activeIds.has(id));
+
+        function apply(generations: EngineGenerationView[]) {
+          if (generations.length === 0) return;
+
+          const byId = new Map(generations.map((generation) => [generation.id, generation]));
 
           setRenders((current) => {
             let changed = false;
             const next = current.map((item) => {
-              if (item.generationId !== generation.id) return item;
+              const generation = item.generationId ? byId.get(item.generationId) : undefined;
+
+              if (!generation) return item;
 
               const output = generation.output
                 ? outputItem(generation.output, generation.prompt ?? item.prompt, item.modelName)
@@ -608,16 +707,42 @@ export function useStudio(
 
             return changed ? next : current;
           });
-        }),
-      );
+        }
+
+        apply(result.generations);
+
+        if (missing.length > 0) {
+          const settled = await Promise.all(missing.map((id) => getGeneration(id)));
+
+          if (cancelled) return;
+
+          apply(settled.flatMap((detail) => (detail.ok ? [detail.generation] : [])));
+        }
+
+        schedule(RENDER_POLL_MS);
+      } catch {
+        schedule(RENDER_POLL_RETRY_MS);
+      } finally {
+        inFlight = false;
+      }
     }
 
+    function wake() {
+      if (cancelled || document.visibilityState !== "visible") return;
+      if (timer) clearTimeout(timer);
+      timer = null;
+      void poll();
+    }
+
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("online", wake);
     void poll();
-    const timer = setInterval(() => void poll(), 3000);
 
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("online", wake);
     };
   }, [renders]);
 
@@ -641,6 +766,8 @@ export function useStudio(
     inputs,
     assets,
     favorites,
+    loadedAssetIds,
+    markAssetLoaded,
     addInput,
     removeInput,
     consent,
@@ -676,6 +803,9 @@ export function useStudio(
     renders,
     activeRenderCount,
     maxRenders: MAX_ACTIVE_RENDERS,
+    loadMoreGenerations,
+    hasMoreGenerations: Boolean(historyCursor),
+    loadingHistory,
     previewTab,
     setPreviewTab,
     activeModels,

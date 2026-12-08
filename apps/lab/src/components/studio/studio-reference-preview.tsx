@@ -53,6 +53,18 @@ export function StudioReferencePreview({ hovered }: { hovered: HoveredReference 
     >
       <div className="relative aspect-video w-full bg-surface-raised">
         <MediaPoster item={hovered.reference.asset} alt={hovered.reference.asset.title} sizes="160px" />
+        {hovered.reference.asset.kind === "video" ? (
+          <video
+            aria-hidden
+            src={hovered.reference.asset.src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 size-full object-cover"
+          />
+        ) : null}
       </div>
     </div>,
     document.body,

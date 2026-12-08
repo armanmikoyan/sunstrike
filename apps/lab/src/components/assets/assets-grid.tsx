@@ -2,7 +2,7 @@ import { PresenceList } from "@/motion/presence-list";
 import { AssetTile } from "./asset-tile";
 import type { AssetsGridProps } from "./types";
 
-export function AssetsGrid({ groups, favoriteIds }: AssetsGridProps) {
+export function AssetsGrid({ groups, favoriteIds, loadedIds, onAssetLoaded }: AssetsGridProps) {
   return (
     <div className="mt-3 flex flex-col gap-7">
       {groups.map((group) => (
@@ -14,7 +14,14 @@ export function AssetsGrid({ groups, favoriteIds }: AssetsGridProps) {
           {/* Columns keep each tile at the ratio it was generated or uploaded at. */}
           <div className="relative mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6">
             <PresenceList items={group.items} itemClassName="mb-2.5 break-inside-avoid">
-              {(asset) => <AssetTile asset={asset} favorite={favoriteIds.has(asset.id)} />}
+              {(asset) => (
+                <AssetTile
+                  asset={asset}
+                  favorite={favoriteIds.has(asset.id)}
+                  loaded={loadedIds.has(asset.id)}
+                  onLoaded={() => onAssetLoaded(asset.id)}
+                />
+              )}
             </PresenceList>
           </div>
         </section>

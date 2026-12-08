@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GENERATION_ERRORS } from "./constants";
-import { parseCreateRequest, parseIdempotencyKey, retryDelaySeconds } from "./utils";
+import { parseCreateRequest, parseGenerationListQuery, parseIdempotencyKey, retryDelaySeconds } from "./utils";
 
 const ASSET = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TEMPLATE = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -24,6 +24,42 @@ describe("parseIdempotencyKey", () => {
 
   it("trims a valid key", () => {
     expect(parseIdempotencyKey(" key-1 ")).toEqual({ ok: true, value: "key-1" });
+  });
+});
+
+describe("parseGenerationListQuery", () => {
+  it("reads the page and defaults the status filter", () => {
+    expect(parseGenerationListQuery({})).toEqual({
+      ok: true,
+      value: { limit: 20, cursor: null, status: null, mode: null },
+    });
+  });
+
+  it("accepts active and concrete statuses", () => {
+    expect(parseGenerationListQuery({ status: "active" })).toMatchObject({ ok: true, value: { status: "active" } });
+    expect(parseGenerationListQuery({ status: "succeeded" })).toMatchObject({
+      ok: true,
+      value: { status: "succeeded" },
+    });
+  });
+
+  it("accepts a generation mode", () => {
+    expect(parseGenerationListQuery({ mode: "video" })).toMatchObject({ ok: true, value: { mode: "video" } });
+    expect(parseGenerationListQuery({ mode: "image" })).toMatchObject({ ok: true, value: { mode: "image" } });
+  });
+
+  it("rejects an unknown status", () => {
+    expect(parseGenerationListQuery({ status: "paused" })).toEqual({
+      ok: false,
+      message: GENERATION_ERRORS.invalidStatus,
+    });
+  });
+
+  it("rejects an unknown mode", () => {
+    expect(parseGenerationListQuery({ mode: "audio" })).toEqual({
+      ok: false,
+      message: GENERATION_ERRORS.invalidMode,
+    });
   });
 });
 

@@ -181,6 +181,8 @@ export type StudioProps = {
   assets?: MediaItem[];
   favorites?: MediaItem[];
   balance?: number;
+  initialGenerations?: StudioRender[];
+  initialGenerationsCursor?: string | null;
 };
 
 export type StudioState = ReturnType<typeof useStudio>;
@@ -254,6 +256,7 @@ export type EngineAssetView = {
   height: number | null;
   durationMs: number | null;
   aspectRatio: string | null;
+  favorite?: boolean;
   createdAt: string;
   url: string | null;
   urlExpiresAt: string | null;
@@ -275,6 +278,25 @@ export type GenerationResponse = {
 
 export type GetGenerationResult =
   | { ok: true; generation: EngineGenerationView }
+  | { ok: false; status: number; message: string };
+
+export type GetGenerationsResult =
+  | { ok: true; generations: EngineGenerationView[]; nextCursor: string | null; total: number }
+  | { ok: false; status: number; message: string };
+
+export type EngineGenerationPage = {
+  generations: EngineGenerationView[];
+  nextCursor: string | null;
+  total: number;
+};
+
+export type EngineAssetPage = {
+  assets: EngineAssetView[];
+  nextCursor: string | null;
+};
+
+export type GetGeneratedMediaResult =
+  | { ok: true; assets: EngineAssetView[]; nextCursor: string | null }
   | { ok: false; status: number; message: string };
 
 export type SubmitGenerationInput = {

@@ -6,7 +6,17 @@ import { StudioUnavailable } from "./studio-unavailable";
 import { StudioWorkspace } from "./studio-workspace";
 import type { StudioProps } from "./types";
 
-export function Studio({ initialMode, models = [], takes, presets, assets, favorites, balance }: StudioProps) {
+export function Studio({
+  initialMode,
+  models = [],
+  takes,
+  presets,
+  assets,
+  favorites,
+  balance,
+  initialGenerations,
+  initialGenerationsCursor,
+}: StudioProps) {
   const { activeModels, selectedModel } = useSelectedModel(initialMode, models);
 
   if (!selectedModel) {
@@ -31,6 +41,8 @@ export function Studio({ initialMode, models = [], takes, presets, assets, favor
         assets={assets}
         favorites={favorites}
         balance={balance}
+        initialGenerations={initialGenerations}
+        initialGenerationsCursor={initialGenerationsCursor}
       />
     </>
   );

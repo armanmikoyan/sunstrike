@@ -5,10 +5,10 @@ import type { MediaCardMediaProps } from "./types";
 
 const CARD_IMAGE_SIZES = "(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw";
 
-export function MediaCardMedia({ item, priority }: MediaCardMediaProps) {
+export function MediaCardMedia({ item, priority, loaded, onLoad }: MediaCardMediaProps) {
   return (
     <>
-      <MediaPoster item={item} sizes={CARD_IMAGE_SIZES} priority={priority} />
+      <MediaPoster item={item} sizes={CARD_IMAGE_SIZES} priority={priority} onLoad={onLoad} onError={onLoad} />
       {item.kind === "video" ? (
         <VideoPlayer
           src={item.src}
@@ -17,11 +17,15 @@ export function MediaCardMedia({ item, priority }: MediaCardMediaProps) {
         />
       ) : null}
 
-      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/0 to-black/15 opacity-80" />
+      {loaded ? (
+        <>
+          <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/0 to-black/15 opacity-80" />
 
-      <div className="absolute left-2.5 top-2.5">
-        <MediaKindBadge kind={item.kind} time={item.kind === "video" ? item.duration : undefined} />
-      </div>
+          <div className="absolute left-2.5 top-2.5">
+            <MediaKindBadge kind={item.kind} time={item.kind === "video" ? item.duration : undefined} />
+          </div>
+        </>
+      ) : null}
     </>
   );
 }

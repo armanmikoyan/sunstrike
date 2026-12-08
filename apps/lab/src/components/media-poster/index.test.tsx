@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { MediaPoster } from ".";
 
 describe("media poster", () => {
@@ -7,6 +7,39 @@ describe("media poster", () => {
     render(<MediaPoster item={{ kind: "image", title: "Neon Crossing", poster: "/media/01.jpg" }} sizes="200px" />);
 
     expect(screen.getByRole("img", { name: "Neon Crossing" })).toBeInTheDocument();
+  });
+
+  it("keeps a skeleton over a poster until the image is ready", () => {
+    const onLoad = vi.fn();
+    const { container } = render(
+      <MediaPoster
+        item={{ kind: "image", title: "Neon Crossing", poster: "/media/01.jpg" }}
+        sizes="200px"
+        onLoad={onLoad}
+      />,
+    );
+    const image = screen.getByRole("img", { name: "Neon Crossing" });
+
+    expect(container.querySelector("[data-media-skeleton]")).not.toBeNull();
+    expect(onLoad).not.toHaveBeenCalled();
+
+    fireEvent.load(image);
+
+    expect(container.querySelector("[data-media-skeleton]")).toBeNull();
+    expect(onLoad).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a skeleton over a first frame until the video has data", () => {
+    const { container } = render(
+      <MediaPoster item={{ kind: "video", title: "Upload", src: "/media/01.mp4" }} sizes="200px" />,
+    );
+    const video = container.querySelector("video")!;
+
+    expect(container.querySelector("[data-media-skeleton]")).not.toBeNull();
+
+    fireEvent.loadedData(video);
+
+    expect(container.querySelector("[data-media-skeleton]")).toBeNull();
   });
 
   it("shows a video's first frame when it has no poster", () => {

@@ -7,7 +7,7 @@ import type { AccountAvatarProps } from "./types";
 
 export function AccountAvatar({ avatarUrl, variant = "user" }: AccountAvatarProps) {
   if (variant === "loading") {
-    return <span className={cn(AVATAR_PLACEHOLDER_CLASS, "animate-pulse motion-reduce:animate-none")} />;
+    return <span className={cn(AVATAR_PLACEHOLDER_CLASS, "skeleton-pulse")} />;
   }
 
   if (variant === "login") {

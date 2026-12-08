@@ -33,7 +33,7 @@ function SelectSkeleton({ label, width, icon }: { label: string; width: string; 
         {icon}
         {label}
       </p>
-      <div className={cn(SKELETON_SURFACE, "mt-2 flex h-9 items-center justify-between px-3 animate-pulse")}>
+      <div className={cn(SKELETON_SURFACE, "mt-2 flex h-9 items-center justify-between px-3 skeleton-pulse")}>
         <span className={cn(SKELETON_BAR, width)} />
         <ChevronDown weight="bold" className="size-3.5 text-muted-foreground/80" />
       </div>
@@ -198,7 +198,7 @@ export function StudioSkeleton() {
               <span aria-hidden className="opacity-60">
                 ·
               </span>
-              <span className={cn(SKELETON_BAR, "h-3 w-8 animate-pulse bg-brand-foreground/25")} />
+              <span className={cn(SKELETON_BAR, "h-3 w-8 skeleton-pulse bg-brand-foreground/25")} />
             </div>
           </div>
         </div>

@@ -2,6 +2,11 @@ import { cssAspectFor } from "@/components/site/utils";
 import { MEDIA_CARD_COPY, MEDIA_DATE_LOCALE, UPLOAD_CATEGORY } from "./constants";
 import type { EngineAsset, MediaFilter, MediaItem, MediaSearchField } from "./types";
 
+/** A stable app URL that resolves to a fresh signed storage URL on every request. */
+export function assetSource(assetId: string): string {
+  return `/api/media/${encodeURIComponent(assetId)}`;
+}
+
 export function shortDate(iso: string): string {
   return new Intl.DateTimeFormat(MEDIA_DATE_LOCALE, { month: "short", day: "numeric" }).format(new Date(iso));
 }
@@ -18,8 +23,8 @@ export function toMediaItem(asset: EngineAsset): MediaItem | null {
     prompt: asset.contentType,
     kind: asset.kind,
     category: UPLOAD_CATEGORY,
-    src: asset.url,
-    poster: asset.kind === "image" ? asset.url : undefined,
+    src: assetSource(asset.id),
+    poster: asset.kind === "image" ? assetSource(asset.id) : undefined,
     aspect: cssAspectFor({ ...asset, url: asset.url }),
     model: generated ? MEDIA_CARD_COPY.generatedModel : MEDIA_CARD_COPY.uploadModel,
     cost: 0,

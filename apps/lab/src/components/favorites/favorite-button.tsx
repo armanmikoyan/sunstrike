@@ -1,13 +1,18 @@
 "use client";
 
 import { Heart } from "@phosphor-icons/react/ssr";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
 import { cn } from "cn";
 import { setFavorite } from "./actions";
 import { FAVORITES_COPY } from "./constants";
 import type { FavoriteButtonProps } from "./types";
 
-export function FavoriteButton({ assetId, favorite, className }: FavoriteButtonProps) {
+export function FavoriteButton({ assetId, favorite, className, onChange }: FavoriteButtonProps) {
+  const router = useRouter();
+  const loginHref = useLoginHref();
+  const { user, loading } = useSessionUser();
   const [liked, setLiked] = useState(favorite);
   const [pending, startTransition] = useTransition();
 
@@ -21,11 +26,22 @@ export function FavoriteButton({ assetId, favorite, className }: FavoriteButtonP
         event.preventDefault();
         event.stopPropagation();
 
+        if (loading) return;
+
+        if (!user) {
+          router.push(loginHref);
+          return;
+        }
+
         const next = !liked;
         setLiked(next);
+        onChange?.(next);
         startTransition(async () => {
           const result = await setFavorite(assetId, next);
-          if (!result.ok) setLiked(!next);
+          if (result.ok) return;
+
+          setLiked(!next);
+          onChange?.(!next);
         });
       }}
       className={cn(

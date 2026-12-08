@@ -61,4 +61,8 @@ export const MEDIA_ERRORS = {
   missingBody: "Send contentType and sizeBytes.",
   invalidContentType: "contentType must be a MIME type such as image/png.",
   invalidSize: "sizeBytes must be a whole number of bytes above zero.",
+  invalidKind: "kind must be image, video or audio.",
+  invalidOrigin: "origin must be uploaded or generated.",
+  invalidFavorite: "favorite must be true or false.",
+  notReady: "That asset is not ready yet.",
 } as const;

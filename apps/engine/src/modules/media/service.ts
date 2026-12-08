@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { logger } from "@/infra/logger";
 import * as storage from "@/infra/storage";
-import type { PageQuery } from "@/shared/types";
 import {
   conflict,
   contentTooLarge,
@@ -22,7 +21,15 @@ import {
   UPLOAD_URL_TTL_SECONDS,
 } from "./constants";
 import * as repository from "./repository";
-import type { AssetPage, AssetView, MediaAsset, OutputFile, UploadRequest, UploadTicket } from "./types";
+import type {
+  AssetPage,
+  AssetView,
+  MediaAsset,
+  MediaListQuery,
+  OutputFile,
+  UploadRequest,
+  UploadTicket,
+} from "./types";
 import {
   bucketFor,
   canView,
@@ -109,10 +116,21 @@ export async function completeUpload(ownerUserId: string, assetId: string): Prom
 }
 
 /** One page of the signed-in user's ready assets, newest first, each with a short-lived signed URL. */
-export async function listAssets(ownerUserId: string, query: PageQuery): Promise<AssetPage> {
-  const page = toPage(await repository.listForOwner(ownerUserId, query.limit + 1, query.cursor), query.limit);
+export async function listAssets(ownerUserId: string, query: MediaListQuery): Promise<AssetPage> {
+  const rows = await repository.listForOwner(
+    ownerUserId,
+    query.limit + 1,
+    query.cursor,
+    query.kind,
+    query.origin,
+    query.favorite,
+  );
+  const page = toPage(rows, query.limit);
 
-  return { assets: await Promise.all(page.items.map((asset) => signedView(asset))), nextCursor: page.nextCursor };
+  return {
+    assets: await Promise.all(page.items.map((asset) => signedView(asset))),
+    nextCursor: page.nextCursor,
+  };
 }
 
 /** A ready asset with a short-lived URL; an owner also sees a pending upload, without one. */
@@ -126,6 +144,17 @@ export async function getAsset(viewerId: string, assetId: string): Promise<Asset
   if (asset.ownerUserId === viewerId) return toAssetView(asset);
 
   throw notFound(MEDIA_ERRORS.notFound);
+}
+
+/** Save or clear a favorite on one of the owner's ready assets. */
+export async function setFavorite(ownerUserId: string, assetId: string, favorite: boolean): Promise<void> {
+  const asset = await findAsset(assetId);
+
+  if (!asset || asset.ownerUserId !== ownerUserId) throw notFound(MEDIA_ERRORS.notFound);
+
+  if (favorite && !asset.completedAt) throw unprocessable(MEDIA_ERRORS.notReady);
+
+  await repository.setFavorite(asset.id, favorite);
 }
 
 /** Store a file the server produced, such as a generation output, as a ready asset of its owner. */

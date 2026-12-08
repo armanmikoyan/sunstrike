@@ -160,6 +160,10 @@ sees a key.
   with a URL that expires in five minutes. Another user's asset is a 404,
   never a 403. Shared assets reach other modules through
   `media.getSharedAssets`; signing is local, so a batch costs no round trips.
+- **List and favorite through the library.** `GET /api/v1/media` returns the
+  owner's ready assets, newest first, with optional `kind`, `origin` and
+  `favorite` filters plus `limit`/`cursor` paging. A favorite is a boolean on
+  the asset: `PUT /api/v1/media/{id}/favorite`
 - **Shared files get permanent URLs.** When `R2_STATIC_PUBLIC_URL` is set,
   `publicObjectUrl` gives each `static` object its public URL instead of a
   signature (`urlExpiresAt: null`). A URL that never changes lets the lab's

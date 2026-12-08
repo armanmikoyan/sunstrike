@@ -37,6 +37,7 @@ function source(id: string): AssetView {
     height: null,
     durationMs: null,
     aspectRatio: null,
+    favorite: false,
     status: "ready",
     createdAt: "2026-11-26T08:00:00.000Z",
     url: `https://storage.test/${id}`,

@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { logger } from "@/infra/logger";
 import { FALLBACK_MP4_BASE64, FAKE_MEDIA } from "./constants";
-import type { RenderedVideo, Rgb } from "./types";
+import type { Gradient, RenderedVideo, Rgb } from "./types";
 
 const MAX_BUFFER_BYTES = 32 * 1024 * 1024;
 const RENDER_TIMEOUT_MS = 20_000;
@@ -34,19 +34,20 @@ function fallback(): RenderedVideo {
 }
 
 /**
- * One solid-colored clip encoded with `ffmpeg` (a still frame, so it looks like
- * the requested color for its whole length). `audio` adds a silent AAC track so
- * the output matches a job that asked for sound. Without `ffmpeg`, a tiny
- * bundled clip is returned so the pipeline still has a playable file.
+ * One gradient clip encoded with `ffmpeg` (a still frame, so it keeps the look
+ * for its whole length). `audio` adds a silent AAC track so the output matches
+ * a job that asked for sound. Without `ffmpeg`, a tiny bundled clip is returned
+ * so the pipeline still has a playable file.
  */
-export async function renderColorVideo(input: {
+export async function renderGradientVideo(input: {
   width: number;
   height: number;
   durationSeconds: number;
-  color: Rgb;
+  colors: Gradient;
   audio: boolean;
 }): Promise<RenderedVideo> {
-  const { width, height, durationSeconds, color, audio } = input;
+  const { width, height, durationSeconds, colors, audio } = input;
+  const [from, to] = colors;
   const args = [
     "-hide_banner",
     "-loglevel",
@@ -55,7 +56,7 @@ export async function renderColorVideo(input: {
     "-f",
     "lavfi",
     "-i",
-    `color=c=${hex(color)}:s=${width}x${height}:r=${FAKE_MEDIA.frameRate}`,
+    `gradients=s=${width}x${height}:r=${FAKE_MEDIA.frameRate}:c0=${hex(from)}:c1=${hex(to)}:speed=0:d=${durationSeconds}`,
   ];
 
   if (audio) args.push("-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100");

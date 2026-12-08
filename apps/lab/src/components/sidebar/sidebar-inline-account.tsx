@@ -31,7 +31,7 @@ export function SidebarInlineAccount({
     return (
       <div aria-hidden className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2">
         <AccountAvatar variant="loading" />
-        <span className="h-2 w-20 animate-pulse rounded-full bg-secondary motion-reduce:animate-none" />
+        <span className="h-2 w-20 skeleton-pulse rounded-full bg-secondary" />
       </div>
     );
   }

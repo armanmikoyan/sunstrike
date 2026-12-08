@@ -6,18 +6,20 @@ const serviceMock = vi.hoisted(() => ({
   requestUpload: vi.fn(),
   completeUpload: vi.fn(),
   getAsset: vi.fn(),
+  setFavorite: vi.fn(),
 }));
 
 vi.mock("./service", () => serviceMock);
 
-import { completeUpload, getAsset, listAssets, requestUpload } from "./controller";
+import { addFavorite, completeUpload, getAsset, listAssets, removeFavorite, requestUpload } from "./controller";
 
 const auth = { userId: "11111111-1111-4111-8111-111111111111", authSubject: "subject" };
 const ASSET_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 function createResponse() {
   const json = vi.fn();
-  const status = vi.fn(() => ({ json }));
+  const end = vi.fn();
+  const status = vi.fn(() => ({ json, end }));
 
   return { response: { status } as unknown as Response, status, json };
 }
@@ -74,6 +76,20 @@ describe("media controller", () => {
     expect(read.status).toHaveBeenCalledWith(200);
   });
 
+  it("saves and clears a favorite", async () => {
+    const saved = createResponse();
+    const cleared = createResponse();
+    const request = { auth, params: { id: ASSET_ID } } as unknown as Request<{ id: string }>;
+
+    await addFavorite(request, saved.response);
+    await removeFavorite(request, cleared.response);
+
+    expect(serviceMock.setFavorite).toHaveBeenNthCalledWith(1, auth.userId, ASSET_ID, true);
+    expect(serviceMock.setFavorite).toHaveBeenNthCalledWith(2, auth.userId, ASSET_ID, false);
+    expect(saved.status).toHaveBeenCalledWith(204);
+    expect(cleared.status).toHaveBeenCalledWith(204);
+  });
+
   it("lists the signed-in user's ready assets", async () => {
     const page = { assets: [{ id: ASSET_ID, status: "ready" }], nextCursor: null };
     serviceMock.listAssets.mockResolvedValue(page);
@@ -81,7 +97,13 @@ describe("media controller", () => {
 
     await listAssets({ auth, query: { limit: "10" } } as unknown as Request, response);
 
-    expect(serviceMock.listAssets).toHaveBeenCalledWith(auth.userId, { limit: 10, cursor: null });
+    expect(serviceMock.listAssets).toHaveBeenCalledWith(auth.userId, {
+      limit: 10,
+      cursor: null,
+      kind: null,
+      origin: null,
+      favorite: null,
+    });
     expect(status).toHaveBeenCalledWith(200);
     expect(json).toHaveBeenCalledWith(page);
   });

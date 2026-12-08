@@ -7,31 +7,12 @@ import { AssetsDropZone } from "./assets-drop-zone";
 import { AssetsHeader } from "./assets-header";
 import { ASSETS_COPY, SOURCE_FILTERS } from "./constants";
 
-const SKELETON_GROUPS = 2;
-
-/**
- * Tile ratios for the masonry: real assets keep the ratio they were generated
- * or uploaded at, so the wall mixes tall, square and wide frames.
- */
-const TILE_RATIOS = [
-  "4 / 3",
-  "3 / 4",
-  "16 / 9",
-  "1 / 1",
-  "3 / 4",
-  "4 / 3",
-  "9 / 16",
-  "16 / 9",
-  "1 / 1",
-  "3 / 4",
-  "4 / 3",
-  "16 / 9",
-] as const;
+const SKELETON_GROUPS = 1;
 
 /**
  * The header and drop zone are static, so they render live. The toolbar's
- * source labels are static too, only the counts wait. The wall mirrors the
- * real masonry columns and day headings so the swap does not change shape.
+ * source labels are static too, only the counts wait. The wall uses neutral
+ * square tiles because an account's real aspect ratios are unknown here.
  */
 export function AssetsSkeleton() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -41,7 +22,7 @@ export function AssetsSkeleton() {
       <AssetsHeader fileInputRef={fileInputRef} />
       <AssetsDropZone />
 
-      <div aria-hidden="true" className="animate-pulse">
+      <div aria-hidden="true" data-assets-skeleton>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <span className="text-xs text-muted-foreground">{ASSETS_COPY.sourceLabel}</span>
 
@@ -71,11 +52,10 @@ export function AssetsSkeleton() {
               </div>
 
               <div className="relative mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6">
-                {TILE_RATIOS.map((ratio, index) => (
+                {Array.from({ length: 12 }, (_, index) => (
                   <div
                     key={index}
-                    className="mb-2.5 break-inside-avoid rounded-lg border border-white/7 bg-surface-raised"
-                    style={{ aspectRatio: ratio }}
+                    className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-white/7 bg-surface-raised"
                   />
                 ))}
               </div>

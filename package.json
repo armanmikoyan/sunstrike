@@ -9,6 +9,7 @@
     "dev": "npm run dev --workspace @chronolab/lab",
     "dev:lab": "npm run dev --workspace @chronolab/lab",
     "dev:engine": "npm run dev --workspace @chronolab/engine",
+    "dev:worker": "npm run dev:worker --workspace @chronolab/engine",
     "db:migrate": "npm run db:migrate --workspace @chronolab/engine",
     "catalog:sync": "npm run catalog:sync --workspace @chronolab/engine",
     "build": "npm run build --workspace @chronolab/lab",

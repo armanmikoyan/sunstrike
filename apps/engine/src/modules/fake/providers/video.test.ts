@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { renderColorVideo } from "./video";
+import { renderGradientVideo } from "./video";
 
 function ffmpegInstalled(): boolean {
   try {
@@ -32,13 +32,16 @@ function streams(body: Buffer): string[] {
   }
 }
 
-describe.skipIf(!ffmpegInstalled())("renderColorVideo", () => {
+describe.skipIf(!ffmpegInstalled())("renderGradientVideo", () => {
   it("encodes a playable MP4 with a real frame", async () => {
-    const video = await renderColorVideo({
+    const video = await renderGradientVideo({
       width: 64,
       height: 64,
       durationSeconds: 1,
-      color: [10, 20, 30],
+      colors: [
+        [10, 20, 30],
+        [200, 150, 100],
+      ],
       audio: false,
     });
 
@@ -49,11 +52,14 @@ describe.skipIf(!ffmpegInstalled())("renderColorVideo", () => {
   }, 20_000);
 
   it("adds an audio track when the job asks for sound", async () => {
-    const video = await renderColorVideo({
+    const video = await renderGradientVideo({
       width: 64,
       height: 64,
       durationSeconds: 1,
-      color: [10, 20, 30],
+      colors: [
+        [10, 20, 30],
+        [200, 150, 100],
+      ],
       audio: true,
     });
 

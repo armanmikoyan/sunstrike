@@ -5,7 +5,7 @@ import { BILLING_COPY } from "./constants";
 export function BillingBalanceCard({ balance = 0, loading = false }: { balance?: number; loading?: boolean }) {
   if (loading) {
     return (
-      <div aria-hidden="true" className="animate-pulse rounded-xl border border-white/10 bg-surface p-4">
+      <div aria-hidden="true" className="skeleton-pulse rounded-xl border border-white/10 bg-surface p-4">
         <div className="flex items-center justify-between">
           <span className="block h-3 w-24 rounded bg-surface-raised" />
           <span className="block h-3 w-10 rounded bg-surface-raised" />

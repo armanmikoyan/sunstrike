@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { ArrowUpRight, FilmSlate as Clapperboard, Image as ImageIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { Link } from "@/components/link";
@@ -13,6 +16,29 @@ type GenerateEmptyStateProps = {
   trending?: MediaItem[];
   className?: string;
 };
+
+function TrendingMedia({ item }: { item: MediaItem }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
+      <MediaPoster
+        item={item}
+        alt={item.title}
+        sizes="(min-width: 640px) 220px, 100vw"
+        className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+      />
+      {loaded ? (
+        <>
+          <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/0 to-transparent opacity-70" />
+          <MediaKindBadge kind={item.kind} className="absolute right-1.5 top-1.5" />
+        </>
+      ) : null}
+    </div>
+  );
+}
 
 export function GenerateEmptyState({ kind, trending = [], className }: GenerateEmptyStateProps) {
   const copy = GENERATE_EMPTY_COPY[kind];
@@ -64,16 +90,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
                   href={`/create/video?prompt=${encodeURIComponent(item.prompt)}`}
                   className="group overflow-hidden rounded-xl border border-white/6 bg-surface-raised p-1.5 transition-colors hover:border-white/10 hover:bg-surface-hover"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-lg">
-                    <MediaPoster
-                      item={item}
-                      alt={item.title}
-                      sizes="(min-width: 640px) 220px, 100vw"
-                      className="opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/0 to-transparent opacity-70" />
-                    <MediaKindBadge kind={item.kind} className="absolute right-1.5 top-1.5" />
-                  </div>
+                  <TrendingMedia item={item} />
                   <p className="mt-2 truncate px-0.5 text-[0.8125rem] font-medium text-foreground">{item.title}</p>
                   <p className="line-clamp-2 px-0.5 pb-0.5 text-xs leading-relaxed text-muted-foreground">
                     {item.prompt}

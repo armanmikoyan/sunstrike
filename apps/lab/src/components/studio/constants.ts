@@ -292,6 +292,7 @@ export const AUDIO_GUIDE: TaskGuide = {
 };
 
 export const MAX_ACTIVE_RENDERS = 3;
+export const GENERATIONS_PAGE_SIZE = 20;
 
 export const STUDIO_COPY = {
   header: {
@@ -437,10 +438,11 @@ export const STUDIO_COPY = {
     download: "Download",
   },
   takes: {
-    title: "Recent takes",
+    title: "All generations",
     viewAll: "View all",
-    emptyTitle: "No takes yet",
-    emptyBody: "Generated takes appear here. Select one to preview it in the studio.",
+    emptyTitle: "No generations yet",
+    emptyBody: "Your generated video and image takes appear here. Select one to preview it in the studio.",
+    loading: "Loading more generations",
   },
   queue: {
     title: "Generation queued",

@@ -15,8 +15,21 @@ export function StudioWorkspace({
   assets,
   favorites,
   balance,
+  initialGenerations,
+  initialGenerationsCursor,
 }: StudioWorkspaceProps) {
-  const studio = useStudio(initialMode, models, selectedModel, takes, presets, assets, favorites, balance);
+  const studio = useStudio(
+    initialMode,
+    models,
+    selectedModel,
+    takes,
+    presets,
+    assets,
+    favorites,
+    balance,
+    initialGenerations,
+    initialGenerationsCursor,
+  );
 
   return (
     <div className="flex min-h-[calc(100vh-3rem)] flex-col lg:h-[calc(100vh-3rem)] lg:min-h-180 lg:overflow-hidden">

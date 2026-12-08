@@ -56,7 +56,7 @@ export const viewport: Viewport = {
 
 function NavSessionSkeleton() {
   return (
-    <div aria-hidden="true" className="flex animate-pulse items-center gap-1.5">
+    <div aria-hidden="true" className="flex skeleton-pulse items-center gap-1.5">
       <span className="h-8 w-24 rounded-lg border border-white/8 bg-surface-raised sm:w-32" />
       <span className="size-8 rounded-lg bg-surface-raised" />
     </div>
@@ -112,7 +112,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               </Suspense>
             }
             sidebarBalance={
-              <Suspense fallback={<span className="inline-block h-3.5 w-11 animate-pulse rounded bg-white/8" />}>
+              <Suspense fallback={<span className="inline-block h-3.5 w-11 skeleton-pulse rounded bg-white/8" />}>
                 <SidebarBalance />
               </Suspense>
             }

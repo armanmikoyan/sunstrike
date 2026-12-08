@@ -8,7 +8,7 @@ export type SetFavoriteResult = { ok: true } | { ok: false; message: string };
 
 /** Like or unlike one asset for the signed-in user. */
 export async function setFavorite(assetId: string, favorite: boolean): Promise<SetFavoriteResult> {
-  const result = await engineSend(`${ENGINE_PATHS.favorites}/${encodeURIComponent(assetId)}`, {
+  const result = await engineSend(`${ENGINE_PATHS.media}/${encodeURIComponent(assetId)}/favorite`, {
     method: favorite ? "PUT" : "DELETE",
   });
 

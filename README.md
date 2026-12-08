@@ -18,6 +18,7 @@ and [`AGENTS.md`](./AGENTS.md) for agent workflow.
 npm install
 npm run dev          # studio at http://localhost:3000
 npm run dev:engine   # engine API at http://localhost:4000
+npm run dev:worker   # generation worker (required for jobs to finish)
 npm run build
 npm run start -- -p 3131
 ```
@@ -25,7 +26,8 @@ npm run start -- -p 3131
 Copy each app's `.env.example` to its local env file and fill in what you need.
 The demo UI browses without configuration; sign-in needs the engine and its
 Supabase project. Supabase lives only in the engine: the browser never sees its
-URL or key.
+URL or key. Generations are processed by the worker, so keep `dev:worker`
+running alongside the API or jobs stay queued.
 
 ### Database
 

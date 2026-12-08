@@ -1,7 +1,9 @@
 import { formatUSDRate } from "@/components/pricing/utils";
+import { assetSource } from "@/components/media-card/utils";
 import type { MediaItem, MediaKind } from "@/components/media-card/types";
 import type {
   EngineAssetView,
+  EngineGenerationView,
   GenerationInputRef,
   GenerationMode,
   GenerationTask,
@@ -10,6 +12,7 @@ import type {
   ModelOption,
   Offering,
   QuoteRequest,
+  StudioRender,
 } from "./types";
 import {
   ASPECT_RATIOS,
@@ -116,8 +119,8 @@ export function outputItem(asset: EngineAssetView, prompt: string, modelName: st
     prompt,
     kind: asset.kind,
     category: "Cinematic",
-    src: asset.url,
-    poster: asset.kind === "image" ? asset.url : undefined,
+    src: assetSource(asset.id),
+    poster: asset.kind === "image" ? assetSource(asset.id) : undefined,
     aspect,
     model: modelName,
     cost: 0,
@@ -125,6 +128,70 @@ export function outputItem(asset: EngineAssetView, prompt: string, modelName: st
     uploadedAt: asset.createdAt,
     origin: asset.origin,
   };
+}
+
+/** A completed engine generation as a take in the studio gallery. */
+export function generationToRender(generation: EngineGenerationView, modelName: string): StudioRender {
+  return {
+    id: generation.id,
+    generationId: generation.id,
+    prompt: generation.prompt ?? "",
+    modelId: generation.modelId,
+    modelName,
+    settings: generation.settings,
+    inputs: generation.inputs.map((input) => ({ assetId: input.assetId, role: input.role as InputRole })),
+    status: generation.status,
+    price: microsToUSD(generation.priceMicros),
+    createdAt: generation.createdAt,
+    output: generation.output ? outputItem(generation.output, generation.prompt ?? "", modelName) : null,
+    failureCode: generation.failureCode,
+  };
+}
+
+/** A generated media asset as a gallery item; media has no prompt or model snapshot. */
+export function assetToRender(asset: EngineAssetView): StudioRender {
+  const mode = asset.kind === "image" ? "image" : "video";
+
+  return {
+    id: asset.id,
+    generationId: null,
+    prompt: "",
+    modelId: "",
+    modelName: "Generated",
+    settings: {
+      mode,
+      resolution: "",
+      aspectRatio: asset.aspectRatio ?? "",
+      durationSeconds: asset.durationMs === null ? null : asset.durationMs / 1000,
+      audio: false,
+      task: null,
+    },
+    inputs: [],
+    status: "succeeded",
+    price: 0,
+    createdAt: asset.createdAt,
+    output: outputItem(asset, "", "Generated"),
+    failureCode: null,
+  };
+}
+
+/** Newest first, one entry per id; a later copy wins when it has output. */
+export function mergeRenders(...groups: readonly (readonly StudioRender[])[]): StudioRender[] {
+  const byId = new Map<string, StudioRender>();
+
+  for (const group of groups) {
+    for (const render of group) {
+      const current = byId.get(render.id);
+
+      if (!current || render.output || !current.output) byId.set(render.id, render);
+    }
+  }
+
+  return [...byId.values()].toSorted((a, b) => {
+    const newestFirst = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+
+    return newestFirst || b.id.localeCompare(a.id);
+  });
 }
 
 export function formatDurationRange(options: readonly number[]) {

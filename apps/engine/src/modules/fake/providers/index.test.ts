@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProviderJob } from "@/modules/generations";
 import { fakeProvider } from "./index";
+import { FAKE_PROVIDER } from "./constants";
 
-const videoMock = vi.hoisted(() => ({ renderColorVideo: vi.fn() }));
+const videoMock = vi.hoisted(() => ({ renderGradientVideo: vi.fn() }));
 
-vi.mock("./video", () => ({ renderColorVideo: videoMock.renderColorVideo }));
+vi.mock("./video", () => ({ renderGradientVideo: videoMock.renderGradientVideo }));
 
 const job: ProviderJob = {
   generationId: "99999999-9999-4999-8999-999999999999",
@@ -43,8 +44,8 @@ describe("fake provider", () => {
     expect(result.output).toMatchObject({ width: 1024, height: 1024, durationMs: null });
   });
 
-  it("renders a colored MP4 for a video job", async () => {
-    videoMock.renderColorVideo.mockResolvedValue({
+  it("renders a gradient MP4 for a video job", async () => {
+    videoMock.renderGradientVideo.mockResolvedValue({
       body: Buffer.from("fake-mp4"),
       width: 854,
       height: 480,
@@ -62,7 +63,7 @@ describe("fake provider", () => {
       },
     });
 
-    expect(videoMock.renderColorVideo).toHaveBeenCalledWith(
+    expect(videoMock.renderGradientVideo).toHaveBeenCalledWith(
       expect.objectContaining({ width: 854, height: 480, durationSeconds: 2, audio: false }),
     );
     expect(result.ok && result.output).toMatchObject({
@@ -88,7 +89,7 @@ describe("fake provider", () => {
       settled = true;
     });
 
-    await vi.advanceTimersByTimeAsync(2999);
+    await vi.advanceTimersByTimeAsync(FAKE_PROVIDER.renderDelayMs - 1);
     expect(settled).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(settled).toBe(true);

@@ -1,5 +1,5 @@
 import { query } from "@/infra/database";
-import type { AssetRow, MediaAsset, NewAsset } from "./types";
+import type { AssetRow, MediaAsset, MediaKind, NewAsset } from "./types";
 import { mapAssetRow } from "./utils";
 
 const columns = `
@@ -14,6 +14,7 @@ const columns = `
   height,
   duration_ms,
   aspect_ratio,
+  favorite,
   completed_at,
   created_at
 `;
@@ -51,7 +52,14 @@ export async function findById(id: string): Promise<MediaAsset | null> {
 }
 
 /** A user's ready assets, newest first, starting after the asset a previous page ended on. */
-export async function listForOwner(ownerUserId: string, limit: number, afterId: string | null): Promise<MediaAsset[]> {
+export async function listForOwner(
+  ownerUserId: string,
+  limit: number,
+  afterId: string | null,
+  kind: MediaKind | null,
+  origin: NewAsset["origin"] | null,
+  favorite: boolean | null,
+): Promise<MediaAsset[]> {
   const rows = await query<AssetRow>(
     `select ${columns}
      from media_assets
@@ -65,9 +73,12 @@ export async function listForOwner(ownerUserId: string, limit: number, afterId: 
            where previous.id = $3 and previous.owner_user_id = $1
          )
        )
+       and ($4::text is null or kind = $4)
+       and ($5::text is null or origin = $5)
+       and ($6::boolean is null or favorite = $6)
      order by created_at desc, id desc
      limit $2`,
-    [ownerUserId, limit, afterId],
+    [ownerUserId, limit, afterId, kind, origin, favorite],
   );
 
   return rows.map(mapAssetRow);
@@ -116,6 +127,11 @@ export async function findAbandoned(olderThanSeconds: number, limit: number): Pr
 /** Drop a pending asset; a completed one is never removed here. */
 export async function deletePending(id: string): Promise<void> {
   await query(`delete from media_assets where id = $1 and completed_at is null`, [id]);
+}
+
+/** Save or clear the owner's favorite marker. */
+export async function setFavorite(id: string, favorite: boolean): Promise<void> {
+  await query(`update media_assets set favorite = $2 where id = $1`, [id, favorite]);
 }
 
 /** Record the checked size and mark the upload complete; a second call keeps the first time. */

@@ -1,5 +1,5 @@
 import { deflateSync } from "node:zlib";
-import type { Rgb } from "./types";
+import type { Gradient } from "./types";
 
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -40,20 +40,20 @@ function chunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([head, data, crc]);
 }
 
-/** A valid PNG of one solid color: IHDR, one deflated IDAT and IEND. */
-export function renderSolidPng(width: number, height: number, color: Rgb): Buffer {
-  const [red, green, blue] = color;
+export function renderGradientPng(width: number, height: number, [from, to]: Gradient): Buffer {
   const stride = 1 + width * 3;
   const raw = Buffer.alloc(height * stride);
+  const span = Math.max(1, width - 1 + (height - 1));
 
   for (let y = 0; y < height; y += 1) {
     const row = y * stride;
 
     for (let x = 0; x < width; x += 1) {
+      const t = (x + y) / span;
       const pixel = row + 1 + x * 3;
-      raw[pixel] = red;
-      raw[pixel + 1] = green;
-      raw[pixel + 2] = blue;
+      raw[pixel] = Math.round(from[0] + (to[0] - from[0]) * t);
+      raw[pixel + 1] = Math.round(from[1] + (to[1] - from[1]) * t);
+      raw[pixel + 2] = Math.round(from[2] + (to[2] - from[2]) * t);
     }
   }
 

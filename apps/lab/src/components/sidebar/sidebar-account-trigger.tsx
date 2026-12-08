@@ -41,7 +41,7 @@ export function SidebarAccountTrigger({
       <div aria-hidden className={rowClass}>
         <AccountAvatar variant="loading" />
         <span className={cn("min-w-0 flex-1", expanded ? "opacity-100" : "opacity-0")}>
-          <span className="block h-2 w-16 animate-pulse rounded-full bg-secondary motion-reduce:animate-none" />
+          <span className="block h-2 w-16 skeleton-pulse rounded-full bg-secondary" />
         </span>
       </div>
     );

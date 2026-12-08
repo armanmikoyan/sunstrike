@@ -1,5 +1,5 @@
 import { query } from "@/infra/database";
-import type { Generation, GenerationRow, NewGeneration, Outcome } from "./types";
+import type { Generation, GenerationRow, GenerationStatus, NewGeneration, Outcome } from "./types";
 import { mapGenerationRow } from "./utils";
 
 const columns = `
@@ -65,8 +65,28 @@ export async function findForUser(userId: string, id: string): Promise<Generatio
   );
 }
 
+/** Every queued or running generation for a user; active polling never paginates. */
+export async function listActiveForUser(userId: string): Promise<Generation[]> {
+  const rows = await query<GenerationRow>(
+    `select ${columns}
+     from generations
+     where user_id = $1
+       and status in ('queued', 'running')
+     order by created_at desc, id desc`,
+    [userId],
+  );
+
+  return rows.map(mapGenerationRow);
+}
+
 /** A user's generations, newest first, starting after the generation a previous page ended on. */
-export async function listForUser(userId: string, limit: number, afterId: string | null): Promise<Generation[]> {
+export async function listForUser(
+  userId: string,
+  limit: number,
+  afterId: string | null,
+  status: GenerationStatus | null,
+  mode: string | null,
+): Promise<Generation[]> {
   const rows = await query<GenerationRow>(
     `select ${columns}
      from generations
@@ -79,12 +99,32 @@ export async function listForUser(userId: string, limit: number, afterId: string
            where previous.id = $3 and previous.user_id = $1
          )
        )
+       and ($4::text is null or status = $4)
+       and ($5::text is null or settings->>'mode' = $5)
      order by created_at desc, id desc
      limit $2`,
-    [userId, limit, afterId],
+    [userId, limit, afterId, status, mode],
   );
 
   return rows.map(mapGenerationRow);
+}
+
+/** How many generations match the same filters as `listForUser`, ignoring the page. */
+export async function countForUser(
+  userId: string,
+  status: GenerationStatus | null,
+  mode: string | null,
+): Promise<number> {
+  const rows = await query<{ count: number }>(
+    `select count(*)::int as count
+     from generations
+     where user_id = $1
+       and ($2::text is null or status = $2)
+       and ($3::text is null or settings->>'mode' = $3)`,
+    [userId, status, mode],
+  );
+
+  return rows[0]?.count ?? 0;
 }
 
 /** Make a generation due once its price is held. */

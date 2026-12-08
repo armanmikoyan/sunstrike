@@ -49,7 +49,7 @@ export function UsageSkeleton() {
 
       <div className="p-5">
         <div className="min-w-0 rounded-xl border border-white/8 bg-surface">
-          <div aria-hidden="true" className="animate-pulse divide-y divide-white/5.5">
+          <div aria-hidden="true" className="skeleton-pulse divide-y divide-white/5.5">
             {ROW_SLOTS.map((slot) => (
               <div key={slot} className="flex items-center gap-3 px-4 py-3">
                 <span className="size-7 shrink-0 rounded-lg border border-white/8 bg-surface-raised" />

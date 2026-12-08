@@ -3,7 +3,9 @@ import { ArrowUpRight, Play } from "@phosphor-icons/react/ssr";
 import { MEDIA_CARD_COPY } from "./constants";
 import type { MediaCardOverlayProps } from "./types";
 
-export function MediaCardOverlay({ item, showMeta }: MediaCardOverlayProps) {
+export function MediaCardOverlay({ item, showMeta, loaded }: MediaCardOverlayProps) {
+  if (!loaded) return null;
+
   return (
     <div className="absolute inset-x-0 bottom-0">
       <div className="pointer-events-none p-3 opacity-0 transition-opacity duration-200 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
