@@ -1,8 +1,21 @@
 "use client";
 
+import { useAtom } from "jotai";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, CaretDown as ChevronDown, Clock, Cpu, Crop, Images, Plus } from "@phosphor-icons/react/ssr";
+import {
+  ArrowLeftIcon as ArrowLeft,
+  CaretDownIcon as ChevronDown,
+  ClockIcon as Clock,
+  ClockCounterClockwiseIcon as ClockCounterClockwise,
+  CpuIcon as Cpu,
+  CropIcon as Crop,
+  ImagesIcon as Images,
+  PlusIcon as Plus,
+  QuestionMarkIcon as QuestionMark,
+} from "@phosphor-icons/react/ssr";
 import { PricingIcon } from "@/components/sidebar/pricing-icon";
+import { SegmentedTabs } from "@/ui/segmented-tabs";
+import { Button } from "@/ui/button";
 import { StudioFieldBadge } from "./studio-field-badge";
 import { cn } from "cn";
 import {
@@ -16,6 +29,7 @@ import {
   TASK_FIELDS,
 } from "./constants";
 import { StudioPreviewEmpty } from "./studio-preview-empty";
+import { previewTabAtom } from "./state";
 import { slotHint, slotLabel } from "./utils";
 import type { GenerationMode } from "./types";
 
@@ -48,6 +62,7 @@ function SelectSkeleton({ label, width, icon }: { label: string; width: string; 
  */
 export function StudioSkeleton() {
   const mode = modeFromPath(usePathname());
+  const [previewTab, setPreviewTab] = useAtom(previewTabAtom);
   const isAudio = mode === "audio";
   const taskTabs = STUDIO_TASKS[mode];
   const activeTask = DEFAULT_TASK[mode];
@@ -67,10 +82,7 @@ export function StudioSkeleton() {
   const hasReferences = fields.inputs && slots.length > 0;
 
   return (
-    <div
-      aria-hidden="true"
-      className="flex min-h-[calc(100vh-3rem)] flex-col lg:h-[calc(100vh-3rem)] lg:min-h-180 lg:overflow-hidden"
-    >
+    <div className="flex min-h-[calc(100vh-3rem)] flex-col lg:h-[calc(100vh-3rem)] lg:min-h-180 lg:overflow-hidden">
       <div className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="grid size-7 place-items-center rounded-lg text-muted-foreground">
@@ -193,31 +205,65 @@ export function StudioSkeleton() {
           </div>
 
           <div className="border-t border-border bg-surface p-4">
-            <div className="flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand px-4 text-sm font-medium text-brand-foreground">
+            <Button type="button" size="cta" tabIndex={-1} aria-hidden className="w-full whitespace-nowrap">
               {STUDIO_COPY.controls.generate[mode]}
               <span aria-hidden className="opacity-60">
                 ·
               </span>
-              <span className={cn(SKELETON_BAR, "h-3 w-8 skeleton-pulse bg-brand-foreground/25")} />
-            </div>
+              <span className="inline-flex w-9 shrink-0 justify-center">
+                <span className={cn(SKELETON_BAR, "h-3 w-8 skeleton-pulse bg-brand-foreground/25")} />
+              </span>
+            </Button>
           </div>
         </div>
 
         <section className="flex min-h-0 flex-1 flex-col">
-          <div className="flex h-10 shrink-0 items-center border-b border-border px-3 sm:px-4">
-            <div className="inline-flex h-9 items-center gap-0 rounded-lg border border-white/7 bg-surface p-0.5 lg:h-8">
-              <span className="flex h-full items-center rounded-md bg-white/8 px-2.5 text-[0.8125rem] font-medium text-foreground">
-                {STUDIO_COPY.preview.tabs.guide}
-              </span>
-              <span className="flex h-full items-center gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium text-muted-foreground">
-                {STUDIO_COPY.preview.tabs.generations}
-              </span>
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
+            <div className="pt-2 sm:pt-3">
+              <SegmentedTabs
+                value={previewTab}
+                onValueChange={setPreviewTab}
+                ariaLabel={STUDIO_COPY.preview.title}
+                options={[
+                  { value: "guide" as const, label: STUDIO_COPY.preview.tabs.guide, icon: QuestionMark },
+                  {
+                    value: "generations" as const,
+                    label: STUDIO_COPY.preview.tabs.generations,
+                    icon: ClockCounterClockwise,
+                  },
+                ]}
+              />
             </div>
-          </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-            <div>
-              <StudioPreviewEmpty mode={mode} task={activeTask} taskLabel={taskLabel} />
+            <div className="pt-2 sm:pt-3">
+              {previewTab === "guide" ? (
+                <StudioPreviewEmpty mode={mode} task={activeTask} taskLabel={taskLabel} />
+              ) : (
+                <>
+                  <div className="flex min-w-0 flex-col gap-4 xl:relative xl:block xl:pr-[19rem]">
+                    <div className="min-w-0 xl:h-[34rem]">
+                      <div className="skeleton-pulse relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-surface xl:aspect-auto xl:h-full" />
+                    </div>
+                    <div className="w-full min-w-0 shrink-0 xl:absolute xl:inset-y-0 xl:right-0 xl:w-72">
+                      <div className="skeleton-pulse h-full rounded-xl border border-white/9 bg-surface xl:h-[34rem]" />
+                    </div>
+                  </div>
+                  <div className="mt-7">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted-foreground">{STUDIO_COPY.takes.title}</span>
+                      <span className="skeleton-pulse h-3 w-14 rounded bg-white/8" />
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
+                      {Array.from({ length: 6 }, (_, index) => (
+                        <div
+                          key={index}
+                          className="skeleton-pulse aspect-3/4 rounded-lg border border-white/7 bg-surface-raised"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </section>

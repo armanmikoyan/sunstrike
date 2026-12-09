@@ -1,4 +1,4 @@
-import { ArrowRight, CircleNotch as LoaderCircle } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight, CircleNotchIcon as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import { cn } from "cn";
 import { Button } from "@/ui/button";

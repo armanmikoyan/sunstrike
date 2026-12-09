@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { usePathname } from "next/navigation";
-import { FilmSlate as Film } from "@phosphor-icons/react/ssr";
+import { FilmSlateIcon as Film } from "@phosphor-icons/react/ssr";
 import type { SiteSidebarEntry, SiteSidebarLinkSeed } from "@/components/site/types";
 import { useHaptics } from "@/hooks/use-haptics";
 import { ACCOUNT_LINKS, EXIT_MS, PRIMARY_LINKS, SECONDARY_LINKS, SIDEBAR_ICONS } from "./constants";

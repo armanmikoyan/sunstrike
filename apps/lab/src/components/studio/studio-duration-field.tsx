@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock } from "@phosphor-icons/react/ssr";
+import { ClockIcon as Clock } from "@phosphor-icons/react/ssr";
 import { STUDIO_COPY } from "./constants";
 import { StudioDurationMenu } from "./studio-duration-menu";
 import { StudioField } from "./studio-field";

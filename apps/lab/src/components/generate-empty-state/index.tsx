@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, FilmSlate as Clapperboard, Image as ImageIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon as ArrowUpRight, FilmSlateIcon as Clapperboard, ImageIcon } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { Link } from "@/components/link";
 import { MediaPoster } from "@/components/media-poster";

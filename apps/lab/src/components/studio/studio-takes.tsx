@@ -1,9 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { Link } from "@/components/link";
-import { ArrowUpRight, Check, CircleNotch as LoaderCircle, Warning as TriangleAlert } from "@phosphor-icons/react/ssr";
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  CheckIcon as Check,
+  CircleNotchIcon as LoaderCircle,
+  WarningIcon as TriangleAlert,
+} from "@phosphor-icons/react/ssr";
 import { MediaPoster } from "@/components/media-poster";
+import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { cn } from "cn";
 import { GENERATIONS_PAGE_SIZE, STUDIO_COPY } from "./constants";
@@ -43,7 +48,10 @@ function RenderThumb({ render, onLoad }: { render: StudioRender; onLoad: () => v
 }
 
 function StudioTake({ render, active, onSelect }: { render: StudioRender; active: boolean; onSelect: () => void }) {
-  const [loaded, setLoaded] = useState(!render.output);
+  const outputId = render.output?.id;
+  const remembered = useMediaLoaded(outputId);
+  const markLoaded = useMarkMediaLoaded();
+  const loaded = !render.output || remembered;
 
   return (
     <button
@@ -56,7 +64,7 @@ function StudioTake({ render, active, onSelect }: { render: StudioRender; active
         active ? "border-white/30 ring-1 ring-white/15" : "border-white/7 hover:border-white/20",
       )}
     >
-      <RenderThumb render={render} onLoad={() => setLoaded(true)} />
+      <RenderThumb render={render} onLoad={() => markLoaded(outputId)} />
       {loaded ? (
         <>
           <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />

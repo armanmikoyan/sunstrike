@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Check, CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
+import { CheckIcon as Check, CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { cn } from "cn";
 import {

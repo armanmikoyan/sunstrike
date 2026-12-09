@@ -1,0 +1,369 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowCounterClockwiseIcon as RotateCcw,
+  CalendarBlankIcon as CalendarBlank,
+  CoinsIcon as Coins,
+  CpuIcon as Cpu,
+  CropIcon as Crop,
+  DownloadSimpleIcon as Download,
+  ClockIcon as Clock,
+  PlayIcon as Play,
+  TrashIcon as Trash,
+  XIcon as X,
+} from "@phosphor-icons/react/ssr";
+import { Link } from "@/components/link";
+import { FavoriteButton } from "@/components/favorites/favorite-button";
+import { MediaPoster } from "@/components/media-poster";
+import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
+import { formatUSD } from "@/components/pricing/utils";
+import {
+  REFERENCE_MENTION_CLASS,
+  ReferencePreview,
+  useReferenceHover,
+  type HoveredReference,
+} from "@/components/media-reference/preview";
+import { aspectLabel } from "@/components/site/utils";
+import { Button } from "@/ui/button";
+import { DialogDescription, DialogTitle } from "@/ui/dialog";
+import { getAssetGeneration, removeAsset } from "./actions";
+import { useMarkAssetRemoved } from "./removed";
+import { MEDIA_VIEWER_COPY } from "./constants";
+import type { AssetGeneration, MediaInfoProps } from "./types";
+import type { MediaItem, MediaKind } from "@/components/media-card/types";
+
+const MIME_TYPE = /^[\w.+-]+\/[\w.+-]+$/;
+const KIND_NOUNS: Record<MediaKind, string> = { image: "Image", video: "Video", audio: "Audio" };
+
+type ViewerReference = {
+  label: string;
+  role: string;
+  asset: MediaItem;
+};
+
+function ReferenceThumb({ reference }: { reference: ViewerReference }) {
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <div
+      data-testid="reference-thumb"
+      aria-label={reference.role.replaceAll("_", " ")}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-surface-raised sm:w-24"
+    >
+      <MediaPoster item={reference.asset} alt={reference.label} sizes="96px" />
+      {reference.asset.kind === "video" && hovered ? <ReferenceHoverVideo asset={reference.asset} /> : null}
+      {reference.asset.kind === "video" ? (
+        <span
+          className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-200 motion-reduce:transition-none ${hovered ? "opacity-0" : "opacity-100"}`}
+        >
+          <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm">
+            <Play weight="fill" className="size-3.5 fill-current" />
+          </span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+function cleanPrompt(prompt: string): string {
+  const trimmed = prompt.trim();
+
+  return MIME_TYPE.test(trimmed) ? "" : prompt;
+}
+
+function referenceItem(input: AssetGeneration["inputs"][number], label: string): MediaItem {
+  const fallbackSrc = `/api/media/${encodeURIComponent(input.assetId)}`;
+  const kind = input.kind ?? "image";
+  const src = input.url ?? fallbackSrc;
+
+  return {
+    id: input.assetId,
+    assetId: input.assetId,
+    title: label,
+    prompt: "",
+    kind,
+    category: "Abstract",
+    src,
+    poster: kind === "image" ? src : undefined,
+    fallbackSrc,
+    aspect: "1 / 1",
+    model: "",
+    cost: 0,
+    createdAt: "",
+  };
+}
+
+function buildReferences(generation: AssetGeneration | null): ViewerReference[] {
+  if (!generation) return [];
+
+  const counts: Record<MediaKind, number> = { image: 0, video: 0, audio: 0 };
+
+  return generation.inputs.flatMap((input) => {
+    if (!input.kind) return [];
+
+    counts[input.kind] += 1;
+
+    const label = `@${KIND_NOUNS[input.kind]} ${counts[input.kind]}`;
+
+    return [{ label, role: input.role, asset: referenceItem(input, label) }];
+  });
+}
+
+function rebuildHref(item: MediaInfoProps["item"], prompt: string) {
+  const params = new URLSearchParams();
+
+  if (prompt.trim()) params.set("prompt", prompt.trim());
+
+  const query = params.toString();
+
+  return `/create/${item.kind}${query ? `?${query}` : ""}`;
+}
+
+function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 text-xs">
+      <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+        {icon}
+        {label}
+      </span>
+      <span className="truncate text-right text-foreground/80">{value}</span>
+    </div>
+  );
+}
+
+export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaInfoProps) {
+  const router = useRouter();
+  const markRemoved = useMarkAssetRemoved();
+  const { hovered, setHovered } = useReferenceHover();
+  const generated = Boolean(item.assetId && item.origin === "generated");
+  const inlineGeneration = item.generation ?? null;
+  const [generation, setGeneration] = useState<AssetGeneration | null>(inlineGeneration);
+  const [generationLoading, setGenerationLoading] = useState(generated && !inlineGeneration);
+  const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const owned = Boolean(item.assetId && item.origin);
+
+  useEffect(() => {
+    if (!generated || !item.assetId || inlineGeneration) return;
+
+    let active = true;
+
+    void getAssetGeneration(item.assetId).then((assetGeneration) => {
+      if (!active) return;
+
+      setGeneration(assetGeneration);
+      setGenerationLoading(false);
+
+      return undefined;
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [generated, inlineGeneration, item.assetId]);
+
+  const references = useMemo(() => buildReferences(generation), [generation]);
+  const referenceByLabel = useMemo(
+    () => new Map(references.map((reference) => [reference.label, reference])),
+    [references],
+  );
+  const prompt = generation?.prompt ?? cleanPrompt(item.prompt);
+  const promptParts = useMemo(
+    () =>
+      prompt.split(/(@(?:Image|Video|Audio) \d+)/g).map((part) => ({
+        part,
+        reference: referenceByLabel.get(part),
+      })),
+    [prompt, referenceByLabel],
+  );
+
+  async function remove() {
+    if (!item.assetId || removing) return;
+
+    setRemoving(true);
+    setError(null);
+
+    const result = await removeAsset(item.assetId);
+
+    if (!result.ok) {
+      setRemoving(false);
+      setError(result.message || MEDIA_VIEWER_COPY.removeFailed);
+      return;
+    }
+
+    markRemoved(item.id);
+    router.refresh();
+    onClose();
+  }
+
+  function hover(reference: ViewerReference, rect: DOMRect) {
+    setHovered({ reference: { asset: reference.asset }, rect } satisfies HoveredReference);
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-start justify-between gap-3 p-5 pb-4 sm:p-6 sm:pb-4">
+        <div className="min-w-0 space-y-2">
+          <DialogTitle className="line-clamp-2 text-lg leading-snug font-medium text-foreground">
+            {item.title || MEDIA_VIEWER_COPY.untitled}
+          </DialogTitle>
+          <DialogDescription className="sr-only">{prompt}</DialogDescription>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={MEDIA_VIEWER_COPY.close}
+            onClick={onClose}
+            className="rounded-full border border-white/10 bg-white/[0.06] text-muted-foreground backdrop-blur-xl hover:bg-white/[0.1] hover:text-foreground"
+          >
+            <X weight="bold" className="size-4" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="px-5 pb-5 sm:px-6">
+        {confirming ? (
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-2">
+              <Button variant="destructive" className="flex-1" disabled={removing} onClick={() => void remove()}>
+                <Trash weight="bold" className="size-4" />
+                {removing ? MEDIA_VIEWER_COPY.removing : MEDIA_VIEWER_COPY.confirmRemove}
+              </Button>
+              <Button variant="subtle" onClick={() => setConfirming(false)} disabled={removing}>
+                {MEDIA_VIEWER_COPY.cancel}
+              </Button>
+            </div>
+            {error ? <p className="text-xs text-destructive">{error}</p> : null}
+          </div>
+        ) : (
+          <div className="flex gap-2">
+            <Button asChild className="flex-1">
+              <Link href={rebuildHref(item, prompt)} onClick={onClose}>
+                <RotateCcw weight="bold" className="size-4" />
+                {MEDIA_VIEWER_COPY.recreate}
+              </Link>
+            </Button>
+            <FavoriteButton
+              assetId={item.assetId ?? item.id}
+              item={item}
+              favorite={favorite}
+              onChange={onFavoriteChange}
+              className="rounded-lg border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+            />
+            <Button
+              asChild
+              variant="subtle"
+              size="icon"
+              aria-label={MEDIA_VIEWER_COPY.download}
+              className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+            >
+              <a href={item.src} download target="_blank" rel="noreferrer">
+                <Download weight="bold" className="size-4" />
+              </a>
+            </Button>
+            {owned ? (
+              <Button
+                variant="subtle"
+                size="icon"
+                aria-label={MEDIA_VIEWER_COPY.remove}
+                onClick={() => setConfirming(true)}
+                className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+              >
+                <Trash weight="bold" className="size-4" />
+              </Button>
+            ) : null}
+          </div>
+        )}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pb-5 [scrollbar-width:none] sm:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
+        <div className="shrink-0">
+          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.settings}</p>
+          <div className="space-y-2 rounded-xl border border-white/8 bg-surface-raised p-3.5">
+            <Detail
+              icon={<Cpu weight="bold" className="size-3.5" />}
+              label={MEDIA_VIEWER_COPY.model}
+              value={generation?.modelName ?? item.model}
+            />
+            <Detail
+              icon={<Crop weight="bold" className="size-3.5" />}
+              label={MEDIA_VIEWER_COPY.aspect}
+              value={aspectLabel(item.aspect)}
+            />
+            {item.duration ? (
+              <Detail
+                icon={<Clock weight="bold" className="size-3.5" />}
+                label={MEDIA_VIEWER_COPY.duration}
+                value={item.duration}
+              />
+            ) : null}
+            <Detail
+              icon={<Coins weight="bold" className="size-3.5" />}
+              label={MEDIA_VIEWER_COPY.cost}
+              value={item.cost > 0 ? formatUSD(item.cost) : "Free"}
+            />
+            <Detail
+              icon={<CalendarBlank weight="bold" className="size-3.5" />}
+              label={MEDIA_VIEWER_COPY.added}
+              value={item.createdAt}
+            />
+          </div>
+        </div>
+
+        {references.length > 0 ? (
+          <div className="shrink-0">
+            <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.assets}</p>
+            <div className="rounded-xl border border-white/8 bg-surface-raised p-3">
+              <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {references.map((reference) => (
+                  <ReferenceThumb key={`${reference.asset.id}-${reference.label}`} reference={reference} />
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="flex min-h-32 flex-1 flex-col">
+          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.prompt}</p>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/8 bg-surface-raised p-3.5">
+            <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {generationLoading ? (
+                <div aria-hidden="true" className="space-y-2">
+                  <span className="block h-2.5 w-4/5 animate-pulse rounded-full bg-white/10" />
+                  <span className="block h-2.5 w-3/5 animate-pulse rounded-full bg-white/10" />
+                </div>
+              ) : (
+                <p className="text-xs leading-relaxed text-foreground/70 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                  {prompt
+                    ? promptParts.map(({ part, reference }, index) =>
+                        reference ? (
+                          <span
+                            key={index}
+                            className={REFERENCE_MENTION_CLASS}
+                            onMouseEnter={(event) => hover(reference, event.currentTarget.getBoundingClientRect())}
+                            onMouseLeave={() => setHovered(null)}
+                          >
+                            {part}
+                          </span>
+                        ) : (
+                          <span key={index}>{part}</span>
+                        ),
+                      )
+                    : MEDIA_VIEWER_COPY.noPrompt}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ReferencePreview hovered={hovered} />
+    </div>
+  );
+}

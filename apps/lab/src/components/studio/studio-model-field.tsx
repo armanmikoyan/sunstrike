@@ -1,6 +1,6 @@
 "use client";
 
-import { Cpu } from "@phosphor-icons/react/ssr";
+import { CpuIcon as Cpu } from "@phosphor-icons/react/ssr";
 import { ModelLogo } from "@/components/model/model-logo";
 import { ModelOption } from "@/components/model";
 import { STUDIO_COPY } from "./constants";

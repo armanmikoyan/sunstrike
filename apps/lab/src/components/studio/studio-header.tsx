@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
+import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { cn } from "cn";
 import { STUDIO_COPY, STUDIO_LABELS } from "./constants";

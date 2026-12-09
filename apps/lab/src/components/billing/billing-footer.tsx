@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import { BILLING_COPY } from "./constants";
 
 export function BillingFooter() {

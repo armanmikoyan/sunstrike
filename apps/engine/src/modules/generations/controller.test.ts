@@ -5,11 +5,19 @@ const serviceMock = vi.hoisted(() => ({
   createGeneration: vi.fn(),
   listGenerations: vi.fn(),
   getGeneration: vi.fn(),
+  getGenerationForAsset: vi.fn(),
+  deleteGeneration: vi.fn(),
 }));
 
 vi.mock("./service", () => serviceMock);
 
-import { createGeneration, getGeneration, listGenerations } from "./controller";
+import {
+  createGeneration,
+  deleteGeneration,
+  getGeneration,
+  getGenerationForAsset,
+  listGenerations,
+} from "./controller";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const auth = { userId: USER };
@@ -111,5 +119,42 @@ describe("generation controller", () => {
 
     expect(serviceMock.getGeneration).toHaveBeenCalledWith(USER, "g");
     expect(json).toHaveBeenCalledWith({ generation: { id: "g" } });
+  });
+
+  it("replies with the generation behind an asset", async () => {
+    serviceMock.getGenerationForAsset.mockResolvedValue({ id: "g" });
+    const { response, json } = createResponse();
+
+    await getGenerationForAsset(
+      { auth, params: { assetId: "a" } } as unknown as Request<{ assetId: string }>,
+      response,
+    );
+
+    expect(serviceMock.getGenerationForAsset).toHaveBeenCalledWith(USER, "a");
+    expect(json).toHaveBeenCalledWith({ generation: { id: "g" } });
+  });
+
+  it("removes a finished generation with 204", async () => {
+    serviceMock.deleteGeneration.mockResolvedValue(undefined);
+    const end = vi.fn();
+    const status = vi.fn(() => ({ end }));
+
+    await deleteGeneration(
+      { auth, params: { id: "g" } } as unknown as Request<{ id: string }>,
+      {
+        status,
+      } as unknown as Response,
+    );
+
+    expect(serviceMock.deleteGeneration).toHaveBeenCalledWith(USER, "g");
+    expect(status).toHaveBeenCalledWith(204);
+    expect(end).toHaveBeenCalled();
+  });
+
+  it("requires authentication to remove a generation", async () => {
+    await expect(
+      deleteGeneration({ params: { id: "g" } } as unknown as Request<{ id: string }>, {} as Response),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(serviceMock.deleteGeneration).not.toHaveBeenCalled();
   });
 });

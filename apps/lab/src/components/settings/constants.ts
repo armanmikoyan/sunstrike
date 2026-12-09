@@ -1,4 +1,9 @@
-import { Bell, CreditCard, Gauge, UserCircle as UserRound } from "@phosphor-icons/react/ssr";
+import {
+  BellIcon as Bell,
+  CreditCardIcon as CreditCard,
+  GaugeIcon as Gauge,
+  UserCircleIcon as UserRound,
+} from "@phosphor-icons/react/ssr";
 import type { SettingsTab } from "./types";
 
 export const SETTINGS_NAV: {

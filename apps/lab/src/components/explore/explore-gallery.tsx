@@ -5,7 +5,7 @@ import { ExploreToolbar } from "./explore-toolbar";
 import { useExploreGallery } from "./hooks";
 import type { ExploreGalleryItemsProps } from "./types";
 
-export function ExploreGallery({ items = [] }: ExploreGalleryItemsProps) {
+export function ExploreGallery({ items = [], favoriteIds = [] }: ExploreGalleryItemsProps) {
   const gallery = useExploreGallery(items);
 
   return (
@@ -17,7 +17,7 @@ export function ExploreGallery({ items = [] }: ExploreGalleryItemsProps) {
         query={gallery.query}
         onQueryChange={gallery.setQuery}
       />
-      <ExploreResults gallery={gallery} />
+      <ExploreResults gallery={gallery} favoriteIds={favoriteIds} />
     </div>
   );
 }

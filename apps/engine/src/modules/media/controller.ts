@@ -41,6 +41,16 @@ export async function completeUpload(request: Request<{ id: string }>, response:
   response.status(200).json({ asset });
 }
 
+export async function deleteAsset(request: Request<{ id: string }>, response: Response) {
+  const auth = request.auth;
+
+  if (!auth) throw unauthorized();
+
+  await service.deleteOwnedAsset(auth.userId, request.params.id);
+
+  response.status(204).end();
+}
+
 export async function getAsset(request: Request<{ id: string }>, response: Response) {
   const auth = request.auth;
 

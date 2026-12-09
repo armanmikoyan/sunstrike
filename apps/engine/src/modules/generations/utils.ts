@@ -154,7 +154,11 @@ export function toGenerationView(generation: Generation, assets: ReadonlyMap<str
     prompt: generation.prompt,
     modelId: generation.modelId,
     settings: generation.settings,
-    inputs: generation.inputs.map((input) => ({ ...input, url: assets.get(input.assetId)?.url ?? null })),
+    inputs: generation.inputs.map((input) => {
+      const asset = assets.get(input.assetId);
+
+      return { ...input, url: asset?.url ?? null, kind: asset?.kind ?? null };
+    }),
     templateId: generation.templateId,
     priceMicros: generation.quote.totalMicros,
     currency: generation.quote.currency,

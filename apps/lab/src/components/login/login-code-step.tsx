@@ -1,4 +1,4 @@
-import { CircleNotch as LoaderCircle } from "@phosphor-icons/react/ssr";
+import { CircleNotchIcon as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { motion } from "motion/react";
 import { cn } from "cn";
 import { CodeInput } from "./code-input";

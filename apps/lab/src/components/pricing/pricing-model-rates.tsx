@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Link } from "@/components/link";
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon as ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SectionHeader } from "@/components/section-header";
 import { SegmentedTabs } from "@/ui/segmented-tabs";

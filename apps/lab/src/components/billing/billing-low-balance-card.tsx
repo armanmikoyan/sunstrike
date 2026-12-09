@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Coins } from "@phosphor-icons/react/ssr";
+import { CoinsIcon as Coins } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { BILLING_COPY } from "./constants";
 

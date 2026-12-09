@@ -1,4 +1,4 @@
-import { CircleNotch as LoaderCircle } from "@phosphor-icons/react/ssr";
+import { CircleNotchIcon as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { OAUTH_PROVIDERS } from "@/app/api/auth/oauth/constants";
 import { ProviderIcon } from "@/components/auth/provider-icon";
 import { Button } from "@/ui/button";

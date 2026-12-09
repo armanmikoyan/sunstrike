@@ -9,6 +9,21 @@ export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
 export type AssetStatus = (typeof ASSET_STATUS)[keyof typeof ASSET_STATUS];
 
+export interface AssetGenerationInput {
+  assetId: string;
+  role: string;
+  kind: MediaKind | null;
+  url?: string | null;
+}
+
+export interface AssetGeneration {
+  id: string;
+  prompt: string | null;
+  modelId: string;
+  modelName?: string | null;
+  inputs: AssetGenerationInput[];
+}
+
 export interface MediaAsset {
   id: string;
   ownerUserId: string | null;
@@ -24,6 +39,7 @@ export interface MediaAsset {
   favorite: boolean;
   completedAt: string | null;
   createdAt: string;
+  generation?: AssetGeneration | null;
 }
 
 export interface AssetRow {
@@ -41,6 +57,7 @@ export interface AssetRow {
   favorite: boolean;
   completed_at: Date | string | null;
   created_at: Date | string;
+  generation?: AssetGeneration | null;
 }
 
 export interface UploadRequest {
@@ -67,6 +84,7 @@ export interface AssetView extends Omit<MediaAsset, "ownerUserId" | "storageKey"
   status: AssetStatus;
   url: string | null;
   urlExpiresAt: string | null;
+  generation?: AssetGeneration | null;
 }
 
 /** A file the server holds in memory, such as a provider's generation output. */

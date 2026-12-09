@@ -1,8 +1,12 @@
 "use client";
 
-import { SquaresFour as LayoutGrid } from "@phosphor-icons/react/ssr";
-import { useCallback, useRef, useState } from "react";
+import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/ssr";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { GenerateEmptyState } from "@/components/generate-empty-state";
+import { appendUniqueMedia } from "@/components/media-card/utils";
+import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
+import { useRemovedAssetIds } from "@/components/media-viewer/removed";
+import { loadMediaPage } from "@/lib/media/actions";
 import { Button } from "@/ui/button";
 import { EmptyState } from "@/ui/empty-state";
 import { PageShell } from "@/ui/page-shell";
@@ -14,35 +18,88 @@ import { ASSETS_COPY } from "./constants";
 import { countSources, filterAssets, groupAssetsByDay } from "./utils";
 import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
 
+const LOADING_TILES = 6;
+
 export function Assets({
   assets = [],
   trending = [],
   favoriteIds = [],
+  initialCursor = null,
 }: {
   assets?: MediaItem[];
   trending?: MediaItem[];
   favoriteIds?: string[];
+  initialCursor?: string | null;
 }) {
+  const removed = useRemovedAssetIds();
   const [source, setSource] = useState<MediaSourceFilter>("all");
-  const [loadedIds, setLoadedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [liked, setLiked] = useState(() => new Set(favoriteIds));
+  const [more, setMore] = useState<MediaItem[]>([]);
+  const [cursor, setCursor] = useState(initialCursor);
+  const [loading, setLoading] = useState(false);
+  const cursorRef = useRef(initialCursor);
+  const loadingRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const favoriteSet = new Set(favoriteIds);
-  const markAssetLoaded = useCallback((id: string) => {
-    setLoadedIds((current) => {
-      if (current.has(id)) return current;
+
+  const items = useMemo(
+    () => appendUniqueMedia(assets, more).filter((item) => !removed.has(item.assetId ?? item.id)),
+    [assets, more, removed],
+  );
+
+  const setFavorite = useCallback((assetId: string, favorite: boolean) => {
+    setLiked((current) => {
+      if (current.has(assetId) === favorite) return current;
 
       const next = new Set(current);
-      next.add(id);
+
+      if (favorite) next.add(assetId);
+      else next.delete(assetId);
 
       return next;
     });
   }, []);
 
-  const visible = filterAssets(assets, source, favoriteSet);
+  const loadMore = useCallback(async () => {
+    const next = cursorRef.current;
+
+    if (!next || loadingRef.current) return;
+
+    loadingRef.current = true;
+    setLoading(true);
+
+    try {
+      const result = await loadMediaPage({ cursor: next });
+
+      if (!result.ok) {
+        cursorRef.current = null;
+        setCursor(null);
+        return;
+      }
+
+      setMore((current) => appendUniqueMedia(current, result.items));
+      cursorRef.current = result.nextCursor;
+      setCursor(result.nextCursor);
+    } catch {
+      cursorRef.current = null;
+      setCursor(null);
+    } finally {
+      loadingRef.current = false;
+      setLoading(false);
+    }
+  }, []);
+
+  const sentinelRef = useInfiniteScroll(loadMore, {
+    enabled: Boolean(cursor) && !loading,
+    rearmOn: items.length,
+  });
+
+  const visible = filterAssets(items, source);
   const groups = groupAssetsByDay(visible);
-  const counts = countSources(assets, favoriteSet);
-  const empty = assets.length === 0;
-  const filterEmpty = !empty && visible.length === 0;
+  const counts = countSources(items);
+  const awaitingMore = Boolean(cursor) || loading;
+  const empty = items.length === 0 && !awaitingMore;
+  const filterEmpty = !empty && visible.length === 0 && !awaitingMore;
+  const showSkeletons = loading || (visible.length === 0 && awaitingMore);
 
   return (
     <PageShell>
@@ -66,9 +123,24 @@ export function Assets({
         />
       ) : null}
 
-      {visible.length ? (
-        <AssetsGrid groups={groups} favoriteIds={favoriteSet} loadedIds={loadedIds} onAssetLoaded={markAssetLoaded} />
+      {visible.length ? <AssetsGrid groups={groups} favoriteIds={liked} onFavoriteChange={setFavorite} /> : null}
+
+      {showSkeletons ? (
+        <div
+          aria-hidden="true"
+          data-assets-loading
+          className="mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6"
+        >
+          {Array.from({ length: LOADING_TILES }, (_, index) => (
+            <div
+              key={index}
+              className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-white/7 bg-surface-raised"
+            />
+          ))}
+        </div>
       ) : null}
+
+      {cursor ? <div ref={sentinelRef} className="h-8" /> : null}
     </PageShell>
   );
 }

@@ -65,6 +65,30 @@ export async function findForUser(userId: string, id: string): Promise<Generatio
   );
 }
 
+/** The generation that produced one of a user's assets, if any. */
+export async function findByOutputAssetForUser(userId: string, assetId: string): Promise<Generation | null> {
+  return first(
+    await query<GenerationRow>(
+      `select ${columns}
+       from generations
+       where user_id = $1 and output_asset_id = $2 and status = 'succeeded'`,
+      [userId, assetId],
+    ),
+  );
+}
+
+/** Remove one finished generation of a user; an active one is left for the worker. */
+export async function deleteFinishedForUser(userId: string, id: string): Promise<Generation | null> {
+  return first(
+    await query<GenerationRow>(
+      `delete from generations
+       where user_id = $1 and id = $2 and status in ('succeeded', 'failed')
+       returning ${columns}`,
+      [userId, id],
+    ),
+  );
+}
+
 /** Every queued or running generation for a user; active polling never paginates. */
 export async function listActiveForUser(userId: string): Promise<Generation[]> {
   const rows = await query<GenerationRow>(

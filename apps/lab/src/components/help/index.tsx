@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Envelope as Mail } from "@phosphor-icons/react/ssr";
+import { EnvelopeIcon as Mail } from "@phosphor-icons/react/ssr";
 import { PageHeader } from "@/components/page-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";

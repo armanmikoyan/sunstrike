@@ -10,11 +10,12 @@ export function PresenceList<T extends { id: string }>({
   children,
   itemClassName,
   itemStyle,
+  onExitComplete,
 }: PresenceListProps<T>) {
   const reduceMotion = useReducedMotion();
 
   return (
-    <AnimatePresence initial={false} mode="popLayout">
+    <AnimatePresence initial={false} mode="popLayout" onExitComplete={onExitComplete}>
       {items.map((item) => (
         <motion.div
           key={item.id}

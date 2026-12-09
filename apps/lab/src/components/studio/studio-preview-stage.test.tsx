@@ -45,7 +45,7 @@ describe("StudioPreviewStage", () => {
     const videoElement = container.querySelector("video")!;
 
     play.mockClear();
-    await userEvent.click(screen.getByRole("button", { name: "Play preview" }));
+    await userEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(play).toHaveBeenCalled();
 
     Object.defineProperty(videoElement, "paused", { configurable: true, get: () => false });
@@ -108,8 +108,8 @@ describe("StudioPreviewStage", () => {
 
     fireEvent.error(container.querySelector("video")!);
 
-    expect(screen.queryByRole("button", { name: "Play preview" })).not.toBeInTheDocument();
-    expect(container.querySelector("img")).toHaveAttribute("src", video.poster);
+    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    expect(container.querySelector("video")).toHaveAttribute("poster", video.poster);
   });
 
   it("hides volume for silent video", () => {
@@ -125,7 +125,7 @@ describe("StudioPreviewStage", () => {
     );
 
     expect(container.querySelector("audio")).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Play preview" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
   });
 
   it("tracks audio metadata and drops controls after a failure", () => {
@@ -143,13 +143,13 @@ describe("StudioPreviewStage", () => {
     expect(screen.getByRole("slider", { name: "Seek" })).toHaveAttribute("max", "8");
 
     fireEvent.error(audioElement);
-    expect(screen.queryByRole("button", { name: "Play preview" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
   });
 
   it("renders images without playback controls", () => {
     render(<StudioPreviewStage studio={studio({ active: image, isAudio: false, isVideo: false })} />);
 
-    expect(screen.queryByRole("button", { name: "Play preview" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
     expect(screen.getByAltText(image.title)).toBeInTheDocument();
   });
 

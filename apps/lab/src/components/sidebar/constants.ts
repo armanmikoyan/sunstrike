@@ -1,10 +1,10 @@
 import {
-  Question as CircleHelp,
-  Compass,
-  FilmSlate as Film,
-  FolderOpen,
-  Heart,
-  Gear as Settings,
+  QuestionIcon as CircleHelp,
+  CompassIcon as Compass,
+  FilmSlateIcon as Film,
+  FolderOpenIcon as FolderOpen,
+  HeartIcon as Heart,
+  GearIcon as Settings,
 } from "@phosphor-icons/react/ssr";
 import { PricingIcon } from "./pricing-icon";
 import type { NavLink } from "./types";

@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { DownloadSimple as Download } from "@phosphor-icons/react/ssr";
+import { DownloadSimpleIcon as Download } from "@phosphor-icons/react/ssr";
 import { PaneHeader } from "@/components/pane-header";
 import { Button } from "@/ui/button";
 import { BILLING_COPY } from "./constants";

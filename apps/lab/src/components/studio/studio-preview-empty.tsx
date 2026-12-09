@@ -2,13 +2,13 @@
 
 import { useReducedMotion } from "motion/react";
 import {
-  Waveform as AudioLines,
-  FilmSlate as Clapperboard,
-  Image as ImageIcon,
-  Scissors,
-  Sparkle as Sparkles,
-  UserCircle as UserRound,
-  MagicWand as Wand2,
+  WaveformIcon as AudioLines,
+  FilmSlateIcon as Clapperboard,
+  ImageIcon,
+  ScissorsIcon as Scissors,
+  SparkleIcon as Sparkles,
+  UserCircleIcon as UserRound,
+  MagicWandIcon as Wand2,
 } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { AUDIO_GUIDE, GUIDE_CLIPS, TASK_GUIDES } from "./constants";

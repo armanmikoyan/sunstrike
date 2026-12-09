@@ -52,7 +52,7 @@ export function AssetsSkeleton() {
               </div>
 
               <div className="relative mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6">
-                {Array.from({ length: 12 }, (_, index) => (
+                {Array.from({ length: 12 }, (_value, index) => (
                   <div
                     key={index}
                     className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-white/7 bg-surface-raised"

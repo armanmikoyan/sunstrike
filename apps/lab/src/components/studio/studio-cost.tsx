@@ -1,4 +1,4 @@
-import { CircleNotch as LoaderCircle } from "@phosphor-icons/react/ssr";
+import { CircleNotchIcon as LoaderCircle } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { formatUSD } from "@/components/pricing/utils";
 import { SKELETON_BAR, STUDIO_COPY } from "./constants";

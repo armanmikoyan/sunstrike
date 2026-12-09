@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShieldCheck } from "@phosphor-icons/react/ssr";
+import { ShieldCheckIcon as ShieldCheck } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { DEFAULT_TOP_UP_PACKS, PRICING_COPY } from "./constants";
 import { usePricingModels } from "./hooks";

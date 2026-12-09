@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { SignIn as LogIn, Warning as TriangleAlert } from "@phosphor-icons/react/ssr";
+import { SignInIcon as LogIn, WarningIcon as TriangleAlert } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { STUDIO_COPY } from "./constants";
 import type { StudioScopedProps } from "./types";

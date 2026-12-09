@@ -1,29 +1,53 @@
 "use client";
 
+import { useState } from "react";
 import {
-  ArrowCounterClockwise as RotateCcw,
-  Clock,
-  Coins,
-  Cpu,
-  Crop,
-  DownloadSimple as Download,
-  FilmSlate,
-  Image as ImageIcon,
-  SpeakerHigh,
-  Trash,
-  Waveform,
+  ArrowCounterClockwiseIcon as RotateCcw,
+  ClockIcon as Clock,
+  CoinsIcon as Coins,
+  CpuIcon as Cpu,
+  CropIcon as Crop,
+  DownloadSimpleIcon as Download,
+  PlayIcon as Play,
+  SpeakerHighIcon as SpeakerHigh,
+  TrashIcon as Trash,
 } from "@phosphor-icons/react/ssr";
 import { MediaPoster } from "@/components/media-poster";
+import { ReferenceHoverVideo } from "@/components/media-reference/hover-video";
 import { PricingIcon } from "@/components/sidebar/pricing-icon";
 import { formatUSD } from "@/components/pricing/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
-import { ASPECT_RATIOS, STUDIO_COPY, STUDIO_TASKS } from "./constants";
+import { Button } from "@/ui/button";
+import { ASPECT_RATIOS, STUDIO_COPY } from "./constants";
 import { REFERENCE_MENTION_CLASS, StudioReferencePreview, useReferenceHover } from "./studio-reference-preview";
-import { formatDuration, referenceEntries, splitPromptReferences } from "./utils";
+import { formatDuration, referenceEntries, splitPromptReferences, type StudioReference } from "./utils";
 import type { StudioScopedProps } from "./types";
 
-const ACTION_CLASS =
-  "grid size-7 place-items-center rounded-md border border-white/8 text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground";
+function PreviewReference({ reference }: { reference: StudioReference }) {
+  const [hovered, setHovered] = useState(false);
+  const { asset } = reference;
+
+  return (
+    <div
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      className="relative aspect-square w-14 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-surface-raised"
+    >
+      <MediaPoster item={asset} alt={asset.title} sizes="56px" />
+      {asset.kind === "video" && hovered ? <ReferenceHoverVideo asset={asset} /> : null}
+      {asset.kind === "video" ? (
+        <span
+          className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-200 motion-reduce:transition-none ${
+            hovered ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm">
+            <Play weight="fill" className="size-3.5 fill-current" />
+          </span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 function OptionRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
@@ -39,180 +63,172 @@ function OptionRow({ icon, label, value }: { icon: React.ReactNode; label: strin
 
 export function StudioPreviewInfo({ studio }: StudioScopedProps) {
   const { hovered, setHovered } = useReferenceHover();
+  const [confirming, setConfirming] = useState(false);
   const render = studio.activeRender;
 
   if (!render) return null;
 
   const item = render.output;
   const settings = render.settings;
-  const task = settings.task;
-  const taskLabel = task ? STUDIO_TASKS[settings.mode].find((tab) => tab.task === task)?.label : null;
-  const feature = taskLabel ?? STUDIO_TASKS[settings.mode][0]?.label ?? STUDIO_COPY.preview.output.audioFeature;
-  const FeatureIcon = settings.mode === "video" ? FilmSlate : settings.mode === "image" ? ImageIcon : Waveform;
   const price = formatUSD(render.price);
   const aspectLabel = ASPECT_RATIOS.find((ratio) => ratio.value === settings.aspectRatio)?.label;
   const downloadSrc = item?.src ?? null;
   const references = referenceEntries(render.inputs, studio.assets, studio.presets);
   const referenceByLabel = new Map(references.map((reference) => [reference.label, reference]));
 
+  const canReuse = render.status !== "submitting" && render.status !== "queued" && render.status !== "running";
+
   return (
-    <div className="rounded-xl border border-white/9 bg-surface p-4 xl:flex xl:h-full xl:min-h-0 xl:flex-col xl:overflow-hidden">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1.5">
-          {task ? (
-            <button
-              type="button"
+    <div className="relative flex min-h-0 flex-col rounded-xl border border-white/9 bg-surface p-4 xl:h-full xl:overflow-hidden">
+      <div className="flex gap-2">
+        {confirming ? (
+          <>
+            <Button
+              variant="destructive"
+              className="flex-1"
               onClick={() => {
-                studio.setTask(task);
-                studio.setPreviewTab("guide");
+                setConfirming(false);
+                void studio.removeRender(render.id);
               }}
-              className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-medium text-foreground/80 transition-colors hover:bg-white/[0.08] hover:text-foreground"
             >
-              <FeatureIcon weight="bold" className="size-3" />
-              {feature}
-            </button>
-          ) : (
-            <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-medium text-foreground/80">
-              <FeatureIcon weight="bold" className="size-3" />
-              {feature}
-            </span>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => studio.removeRender(render.id)}
-                aria-label={STUDIO_COPY.preview.output.remove}
-                className={ACTION_CLASS}
-              >
-                <Trash weight="bold" className="size-3.5" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={6}>
-              {STUDIO_COPY.preview.output.remove}
-            </TooltipContent>
-          </Tooltip>
-          {render.status !== "submitting" && render.status !== "queued" && render.status !== "running" ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={() => studio.reuseRender(render)}
-                  aria-label={STUDIO_COPY.preview.output.reuse}
-                  className={ACTION_CLASS}
-                >
-                  <RotateCcw weight="bold" className="size-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="top" sideOffset={6}>
+              {STUDIO_COPY.preview.output.confirmRemove}
+            </Button>
+            <Button variant="subtle" onClick={() => setConfirming(false)}>
+              {STUDIO_COPY.preview.output.cancel}
+            </Button>
+          </>
+        ) : (
+          <>
+            {canReuse ? (
+              <Button className="flex-1" onClick={() => studio.reuseRender(render)}>
+                <RotateCcw weight="bold" className="size-4" />
                 {STUDIO_COPY.preview.output.reuse}
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
-          {downloadSrc ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <a href={downloadSrc} download aria-label={STUDIO_COPY.preview.download} className={ACTION_CLASS}>
-                  <Download weight="bold" className="size-3.5" />
+              </Button>
+            ) : null}
+            {downloadSrc ? (
+              <Button
+                asChild
+                variant="subtle"
+                size="icon"
+                aria-label={STUDIO_COPY.preview.download}
+                className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+              >
+                <a href={downloadSrc} download>
+                  <Download weight="bold" className="size-4" />
                 </a>
-              </TooltipTrigger>
-              <TooltipContent side="top" sideOffset={6}>
-                {STUDIO_COPY.preview.download}
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
-        </div>
+              </Button>
+            ) : null}
+            <Button
+              variant="subtle"
+              size="icon"
+              aria-label={STUDIO_COPY.preview.output.remove}
+              onClick={() => setConfirming(true)}
+              className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+            >
+              <Trash weight="bold" className="size-4" />
+            </Button>
+          </>
+        )}
       </div>
 
-      {references.length > 0 ? (
-        <div className="mt-4 border-t border-white/7 pt-3">
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {references.map((reference) => (
-              <div
-                key={`${reference.input.assetId}-${reference.index}`}
-                className="relative aspect-square w-12 shrink-0 overflow-hidden rounded-md border border-white/8 bg-secondary"
-              >
-                <MediaPoster item={reference.asset} alt={reference.asset.title} sizes="48px" />
-              </div>
-            ))}
+      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+        <div className="shrink-0">
+          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">
+            {STUDIO_COPY.preview.output.settings}
+          </p>
+          <div className="space-y-2 rounded-xl border border-white/8 bg-surface-raised p-3.5">
+            <OptionRow
+              icon={<Cpu weight="bold" className="size-3.5" />}
+              label={STUDIO_COPY.preview.output.model}
+              value={render.modelName}
+            />
+            <OptionRow
+              icon={<PricingIcon weight="bold" className="size-3.5 text-current" />}
+              label={STUDIO_COPY.controls.resolution}
+              value={settings.resolution}
+            />
+            {settings.durationSeconds !== null ? (
+              <OptionRow
+                icon={<Clock weight="bold" className="size-3.5" />}
+                label={STUDIO_COPY.controls.duration}
+                value={formatDuration(settings.durationSeconds)}
+              />
+            ) : null}
+            <OptionRow
+              icon={<Crop weight="bold" className="size-3.5" />}
+              label={STUDIO_COPY.controls.aspectRatio}
+              value={aspectLabel ? `${settings.aspectRatio} · ${aspectLabel}` : settings.aspectRatio}
+            />
+            {settings.audio ? (
+              <OptionRow
+                icon={<SpeakerHigh weight="bold" className="size-3.5" />}
+                label={STUDIO_COPY.controls.audio}
+                value={STUDIO_COPY.preview.output.nativeAudio}
+              />
+            ) : null}
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <Coins weight="bold" className="size-3.5" />
+                {STUDIO_COPY.preview.output.cost}
+              </span>
+              <span className="font-mono text-foreground/80">{price}</span>
+            </div>
           </div>
         </div>
-      ) : null}
 
-      <div className="mt-4 space-y-1.5 border-t border-white/7 pt-3">
-        <OptionRow
-          icon={<Cpu weight="bold" className="size-3" />}
-          label={STUDIO_COPY.preview.output.model}
-          value={render.modelName}
-        />
-        <OptionRow
-          icon={<PricingIcon weight="bold" className="size-3 text-current" />}
-          label={STUDIO_COPY.controls.resolution}
-          value={settings.resolution}
-        />
-        {settings.durationSeconds !== null ? (
-          <OptionRow
-            icon={<Clock weight="bold" className="size-3" />}
-            label={STUDIO_COPY.controls.duration}
-            value={formatDuration(settings.durationSeconds)}
-          />
+        {references.length > 0 ? (
+          <div className="shrink-0">
+            <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">
+              {STUDIO_COPY.preview.output.assets}
+            </p>
+            <div className="rounded-xl border border-white/8 bg-surface-raised p-3">
+              <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {references.map((reference) => (
+                  <PreviewReference key={`${reference.input.assetId}-${reference.index}`} reference={reference} />
+                ))}
+              </div>
+            </div>
+          </div>
         ) : null}
-        <OptionRow
-          icon={<Crop weight="bold" className="size-3" />}
-          label={STUDIO_COPY.controls.aspectRatio}
-          value={aspectLabel ? `${settings.aspectRatio} · ${aspectLabel}` : settings.aspectRatio}
-        />
-        {settings.audio ? (
-          <OptionRow
-            icon={<SpeakerHigh weight="bold" className="size-3" />}
-            label={STUDIO_COPY.controls.audio}
-            value={STUDIO_COPY.preview.output.nativeAudio}
-          />
+
+        {render.status === "failed" ? (
+          <div className="shrink-0 rounded-xl border border-white/8 bg-surface-raised p-3.5 text-xs leading-relaxed text-muted-foreground">
+            {STUDIO_COPY.preview.output.failedBody}
+            {render.failureCode ? <span className="ml-1 font-mono text-[0.6875rem]">{render.failureCode}</span> : null}
+          </div>
         ) : null}
-        <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="flex items-center gap-1.5 text-muted-foreground">
-            <Coins weight="bold" className="size-3" />
-            {STUDIO_COPY.preview.output.cost}
-          </span>
-          <span className="font-mono text-foreground/80">{price}</span>
-        </div>
-      </div>
 
-      {render.status === "failed" ? (
-        <p className="mt-3 border-t border-white/7 pt-3 text-xs leading-relaxed text-muted-foreground">
-          {STUDIO_COPY.preview.output.failedBody}
-          {render.failureCode ? <span className="ml-1 font-mono text-[0.6875rem]">{render.failureCode}</span> : null}
-        </p>
-      ) : null}
-
-      <div className="mt-4 border-t border-white/7 pt-3 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col">
-        <p className="text-[0.6875rem] font-medium text-muted-foreground">{STUDIO_COPY.preview.output.prompt}</p>
-        <div className="mt-1 max-h-40 min-w-0 overflow-y-auto pr-1 xl:max-h-none xl:min-h-0 xl:flex-1">
-          <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-foreground/75">
-            {render.prompt
-              ? splitPromptReferences(render.prompt, referenceByLabel).map(({ part, reference }, index) =>
-                  reference ? (
-                    <span
-                      key={index}
-                      className={REFERENCE_MENTION_CLASS}
-                      onMouseEnter={(event) =>
-                        setHovered({ reference, rect: event.currentTarget.getBoundingClientRect() })
-                      }
-                      onMouseLeave={() => setHovered(null)}
-                    >
-                      {part}
-                    </span>
-                  ) : (
-                    <span key={index}>{part}</span>
-                  ),
-                )
-              : STUDIO_COPY.preview.output.noPrompt}
+        <div className="flex min-h-20 flex-1 flex-col">
+          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">
+            {STUDIO_COPY.preview.output.prompt}
           </p>
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/8 bg-surface-raised p-3.5">
+            <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-foreground/75">
+                {render.prompt
+                  ? splitPromptReferences(render.prompt, referenceByLabel).map(({ part, reference }, index) =>
+                      reference ? (
+                        <span
+                          key={index}
+                          className={REFERENCE_MENTION_CLASS}
+                          onMouseEnter={(event) =>
+                            setHovered({ reference, rect: event.currentTarget.getBoundingClientRect() })
+                          }
+                          onMouseLeave={() => setHovered(null)}
+                        >
+                          {part}
+                        </span>
+                      ) : (
+                        <span key={index}>{part}</span>
+                      ),
+                    )
+                  : STUDIO_COPY.preview.output.noPrompt}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
-      <StudioReferencePreview hovered={hovered} />
+      <StudioReferencePreview hovered={hovered} layerClassName="z-20" />
     </div>
   );
 }

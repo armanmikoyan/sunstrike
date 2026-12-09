@@ -1,6 +1,6 @@
 "use client";
 
-import { Cookie } from "@phosphor-icons/react/ssr";
+import { CookieIcon as Cookie } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { cn } from "cn";
 import { Button } from "@/ui/button";

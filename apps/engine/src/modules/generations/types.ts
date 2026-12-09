@@ -95,6 +95,7 @@ export interface Outcome {
 /** A generation input as the API returns it, with a URL while the asset is ready. */
 export interface GenerationInputView extends GenerationInput {
   url: string | null;
+  kind: AssetView["kind"] | null;
 }
 
 /** A generation as the API returns it; the price is the accepted quote, never recalculated. */

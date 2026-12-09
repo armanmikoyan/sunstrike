@@ -1,5 +1,5 @@
 import { atom } from "jotai";
-import type { GenerationInputRef, GenerationMode, GenerationTask } from "./types";
+import type { GenerationInputRef, GenerationMode, GenerationTask, StudioPreviewTab } from "./types";
 
 export const modeAtom = atom<GenerationMode>("video");
 export const taskAtom = atom<GenerationTask | null>(null);
@@ -12,3 +12,4 @@ export const audioAtom = atom(true);
 export const inputsAtom = atom<GenerationInputRef[]>([]);
 export const consentAtom = atom(false);
 export const attachmentAtom = atom<string | null>(null);
+export const previewTabAtom = atom<StudioPreviewTab>("guide");

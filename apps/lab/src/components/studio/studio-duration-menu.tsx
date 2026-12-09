@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { Button } from "@/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from "@/ui/dropdown-menu";

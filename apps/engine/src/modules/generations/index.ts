@@ -4,6 +4,7 @@ import { runWorker } from "./worker";
 /** Generation jobs: quoting and queueing requests, running them through a provider, and announcing results. */
 export const generations = {
   getGeneration: service.getGeneration,
+  getGenerationForAsset: service.getGenerationForAsset,
   onFinished: service.onFinished,
   processNextJob: service.processNextJob,
   runWorker,

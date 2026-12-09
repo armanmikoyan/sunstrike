@@ -16,22 +16,37 @@ export function toMediaItem(asset: EngineAsset): MediaItem | null {
   if (!asset.url) return null;
 
   const generated = asset.origin === "generated";
+  const generation = asset.generation ?? undefined;
 
   return {
     id: asset.id,
+    assetId: asset.id,
     title: `${asset.kind.charAt(0).toUpperCase()}${asset.kind.slice(1)} ${generated ? MEDIA_CARD_COPY.generation : MEDIA_CARD_COPY.upload}`,
-    prompt: asset.contentType,
+    prompt: generation ? (generation.prompt ?? "") : asset.contentType,
     kind: asset.kind,
     category: UPLOAD_CATEGORY,
-    src: assetSource(asset.id),
-    poster: asset.kind === "image" ? assetSource(asset.id) : undefined,
+    src: asset.url,
+    poster: asset.kind === "image" ? asset.url : undefined,
+    fallbackSrc: assetSource(asset.id),
     aspect: cssAspectFor({ ...asset, url: asset.url }),
-    model: generated ? MEDIA_CARD_COPY.generatedModel : MEDIA_CARD_COPY.uploadModel,
+    model:
+      generation?.modelName ??
+      generation?.modelId ??
+      (generated ? MEDIA_CARD_COPY.generatedModel : MEDIA_CARD_COPY.uploadModel),
     cost: 0,
     createdAt: shortDate(asset.createdAt),
     uploadedAt: asset.createdAt,
     origin: asset.origin,
+    generation,
   };
+}
+
+/** Append a newer page, keeping the first copy of each id and the current array when nothing is new. */
+export function appendUniqueMedia(current: MediaItem[], next: readonly MediaItem[]): MediaItem[] {
+  const seen = new Set(current.map((item) => item.id));
+  const added = next.filter((item) => !seen.has(item.id));
+
+  return added.length === 0 ? current : [...current, ...added];
 }
 
 export function mixMediaByKind(items: readonly MediaItem[]): MediaItem[] {

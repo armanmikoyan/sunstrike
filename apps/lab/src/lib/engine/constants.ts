@@ -7,5 +7,6 @@ export const ENGINE_PATHS = {
   transactions: "/api/v1/billing/transactions",
   notifications: "/api/v1/notifications",
   media: "/api/v1/media",
+  favorites: "/api/v1/favorites",
   generations: "/api/v1/generations",
 };

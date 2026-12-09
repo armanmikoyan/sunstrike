@@ -56,6 +56,50 @@ async function signedView(asset: MediaAsset, ttlSeconds = DOWNLOAD_URL_TTL_SECON
   return toAssetView(asset, { url, expiresAt: isoAfterSeconds(new Date(), ttlSeconds) });
 }
 
+/** Sign the reference inputs embedded in a page of assets so the viewer can play them immediately. */
+async function withGenerationInputUrls(assets: MediaAsset[], viewerId: string): Promise<AssetView[]> {
+  const inputIds = new Set<string>();
+
+  for (const asset of assets) {
+    for (const input of asset.generation?.inputs ?? []) inputIds.add(input.assetId);
+  }
+
+  const urls = new Map<string, string | null>();
+
+  if (inputIds.size > 0) {
+    const wanted = [...inputIds];
+    const owned = await repository.findOwnedReady(viewerId, wanted);
+    const signedOwned = await Promise.all(owned.map((asset) => signedView(asset)));
+
+    for (const asset of signedOwned) urls.set(asset.id, asset.url);
+
+    const missing = wanted.filter((id) => !urls.has(id));
+
+    if (missing.length > 0) {
+      const shared = await repository.findSharedReady(missing);
+      const signedShared = await Promise.all(shared.map((asset) => signedView(asset)));
+
+      for (const asset of signedShared) urls.set(asset.id, asset.url);
+    }
+  }
+
+  return Promise.all(
+    assets.map(async (asset) => {
+      const view = await signedView(asset);
+
+      if (!view.generation) return view;
+
+      return {
+        ...view,
+        generation: {
+          ...view.generation,
+          inputs: view.generation.inputs.map((input) => ({ ...input, url: urls.get(input.assetId) ?? null })),
+        },
+      };
+    }),
+  );
+}
+
 /** Check the declared type and size, then sign a one-time upload to a path the server picks. */
 export async function requestUpload(ownerUserId: string, request: UploadRequest): Promise<UploadTicket> {
   const type = mediaType(request.contentType);
@@ -128,7 +172,7 @@ export async function listAssets(ownerUserId: string, query: MediaListQuery): Pr
   const page = toPage(rows, query.limit);
 
   return {
-    assets: await Promise.all(page.items.map((asset) => signedView(asset))),
+    assets: await withGenerationInputUrls(page.items, ownerUserId),
     nextCursor: page.nextCursor,
   };
 }
@@ -139,7 +183,11 @@ export async function getAsset(viewerId: string, assetId: string): Promise<Asset
 
   if (!asset || !canView(asset, viewerId)) throw notFound(MEDIA_ERRORS.notFound);
 
-  if (asset.completedAt) return signedView(asset);
+  if (asset.completedAt) {
+    const views = await withGenerationInputUrls([asset], viewerId);
+
+    return views[0]!;
+  }
 
   if (asset.ownerUserId === viewerId) return toAssetView(asset);
 
@@ -199,6 +247,21 @@ export async function getOwnedAssets(ownerUserId: string, assetIds: string[]): P
   return Promise.all(assets.map((asset) => signedView(asset)));
 }
 
+/** Remove one of the owner's assets: the row first, then its stored object. */
+export async function deleteOwnedAsset(ownerUserId: string, assetId: string): Promise<void> {
+  const asset = await findAsset(assetId);
+
+  if (!asset || asset.ownerUserId !== ownerUserId) return;
+
+  await repository.deleteOwned(asset.id, ownerUserId);
+
+  try {
+    await storage.deleteObject(objectLocation(asset));
+  } catch (error) {
+    logger.warn({ err: error, assetId }, "Could not remove deleted asset object");
+  }
+}
+
 /** Ready shared assets, such as template sources and seeded site media, each with a signed URL. */
 export async function getSharedAssets(assetIds: string[], ttlSeconds = DOWNLOAD_URL_TTL_SECONDS): Promise<AssetView[]> {
   const ids = [...new Set(assetIds)].filter(isUuid);
@@ -208,6 +271,49 @@ export async function getSharedAssets(assetIds: string[], ttlSeconds = DOWNLOAD_
   const assets = await repository.findSharedReady(ids);
 
   return Promise.all(assets.map((asset) => signedView(asset, ttlSeconds)));
+}
+
+/** One shared, ready system asset; owned and missing assets both read as 404. */
+export async function getSharedAsset(assetId: string): Promise<AssetView> {
+  if (!isUuid(assetId)) throw notFound(MEDIA_ERRORS.notFound);
+
+  const assets = await repository.findSharedReady([assetId]);
+  const asset = assets[0];
+
+  if (!asset) throw notFound(MEDIA_ERRORS.notFound);
+
+  return signedView(asset);
+}
+
+/**
+ * Ready assets the user may see: system media and their own uploads and
+ * generations. Used for likes, which are personal but work for any visible
+ * asset.
+ */
+export async function getVisibleAssets(
+  ownerUserId: string,
+  assetIds: string[],
+  ttlSeconds = DOWNLOAD_URL_TTL_SECONDS,
+): Promise<AssetView[]> {
+  const ids = [...new Set(assetIds)].filter(isUuid);
+
+  if (ids.length === 0) return [];
+
+  const assets = await repository.findVisibleReady(ownerUserId, ids);
+
+  return Promise.all(assets.map((asset) => signedView(asset, ttlSeconds)));
+}
+
+/** One ready asset the user may see; a missing or someone else's asset reads as 404. */
+export async function getVisibleAsset(ownerUserId: string, assetId: string): Promise<AssetView> {
+  if (!isUuid(assetId)) throw notFound(MEDIA_ERRORS.notFound);
+
+  const assets = await repository.findVisibleReady(ownerUserId, [assetId]);
+  const asset = assets[0];
+
+  if (!asset) throw notFound(MEDIA_ERRORS.notFound);
+
+  return signedView(asset);
 }
 
 /**

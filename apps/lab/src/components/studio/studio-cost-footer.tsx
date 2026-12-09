@@ -66,7 +66,9 @@ export function StudioCostFooter({ studio }: StudioScopedProps) {
         <span aria-hidden className="opacity-60">
           ·
         </span>
-        <StudioCost cost={studio.cost} />
+        <span className="inline-flex w-9 shrink-0 justify-center">
+          <StudioCost cost={studio.cost} />
+        </span>
       </Button>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import { usePrefetch } from "@/hooks/use-prefetch";
 import { RollingNumber } from "@/motion/rolling-number";
 import { Button } from "@/ui/button";

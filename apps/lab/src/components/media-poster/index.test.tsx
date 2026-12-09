@@ -52,6 +52,27 @@ describe("media poster", () => {
     expect(video).toHaveAttribute("preload", "metadata");
   });
 
+  it("retries an expired signed URL through the stable app URL", () => {
+    render(
+      <MediaPoster
+        item={{
+          kind: "image",
+          title: "Neon Crossing",
+          poster: "https://cdn.test/a.png?sig=old",
+          fallbackSrc: "/api/media/a",
+        }}
+        sizes="200px"
+      />,
+    );
+    const image = screen.getByRole("img", { name: "Neon Crossing" });
+
+    expect(image).toHaveAttribute("src", "https://cdn.test/a.png?sig=old");
+
+    fireEvent.error(image);
+
+    expect(screen.getByRole("img", { name: "Neon Crossing" })).toHaveAttribute("src", "/api/media/a");
+  });
+
   it("renders nothing without a poster or a clip", () => {
     const { container } = render(<MediaPoster item={{ kind: "audio", title: "Voice" }} sizes="200px" />);
 

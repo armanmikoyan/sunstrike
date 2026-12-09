@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Coins, SignOut as LogOut, Plus } from "@phosphor-icons/react/ssr";
+import { CoinsIcon as Coins, SignOutIcon as LogOut, PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/ui/dropdown-menu";
 import { formatUSD } from "@/components/pricing/utils";
 import { ACCOUNT_LINKS, ACCOUNT_MENU_COPY } from "./constants";

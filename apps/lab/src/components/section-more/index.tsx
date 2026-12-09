@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon as ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { Link } from "@/components/link";
 import { cn } from "cn";
 import { Button } from "@/ui/button";

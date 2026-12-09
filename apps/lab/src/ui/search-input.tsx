@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ComponentProps, type RefObject } from "react";
-import { MagnifyingGlass as Search, X } from "@phosphor-icons/react/ssr";
+import { MagnifyingGlassIcon as Search, XIcon as X } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 
 type SearchInputProps = {
@@ -77,7 +77,7 @@ export function SearchInput({
           ) : (
             <kbd
               aria-hidden
-              className="pointer-events-none hidden items-center rounded border border-white/8 bg-white/5 px-1.5 py-0.5 font-mono text-xs leading-none text-muted-foreground lg:flex"
+              className="pointer-events-none hidden min-w-12 items-center justify-center rounded border border-white/8 bg-white/5 px-1.5 py-0.5 font-mono text-xs leading-none text-muted-foreground lg:flex"
             >
               {hint}
             </kbd>

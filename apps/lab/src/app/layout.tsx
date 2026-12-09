@@ -6,9 +6,8 @@ import { SOCIAL_SRC } from "@/components/brand/constants";
 import { GoogleOneTap } from "@/components/auth/google-one-tap";
 import { CookieConsent } from "@/components/cookie-consent";
 import type { EngineBalance } from "@/components/billing/types";
-import { NavBalance } from "@/components/nav/nav-balance";
-import { NavNotifications } from "@/components/nav/nav-notifications";
-import type { Notification, SerializedMegaMenu } from "@/components/nav/types";
+import { NavBalance, NavBalanceSkeleton } from "@/components/nav/nav-balance";
+import type { SerializedMegaMenu } from "@/components/nav/types";
 import { formatUSD } from "@/components/pricing/utils";
 import { EMPTY_SITE } from "@/components/site/constants";
 import type { SitePayload } from "@/components/site/types";
@@ -54,15 +53,6 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-function NavSessionSkeleton() {
-  return (
-    <div aria-hidden="true" className="flex skeleton-pulse items-center gap-1.5">
-      <span className="h-8 w-24 rounded-lg border border-white/8 bg-surface-raised sm:w-32" />
-      <span className="size-8 rounded-lg bg-surface-raised" />
-    </div>
-  );
-}
-
 async function balance(): Promise<number> {
   const data = await engineGet<{ balance: EngineBalance }>(ENGINE_PATHS.balance);
 
@@ -70,17 +60,7 @@ async function balance(): Promise<number> {
 }
 
 async function NavSession() {
-  const [available, data] = await Promise.all([
-    balance(),
-    engineGet<{ notifications: Notification[] }>(ENGINE_PATHS.notifications),
-  ]);
-
-  return (
-    <>
-      <NavBalance balance={available} />
-      <NavNotifications notifications={data?.notifications ?? []} />
-    </>
-  );
+  return <NavBalance balance={await balance()} />;
 }
 
 async function SidebarBalance() {
@@ -107,7 +87,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             navMenus={navMenus}
             sidebar={sidebar}
             navSession={
-              <Suspense fallback={<NavSessionSkeleton />}>
+              <Suspense fallback={<NavBalanceSkeleton />}>
                 <NavSession />
               </Suspense>
             }

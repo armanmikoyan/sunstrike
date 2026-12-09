@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "@/app/api/auth/constants";
 import { engineRequest } from ".";
@@ -39,6 +39,25 @@ const userGet = cache(async (path: string): Promise<unknown> => {
 /** The signed-in user's engine data, fetched once per request; null when signed out or on failure. */
 export function engineGet<T>(path: string): Promise<T | null> {
   return userGet(path) as Promise<T | null>;
+}
+
+/**
+ * The signed-in user's media lists, kept in the browser for a few minutes so
+ * repeat navigations reuse the rendered output instead of refetching. The
+ * private scope is browser-only: nothing is stored in a server cache.
+ */
+export async function engineUser<T>(path: string): Promise<T | null> {
+  "use cache: private";
+  cacheTag("user-media");
+  cacheLife({ stale: 300 });
+
+  const token = await accessToken();
+
+  if (!token) return null;
+
+  const result = await engineRequest<T>(path, { token });
+
+  return result.ok ? result.data : null;
 }
 
 /** A write as the signed-in user, for server actions. */

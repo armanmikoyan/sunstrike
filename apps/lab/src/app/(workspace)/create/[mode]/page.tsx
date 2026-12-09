@@ -6,13 +6,14 @@ import type { SitePayload } from "@/components/site/types";
 import { resolvePresetItems, sitePath } from "@/components/site/utils";
 import { Studio } from "@/components/studio";
 import { GENERATION_MODES, GENERATIONS_PAGE_SIZE, STUDIO_LABELS } from "@/components/studio/constants";
-import type { EngineAsset, MediaItem } from "@/components/media-card/types";
+import type { EngineAssetPage, MediaItem } from "@/components/media-card/types";
 import { toMediaItem } from "@/components/media-card/utils";
-import type { EngineAssetPage, OfferingsResponse } from "@/components/studio/types";
-import { assetToRender, microsToUSD, toModelOption } from "@/components/studio/utils";
+import type { EngineGenerationPage, OfferingsResponse } from "@/components/studio/types";
+import { generationToRender, microsToUSD, toModelOption } from "@/components/studio/utils";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
-import { mediaPath } from "@/lib/media/query";
-import { engineCached, engineGet } from "@/lib/engine/data";
+import { MEDIA_PAGE_SIZE, mediaPath } from "@/lib/media/query";
+import { engineCached, engineGet, engineUser } from "@/lib/engine/data";
+import { getFavorites } from "@/lib/favorites/query";
 import type { CreatePageProps } from "./types";
 import { isGenerationMode, studioTakes } from "./utils";
 
@@ -33,14 +34,16 @@ export default async function Page({ params }: CreatePageProps) {
   const generated =
     mode === "audio"
       ? Promise.resolve(null)
-      : engineGet<EngineAssetPage>(mediaPath({ origin: "generated", kind: mode, limit: GENERATIONS_PAGE_SIZE }));
+      : engineUser<EngineGenerationPage>(
+          `${ENGINE_PATHS.generations}?status=succeeded&mode=${mode}&limit=${GENERATIONS_PAGE_SIZE}`,
+        );
 
   const [cachedSite, offerings, billing, media, favorites, history] = await Promise.all([
     engineCached<SitePayload>(sitePath(["studio"])),
     engineCached<OfferingsResponse>(ENGINE_PATHS.offerings),
     engineGet<{ balance: EngineBalance }>(ENGINE_PATHS.balance),
-    engineGet<{ assets: EngineAsset[] }>(mediaPath()),
-    engineGet<{ assets: EngineAsset[] }>(mediaPath({ favorite: true })),
+    engineUser<EngineAssetPage>(mediaPath({ limit: MEDIA_PAGE_SIZE })),
+    getFavorites(),
     generated,
   ]);
   const site = cachedSite ?? EMPTY_SITE;
@@ -49,7 +52,10 @@ export default async function Page({ params }: CreatePageProps) {
   const presets = resolvePresetItems([...(studio?.videoTakes ?? []), ...(studio?.imageTakes ?? [])], site.assets);
   const assets = (media?.assets ?? []).map(toMediaItem).filter((item): item is MediaItem => item !== null);
   const favoriteAssets = (favorites?.assets ?? []).map(toMediaItem).filter((item): item is MediaItem => item !== null);
-  const initialGenerations = (history?.assets ?? []).map(assetToRender);
+  const modelNames = new Map(models.map((model) => [model.id, model.displayName]));
+  const initialGenerations = (history?.generations ?? []).map((generation) =>
+    generationToRender(generation, modelNames.get(generation.modelId) ?? "Generated"),
+  );
 
   return (
     <Studio
@@ -59,6 +65,8 @@ export default async function Page({ params }: CreatePageProps) {
       presets={presets}
       assets={assets}
       favorites={favoriteAssets}
+      initialAssetsCursor={media?.nextCursor ?? null}
+      initialFavoritesCursor={favorites?.nextCursor ?? null}
       balance={microsToUSD(billing?.balance.availableMicros ?? 0)}
       initialGenerations={initialGenerations}
       initialGenerationsCursor={history?.nextCursor ?? null}

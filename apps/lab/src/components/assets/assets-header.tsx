@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudArrowUp as UploadCloud } from "@phosphor-icons/react/ssr";
+import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/ssr";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/ui/button";
 import { ASSETS_COPY } from "./constants";

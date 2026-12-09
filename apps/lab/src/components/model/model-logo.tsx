@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { MagicWand as WandSparkles } from "@phosphor-icons/react/ssr";
+import { MagicWandIcon as WandSparkles } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { MODEL_LOGO_CLASSES, MODEL_LOGO_FALLBACK_CLASSES, MODEL_LOGO_GLYPH_CLASSES } from "./constants";
 import type { ModelLogoProps } from "./types";

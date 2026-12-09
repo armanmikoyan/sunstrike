@@ -9,7 +9,7 @@ export function getShortcut() {
 }
 
 export function getShortcutOnServer() {
-  return "Ctrl K";
+  return "";
 }
 
 export function subscribeNarrow(onChange: () => void) {

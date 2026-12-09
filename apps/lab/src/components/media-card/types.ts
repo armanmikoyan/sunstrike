@@ -6,8 +6,25 @@ export type MediaSourceFilter = "all" | "favorites" | "viral" | MediaOrigin;
 export type MediaSearchField = "title" | "prompt" | "model";
 export type MediaCategory = "Portrait" | "Fashion" | "Abstract" | "City" | "Nature" | "Space" | "Cinematic";
 
+export type AssetGenerationInput = {
+  assetId: string;
+  role: string;
+  kind: MediaKind | null;
+  url?: string | null;
+};
+
+export type AssetGeneration = {
+  id: string;
+  prompt: string | null;
+  modelId: string;
+  modelName?: string | null;
+  inputs: AssetGenerationInput[];
+};
+
 export type MediaItem = {
   id: string;
+  /** The engine asset behind a system or account item, used for likes and inputs. */
+  assetId?: string;
   title: string;
   prompt: string;
   kind: MediaKind;
@@ -17,6 +34,8 @@ export type MediaItem = {
   wallSrc?: string;
   /** A poster of the first frame; a video without one shows the frame itself. */
   poster?: string;
+  /** Stable app URL that trades an expired signed URL for a fresh one on error. */
+  fallbackSrc?: string;
   aspect: string;
   model: string;
   cost: number;
@@ -27,6 +46,8 @@ export type MediaItem = {
   uploadedAt?: string;
   /** Set for account assets; explore seeds are platform work. */
   origin?: MediaOrigin;
+  /** The generation that produced this asset, sent with the asset so the viewer has it immediately. */
+  generation?: AssetGeneration;
 };
 
 /** An asset as the engine returns it; `url` is a short-lived signed link once the upload is ready. */
@@ -42,6 +63,13 @@ export type EngineAsset = {
   favorite?: boolean;
   createdAt: string;
   url: string | null;
+  generation?: AssetGeneration | null;
+};
+
+/** One page of a user's media, newest first. */
+export type EngineAssetPage = {
+  assets: EngineAsset[];
+  nextCursor: string | null;
 };
 
 export type MediaCardProps = {
@@ -50,7 +78,12 @@ export type MediaCardProps = {
   aspect?: string;
   fill?: boolean;
   priority?: boolean;
-  showMeta?: boolean;
+  /** Show the card-shaped shimmer until the media is ready. */
+  skeleton?: boolean;
+  /** Current like state; omit to hide the heart. */
+  favorite?: boolean;
+  /** Called optimistically and again if the server rejects the like. */
+  onFavoriteChange?: (favorite: boolean) => void;
 };
 
 export type MediaCardItemProps = {
@@ -59,11 +92,13 @@ export type MediaCardItemProps = {
 
 export type MediaCardMediaProps = MediaCardItemProps & {
   priority: boolean;
+  skeleton?: boolean;
   loaded: boolean;
   onLoad: () => void;
 };
 
 export type MediaCardOverlayProps = MediaCardItemProps & {
-  showMeta: boolean;
   loaded: boolean;
+  favorite?: boolean;
+  onFavoriteChange?: (favorite: boolean) => void;
 };

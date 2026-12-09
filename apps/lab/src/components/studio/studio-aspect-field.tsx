@@ -1,6 +1,6 @@
 "use client";
 
-import { Crop } from "@phosphor-icons/react/ssr";
+import { CropIcon as Crop } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
 import { StudioSelectField } from "./studio-select-field";

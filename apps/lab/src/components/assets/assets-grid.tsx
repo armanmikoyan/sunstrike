@@ -2,7 +2,7 @@ import { PresenceList } from "@/motion/presence-list";
 import { AssetTile } from "./asset-tile";
 import type { AssetsGridProps } from "./types";
 
-export function AssetsGrid({ groups, favoriteIds, loadedIds, onAssetLoaded }: AssetsGridProps) {
+export function AssetsGrid({ groups, favoriteIds, onFavoriteChange }: AssetsGridProps) {
   return (
     <div className="mt-3 flex flex-col gap-7">
       {groups.map((group) => (
@@ -17,9 +17,8 @@ export function AssetsGrid({ groups, favoriteIds, loadedIds, onAssetLoaded }: As
               {(asset) => (
                 <AssetTile
                   asset={asset}
-                  favorite={favoriteIds.has(asset.id)}
-                  loaded={loadedIds.has(asset.id)}
-                  onLoaded={() => onAssetLoaded(asset.id)}
+                  favorite={favoriteIds.has(asset.assetId ?? asset.id)}
+                  onFavoriteChange={(favorite) => onFavoriteChange(asset.assetId ?? asset.id, favorite)}
                 />
               )}
             </PresenceList>

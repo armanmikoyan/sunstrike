@@ -3,14 +3,15 @@ import { EMPTY_SITE } from "@/components/site/constants";
 import type { SitePayload } from "@/components/site/types";
 import { Explore } from "@/components/explore";
 import { resolveMediaItems, sitePath } from "@/components/site/utils";
+import { getFavoriteIds } from "@/lib/favorites/query";
 
 export const metadata = {
   title: "Explore",
 };
 
 export default async function Page() {
-  const site = (await engineCached<SitePayload>(sitePath(["explore"]))) ?? EMPTY_SITE;
-  const items = resolveMediaItems(site.entries.explore?.items, site.assets);
+  const [site, favoriteIds] = await Promise.all([engineCached<SitePayload>(sitePath(["explore"])), getFavoriteIds()]);
+  const items = resolveMediaItems((site ?? EMPTY_SITE).entries.explore?.items, (site ?? EMPTY_SITE).assets);
 
-  return <Explore items={items} />;
+  return <Explore items={items} favoriteIds={favoriteIds} />;
 }

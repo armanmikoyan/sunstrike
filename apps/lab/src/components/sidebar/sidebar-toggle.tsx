@@ -1,6 +1,6 @@
 "use client";
 
-import { SidebarSimple as PanelLeftClose, SidebarSimple as PanelLeftOpen } from "@phosphor-icons/react/ssr";
+import { SidebarSimpleIcon as PanelLeftClose, SidebarSimpleIcon as PanelLeftOpen } from "@phosphor-icons/react/ssr";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { SIDEBAR_COPY } from "./constants";
 import type { SidebarToggleProps } from "./types";

@@ -113,6 +113,35 @@ describe("parseUploadRequest", () => {
 });
 
 describe("mapAssetRow", () => {
+  it("carries the generation that produced the asset", () => {
+    const generation = {
+      id: "gggggggg-gggg-4ggg-8ggg-gggggggggggg",
+      prompt: "Use @Image 1",
+      modelId: "mdl_test",
+      inputs: [{ assetId: asset.id, role: "reference_image", kind: "image" as const }],
+    };
+
+    expect(
+      mapAssetRow({
+        id: asset.id,
+        owner_user_id: null,
+        kind: "image",
+        origin: "generated",
+        content_type: "image/png",
+        size_bytes: "2048",
+        storage_key: "shared/frame.png",
+        width: null,
+        height: null,
+        duration_ms: null,
+        aspect_ratio: null,
+        favorite: false,
+        completed_at: null,
+        created_at: "2026-11-26T09:00:00.000Z",
+        generation,
+      }),
+    ).toMatchObject({ generation });
+  });
+
   it("converts bigint strings, dates and technical metadata", () => {
     expect(
       mapAssetRow({
@@ -151,6 +180,7 @@ describe("toAssetView", () => {
     expect(view).toMatchObject({ status: "pending", url: null, urlExpiresAt: null });
     expect(view).not.toHaveProperty("storageKey");
     expect(view).not.toHaveProperty("ownerUserId");
+    expect(view.generation).toBeNull();
   });
 
   it("shows a ready asset with its signed URL and dimensions", () => {
@@ -168,6 +198,7 @@ describe("toAssetView", () => {
       aspectRatio: "9:16",
       url: download.url,
       urlExpiresAt: download.expiresAt,
+      generation: null,
     });
   });
 });

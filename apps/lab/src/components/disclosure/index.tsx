@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CaretDown as ChevronDown } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import type { DisclosureProps } from "./types";
 

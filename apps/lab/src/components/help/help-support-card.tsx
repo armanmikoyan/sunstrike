@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { Envelope as Mail } from "@phosphor-icons/react/ssr";
+import { EnvelopeIcon as Mail } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { HELP_COPY, SUPPORT_EMAIL } from "./constants";
 

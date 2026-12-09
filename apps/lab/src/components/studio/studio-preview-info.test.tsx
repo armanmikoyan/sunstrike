@@ -66,7 +66,7 @@ describe("StudioPreviewInfo", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("labels image generations without a task", () => {
+  it("renders image settings without a task", () => {
     renderInfo({
       settings: {
         mode: "image",
@@ -78,15 +78,15 @@ describe("StudioPreviewInfo", () => {
       },
     });
 
-    expect(screen.getByText("Create Image")).toBeInTheDocument();
+    expect(screen.getByText("Settings")).toBeInTheDocument();
+    expect(screen.getByText("1 MP")).toBeInTheDocument();
+    expect(screen.getByText(/1:1/)).toBeInTheDocument();
   });
 
   it("shows a failed render without prompt, output or failure code", async () => {
     const { reuseRender } = renderInfo();
 
-    expect(screen.getByText("Create Video")).toBeInTheDocument();
     expect(screen.getByText(/The take failed before producing an output/)).toBeInTheDocument();
-    expect(screen.getByText("Prompt")).toBeInTheDocument();
     expect(screen.getByText("No prompt")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Open asset" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Download" })).not.toBeInTheDocument();
@@ -99,12 +99,12 @@ describe("StudioPreviewInfo", () => {
   it("shows every referenced asset", () => {
     renderInfo({ inputs: [{ assetId: imageItem.id, role: "reference_image" as const }] }, [imageItem]);
 
-    expect(screen.queryByText("Assets")).not.toBeInTheDocument();
+    expect(screen.getByText("Assets")).toBeInTheDocument();
     expect(screen.getByAltText(imageItem.title)).toBeInTheDocument();
   });
 
-  it("opens the feature task and removes the generation", async () => {
-    const { removeRender, setPreviewTab, setTask } = renderInfo({
+  it("removes the generation after confirmation", async () => {
+    const { removeRender } = renderInfo({
       status: "succeeded",
       output: item,
       settings: {
@@ -117,12 +117,21 @@ describe("StudioPreviewInfo", () => {
       },
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
-    expect(setTask).toHaveBeenCalledWith("text_to_video");
-    expect(setPreviewTab).toHaveBeenCalledWith("guide");
+    await userEvent.click(screen.getByRole("button", { name: "Remove generation" }));
+    expect(removeRender).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
+    expect(removeRender).toHaveBeenCalledWith("render-1");
+  });
+
+  it("cancels removing a generation", async () => {
+    const { removeRender } = renderInfo({ status: "succeeded", output: item });
 
     await userEvent.click(screen.getByRole("button", { name: "Remove generation" }));
-    expect(removeRender).toHaveBeenCalledWith("render-1");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(removeRender).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Confirm remove" })).not.toBeInTheDocument();
   });
 
   it("shows a ready render with task, duration, audio, output and download", () => {
@@ -141,7 +150,6 @@ describe("StudioPreviewInfo", () => {
     });
 
     expect(screen.getByText("a lighthouse")).toBeInTheDocument();
-    expect(screen.getByText("Create Video")).toBeInTheDocument();
     expect(screen.getByText("5s")).toBeInTheDocument();
     expect(screen.getByText("Audio")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", item.src);

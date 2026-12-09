@@ -102,6 +102,7 @@ export function mapAssetRow(row: AssetRow): MediaAsset {
     favorite: row.favorite,
     completedAt: row.completed_at ? toIsoString(row.completed_at) : null,
     createdAt: toIsoString(row.created_at),
+    generation: row.generation ?? null,
   };
 }
 
@@ -124,6 +125,7 @@ export function toAssetView(
     createdAt: asset.createdAt,
     url: download?.url ?? null,
     urlExpiresAt: download?.expiresAt ?? null,
+    generation: asset.generation ?? null,
   };
 }
 

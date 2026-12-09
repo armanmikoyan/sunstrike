@@ -2,10 +2,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SubmitGenerationInput } from "./types";
 
 const engineSendMock = vi.hoisted(() => vi.fn());
+const revalidatePathMock = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/engine/data", () => ({ engineSend: engineSendMock }));
+vi.mock("next/cache", () => ({ revalidatePath: revalidatePathMock }));
 
-import { getActiveGenerations, getGeneratedMedia, getGeneration, submitGeneration } from "./actions";
+import {
+  deleteGeneration,
+  getActiveGenerations,
+  getGeneration,
+  getGenerations,
+  revalidateUserMedia,
+  submitGeneration,
+} from "./actions";
 
 const input: SubmitGenerationInput = {
   idempotencyKey: "key-1",
@@ -102,49 +111,86 @@ describe("getActiveGenerations", () => {
   });
 });
 
-describe("getGeneratedMedia", () => {
+describe("getGenerations", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("reads one page of generated media for the mode", async () => {
-    const asset = {
-      id: "asset-1",
-      kind: "video" as const,
-      origin: "generated" as const,
-      contentType: "video/mp4",
-      sizeBytes: 1024,
-      width: 1280,
-      height: 720,
-      durationMs: 5000,
-      aspectRatio: "16:9",
-      createdAt: "2026-11-26T09:00:00.000Z",
-      url: "https://example.com/out.mp4",
-      urlExpiresAt: null,
-      status: "ready",
+  it("reads one page of the mode's generation history", async () => {
+    const view = {
+      ...generation,
+      prompt: "a lighthouse",
+      modelId: input.modelId,
+      settings: input.settings,
+      inputs: [],
+      output: null,
     };
-    engineSendMock.mockResolvedValue({ ok: true, data: { assets: [asset], nextCursor: "next-id" } });
+    engineSendMock.mockResolvedValue({ ok: true, data: { generations: [view], nextCursor: "next-id", total: 5 } });
 
-    await expect(getGeneratedMedia("video", null)).resolves.toEqual({
+    await expect(getGenerations("video", null)).resolves.toEqual({
       ok: true,
-      assets: [asset],
+      generations: [view],
       nextCursor: "next-id",
+      total: 5,
     });
-    expect(engineSendMock).toHaveBeenCalledWith("/api/v1/media?origin=generated&kind=video&limit=20", {});
+    expect(engineSendMock).toHaveBeenCalledWith("/api/v1/generations?status=succeeded&mode=video&limit=20", {});
   });
 
   it("passes the cursor and read failure through", async () => {
     engineSendMock.mockResolvedValue({ ok: false, status: 401, message: "Sign in." });
 
-    await expect(getGeneratedMedia("image", "next-id")).resolves.toEqual({
+    await expect(getGenerations("image", "next-id")).resolves.toEqual({
       ok: false,
       status: 401,
       message: "Sign in.",
     });
     expect(engineSendMock).toHaveBeenCalledWith(
-      "/api/v1/media?origin=generated&kind=image&limit=20&cursor=next-id",
+      "/api/v1/generations?status=succeeded&mode=image&limit=20&cursor=next-id",
       {},
     );
+  });
+});
+
+describe("revalidateUserMedia", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("refreshes every media list after a generation finishes", async () => {
+    await revalidateUserMedia();
+
+    expect(revalidatePathMock.mock.calls.map(([path]) => path)).toEqual([
+      "/assets",
+      "/favorites",
+      "/create/video",
+      "/create/image",
+      "/create/audio",
+    ]);
+  });
+});
+
+describe("deleteGeneration", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("deletes the generation and refreshes the media lists", async () => {
+    engineSendMock.mockResolvedValue({ ok: true, data: undefined });
+
+    await expect(deleteGeneration("gen-1")).resolves.toEqual({ ok: true });
+    expect(engineSendMock).toHaveBeenCalledWith("/api/v1/generations/gen-1", { method: "DELETE" });
+    expect(revalidatePathMock).toHaveBeenCalledWith("/assets");
+  });
+
+  it("passes a delete failure through without revalidating", async () => {
+    engineSendMock.mockResolvedValue({ ok: false, status: 409, message: "Not finished." });
+
+    await expect(deleteGeneration("gen-1")).resolves.toEqual({
+      ok: false,
+      status: 409,
+      message: "Not finished.",
+    });
+    expect(revalidatePathMock).not.toHaveBeenCalled();
   });
 });
 

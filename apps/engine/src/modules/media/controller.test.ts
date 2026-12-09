@@ -5,13 +5,22 @@ const serviceMock = vi.hoisted(() => ({
   listAssets: vi.fn(),
   requestUpload: vi.fn(),
   completeUpload: vi.fn(),
+  deleteOwnedAsset: vi.fn(),
   getAsset: vi.fn(),
   setFavorite: vi.fn(),
 }));
 
 vi.mock("./service", () => serviceMock);
 
-import { addFavorite, completeUpload, getAsset, listAssets, removeFavorite, requestUpload } from "./controller";
+import {
+  addFavorite,
+  completeUpload,
+  deleteAsset,
+  getAsset,
+  listAssets,
+  removeFavorite,
+  requestUpload,
+} from "./controller";
 
 const auth = { userId: "11111111-1111-4111-8111-111111111111", authSubject: "subject" };
 const ASSET_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -21,7 +30,7 @@ function createResponse() {
   const end = vi.fn();
   const status = vi.fn(() => ({ json, end }));
 
-  return { response: { status } as unknown as Response, status, json };
+  return { response: { status } as unknown as Response, status, json, end };
 }
 
 describe("media controller", () => {
@@ -88,6 +97,17 @@ describe("media controller", () => {
     expect(serviceMock.setFavorite).toHaveBeenNthCalledWith(2, auth.userId, ASSET_ID, false);
     expect(saved.status).toHaveBeenCalledWith(204);
     expect(cleared.status).toHaveBeenCalledWith(204);
+  });
+
+  it("removes an owned asset", async () => {
+    const { response, status, end } = createResponse();
+    const request = { auth, params: { id: ASSET_ID } } as unknown as Request<{ id: string }>;
+
+    await deleteAsset(request, response);
+
+    expect(serviceMock.deleteOwnedAsset).toHaveBeenCalledWith(auth.userId, ASSET_ID);
+    expect(status).toHaveBeenCalledWith(204);
+    expect(end).toHaveBeenCalled();
   });
 
   it("lists the signed-in user's ready assets", async () => {

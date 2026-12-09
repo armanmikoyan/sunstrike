@@ -1,6 +1,6 @@
 "use client";
 
-import { Paperclip, X } from "@phosphor-icons/react/ssr";
+import { PaperclipIcon as Paperclip, XIcon as X } from "@phosphor-icons/react/ssr";
 import { COMPOSER_COPY } from "./constants";
 import type { ComposerProps } from "./types";
 

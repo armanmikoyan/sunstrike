@@ -159,6 +159,32 @@ export async function getGeneration(userId: string, generationId: string): Promi
   return toView(generation);
 }
 
+/** The generation behind one of the user's output assets; missing or another user's is not found. */
+export async function getGenerationForAsset(userId: string, assetId: string): Promise<GenerationView> {
+  const generation = await repository.findByOutputAssetForUser(userId, assetId);
+
+  if (!generation) throw notFound(GENERATION_ERRORS.notFound);
+
+  return toView(generation);
+}
+
+/** Remove a finished generation and its output asset; an active one is refused. */
+export async function deleteGeneration(userId: string, generationId: string): Promise<void> {
+  const generation = await repository.findForUser(userId, generationId);
+
+  if (!generation) throw notFound(GENERATION_ERRORS.notFound);
+
+  if (generation.status === "queued" || generation.status === "running") {
+    throw conflict(GENERATION_ERRORS.notFinished);
+  }
+
+  const removed = await repository.deleteFinishedForUser(userId, generationId);
+
+  if (!removed) throw notFound(GENERATION_ERRORS.notFound);
+
+  if (removed.outputAssetId) await media.deleteOwnedAsset(userId, removed.outputAssetId);
+}
+
 function announce(generation: Generation, status: TerminalStatus): void {
   publish<GenerationFinished>(GENERATION_EVENTS.finished, {
     generationId: generation.id,

@@ -45,6 +45,7 @@ export function resolveMediaItem(seed: SiteMediaSeed, assets: Record<string, Sit
 
   return {
     id: seed.id,
+    assetId: main.id,
     title: seed.title,
     prompt: seed.prompt,
     kind: seed.kind,

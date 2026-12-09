@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus } from "@phosphor-icons/react/ssr";
+import { MinusIcon as Minus, PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import { RollingNumber } from "@/motion/rolling-number";
 import { amountLabel } from "@/components/pricing/utils";
 import { useHaptics } from "@/hooks/use-haptics";

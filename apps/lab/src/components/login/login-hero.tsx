@@ -1,4 +1,4 @@
-import { FilmSlate as Clapperboard, ArrowsOut as Maximize } from "@phosphor-icons/react/ssr";
+import { FilmSlateIcon as Clapperboard, ArrowsOutIcon as Maximize } from "@phosphor-icons/react/ssr";
 import { LogoLockup } from "@/components/brand";
 import { MediaPoster } from "@/components/media-poster";
 import { VideoPlayer } from "@/components/video-player";
@@ -16,7 +16,7 @@ export function LoginHero({ hero = null, thumbnails = [] }: LoginHeroProps) {
           ) : null}
         </>
       ) : null}
-      <div className="absolute inset-0 bg-linear-to-t from-[#08090b] via-[#08090b]/20 to-[#08090b]/70" />
+      <div className="absolute inset-0 bg-linear-to-t from-background via-background/20 to-background/70" />
 
       <div className="relative flex min-h-screen flex-col justify-between p-8 xl:p-10">
         <LogoLockup className="w-96" />

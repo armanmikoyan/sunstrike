@@ -1,7 +1,12 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Stack as Layers3, Paperclip, Plus, UploadSimple as Upload } from "@phosphor-icons/react/ssr";
+import {
+  StackIcon as Layers3,
+  PaperclipIcon as Paperclip,
+  PlusIcon as Plus,
+  UploadSimpleIcon as Upload,
+} from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import {
   DropdownMenu,

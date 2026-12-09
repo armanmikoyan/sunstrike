@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Provider, useSetAtom } from "jotai";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/ui/tooltip";
 import { testMediaItems, testModels } from "@/test/fixtures";
 import type { MediaItem } from "@/components/media-card/types";
@@ -14,10 +14,26 @@ import type { EngineAssetView, EngineGeneration, EngineGenerationView, Generatio
 
 const submitGenerationMock = vi.hoisted(() => vi.fn());
 const getActiveGenerationsMock = vi.hoisted(() => vi.fn());
-const getGeneratedMediaMock = vi.hoisted(() => vi.fn());
+const getGenerationsMock = vi.hoisted(() => vi.fn());
 const getGenerationMock = vi.hoisted(() => vi.fn());
 const uploadAssetFileMock = vi.hoisted(() => vi.fn());
+const loadMediaPageMock = vi.hoisted(() => vi.fn());
 const authMock = vi.hoisted(() => ({ signedIn: true }));
+
+const OriginalObserver = globalThis.IntersectionObserver;
+
+class InViewObserver {
+  constructor(callback: IntersectionObserverCallback) {
+    callback([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+  }
+
+  observe() {}
+  disconnect() {}
+  unobserve() {}
+  takeRecords() {
+    return [];
+  }
+}
 
 vi.mock("@/components/auth/hooks", () => ({
   useSessionUser: () => ({
@@ -30,10 +46,13 @@ vi.mock("@/components/auth/hooks", () => ({
 vi.mock("./actions", () => ({
   submitGeneration: submitGenerationMock,
   getActiveGenerations: getActiveGenerationsMock,
-  getGeneratedMedia: getGeneratedMediaMock,
+  getGenerations: getGenerationsMock,
   getGeneration: getGenerationMock,
+  deleteGeneration: vi.fn(),
+  revalidateUserMedia: vi.fn(),
 }));
 vi.mock("@/components/assets/upload", () => ({ uploadAssetFile: uploadAssetFileMock }));
+vi.mock("@/lib/media/actions", () => ({ loadMediaPage: loadMediaPageMock }));
 
 const GENERATE: Record<GenerationMode, RegExp> = {
   video: /^Generate video/,
@@ -155,11 +174,16 @@ describe("studio generation submit", () => {
     window.sessionStorage.clear();
     submitGenerationMock.mockReset();
     getActiveGenerationsMock.mockReset();
-    getGeneratedMediaMock.mockReset();
+    getGenerationsMock.mockReset();
     getGenerationMock.mockReset();
     uploadAssetFileMock.mockReset();
+    loadMediaPageMock.mockReset();
     getActiveGenerationsMock.mockResolvedValue({ ok: false, status: 404, message: "not found" });
     getGenerationMock.mockResolvedValue({ ok: false, status: 404, message: "not found" });
+  });
+
+  afterEach(() => {
+    globalThis.IntersectionObserver = OriginalObserver;
   });
 
   it("submits the prompt and shows the accepted state", async () => {
@@ -495,6 +519,32 @@ describe("studio generation submit", () => {
 
     expect(screen.getByRole("button", { name: "Image Frame 02" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Image Frame 04" })).not.toBeInTheDocument();
+  });
+
+  it("loads more picker assets when the grid reaches the end", async () => {
+    const older = testMediaItems.slice(10);
+    loadMediaPageMock.mockResolvedValue({ ok: true, items: older, favoriteIds: [], nextCursor: null });
+    globalThis.IntersectionObserver = InViewObserver as never;
+
+    render(
+      <Provider>
+        <TooltipProvider>
+          <Studio
+            initialMode="video"
+            models={testModels}
+            assets={testMediaItems.slice(0, 6)}
+            initialAssetsCursor="cursor-1"
+          />
+        </TooltipProvider>
+      </Provider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Create Video" }));
+    await userEvent.click(screen.getByRole("button", { name: "Motion Control" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add reference: Motion video" }));
+
+    expect(await screen.findByRole("button", { name: "Motion Clip 11" })).toBeInTheDocument();
+    expect(loadMediaPageMock).toHaveBeenCalledWith({ cursor: "cursor-1" });
   });
 
   it("picks a system preset from the Viral tab", async () => {

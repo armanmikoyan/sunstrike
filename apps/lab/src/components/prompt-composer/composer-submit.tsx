@@ -1,4 +1,4 @@
-import { ArrowUp } from "@phosphor-icons/react/ssr";
+import { ArrowUpIcon as ArrowUp } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { COMPOSER_COPY } from "./constants";
 

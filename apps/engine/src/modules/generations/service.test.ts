@@ -7,6 +7,8 @@ const repositoryMock = vi.hoisted(() => ({
   insert: vi.fn(),
   findByIdempotencyKey: vi.fn(),
   findForUser: vi.fn(),
+  findByOutputAssetForUser: vi.fn(),
+  deleteFinishedForUser: vi.fn(),
   listForUser: vi.fn(),
   listActiveForUser: vi.fn(),
   countForUser: vi.fn(),
@@ -19,6 +21,7 @@ const repositoryMock = vi.hoisted(() => ({
 const billingMock = vi.hoisted(() => ({ reserve: vi.fn(), capture: vi.fn(), release: vi.fn() }));
 const catalogMock = vi.hoisted(() => ({ getModel: vi.fn(), validateGenerationInputs: vi.fn() }));
 const mediaMock = vi.hoisted(() => ({
+  deleteOwnedAsset: vi.fn(),
   getAsset: vi.fn(),
   getOwnedAssets: vi.fn(),
   getSharedAssets: vi.fn(),
@@ -134,6 +137,57 @@ describe("generation service", () => {
     });
   });
 
+  describe("deleteGeneration", () => {
+    const finished: Generation = {
+      ...pending,
+      status: "succeeded",
+      outputAssetId: OUTPUT,
+      completedAt: "2026-11-26T09:01:00.000Z",
+    };
+
+    it("removes a finished generation and its output asset", async () => {
+      repositoryMock.findForUser.mockResolvedValue(finished);
+      repositoryMock.deleteFinishedForUser.mockResolvedValue(finished);
+
+      await expect(service.deleteGeneration(USER, finished.id)).resolves.toBeUndefined();
+
+      expect(repositoryMock.deleteFinishedForUser).toHaveBeenCalledWith(USER, finished.id);
+      expect(mediaMock.deleteOwnedAsset).toHaveBeenCalledWith(USER, OUTPUT);
+    });
+
+    it("does not look for an output when a failed generation has none", async () => {
+      const failed: Generation = { ...finished, status: "failed", outputAssetId: null };
+      repositoryMock.findForUser.mockResolvedValue(failed);
+      repositoryMock.deleteFinishedForUser.mockResolvedValue(failed);
+
+      await service.deleteGeneration(USER, failed.id);
+
+      expect(mediaMock.deleteOwnedAsset).not.toHaveBeenCalled();
+    });
+
+    it("refuses a generation that is still active", async () => {
+      repositoryMock.findForUser.mockResolvedValue(pending);
+
+      await expect(service.deleteGeneration(USER, pending.id)).rejects.toMatchObject({ status: 409 });
+      expect(repositoryMock.deleteFinishedForUser).not.toHaveBeenCalled();
+    });
+
+    it("reports an unknown generation", async () => {
+      repositoryMock.findForUser.mockResolvedValue(null);
+
+      await expect(service.deleteGeneration(USER, pending.id)).rejects.toMatchObject({ status: 404 });
+      expect(repositoryMock.deleteFinishedForUser).not.toHaveBeenCalled();
+    });
+
+    it("reports a generation that finished before the delete", async () => {
+      repositoryMock.findForUser.mockResolvedValue(finished);
+      repositoryMock.deleteFinishedForUser.mockResolvedValue(null);
+
+      await expect(service.deleteGeneration(USER, finished.id)).rejects.toMatchObject({ status: 404 });
+      expect(mediaMock.deleteOwnedAsset).not.toHaveBeenCalled();
+    });
+  });
+
   describe("createGeneration", () => {
     it("quotes with the input kinds, records the job, holds the price and makes it due", async () => {
       const view = await service.createGeneration(USER, KEY, request);
@@ -204,6 +258,25 @@ describe("generation service", () => {
     repositoryMock.findForUser.mockResolvedValue(null);
 
     await expect(service.getGeneration(USER, pending.id)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("finds the generation that produced an asset", async () => {
+    repositoryMock.findByOutputAssetForUser.mockResolvedValue(pending);
+    mediaMock.getOwnedAssets.mockResolvedValue([
+      { id: ASSET, kind: "image", url: "https://cdn.test/asset" },
+      { id: OUTPUT, kind: "video", url: "https://cdn.test/output" },
+    ]);
+
+    const view = await service.getGenerationForAsset(USER, OUTPUT);
+
+    expect(repositoryMock.findByOutputAssetForUser).toHaveBeenCalledWith(USER, OUTPUT);
+    expect(view.inputs).toEqual([{ assetId: ASSET, role: "subject", url: "https://cdn.test/asset", kind: "image" }]);
+  });
+
+  it("reports a missing asset generation as not found", async () => {
+    repositoryMock.findByOutputAssetForUser.mockResolvedValue(null);
+
+    await expect(service.getGenerationForAsset(USER, OUTPUT)).rejects.toMatchObject({ status: 404 });
   });
 
   describe("processNextJob", () => {

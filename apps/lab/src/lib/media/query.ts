@@ -1,6 +1,9 @@
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import type { MediaKind, MediaOrigin } from "@/components/media-card/types";
 
+/** The engine's default page size, mirrored so cursors line up across callers. */
+export const MEDIA_PAGE_SIZE = 20;
+
 export type MediaListQuery = {
   kind?: MediaKind;
   origin?: MediaOrigin;

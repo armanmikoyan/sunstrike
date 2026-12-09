@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Plus } from "@phosphor-icons/react/ssr";
+import { PlusIcon as Plus } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { CTA_BEVEL, SIDEBAR_COPY } from "./constants";
 import { RailTooltip } from "./rail-tooltip";
@@ -21,7 +21,7 @@ export function SidebarNewGeneration({ expanded, showToggle, onNavigate }: Sideb
         )}
         style={{ boxShadow: CTA_BEVEL }}
       >
-        <Plus className="size-4 shrink-0" strokeWidth={2.4} />
+        <Plus weight="bold" className="size-4 shrink-0" />
         <span
           className={cn(
             "truncate transition-opacity duration-200 motion-reduce:transition-none",

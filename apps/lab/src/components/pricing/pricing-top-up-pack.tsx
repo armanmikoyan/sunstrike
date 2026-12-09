@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight, CheckIcon as Check } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { useHaptics } from "@/hooks/use-haptics";
 import { PRICING_COPY } from "./constants";

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { cn } from "cn";
+import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
+import { useMediaViewer } from "@/components/media-viewer";
 import { MediaCardMedia } from "./media-card-media";
 import { MediaCardOverlay } from "./media-card-overlay";
 import type { MediaCardProps } from "./types";
@@ -12,9 +13,14 @@ export function MediaCard({
   aspect,
   fill = false,
   priority = false,
-  showMeta = true,
+  skeleton = true,
+  favorite,
+  onFavoriteChange,
 }: MediaCardProps) {
-  const [loaded, setLoaded] = useState(item.kind === "audio");
+  const remembered = useMediaLoaded(item.id);
+  const markLoaded = useMarkMediaLoaded();
+  const { openMedia } = useMediaViewer();
+  const loaded = item.kind === "audio" || remembered;
 
   return (
     <article className={cn("group relative overflow-hidden rounded-xl bg-card", className)}>
@@ -22,8 +28,20 @@ export function MediaCard({
         className={cn("relative w-full overflow-hidden", fill ? "h-full" : "aspect-3/4")}
         style={!fill && aspect ? { aspectRatio: aspect } : undefined}
       >
-        <MediaCardMedia item={item} priority={priority} loaded={loaded} onLoad={() => setLoaded(true)} />
-        <MediaCardOverlay item={item} showMeta={showMeta} loaded={loaded} />
+        <MediaCardMedia
+          item={item}
+          priority={priority}
+          skeleton={skeleton}
+          loaded={loaded}
+          onLoad={() => markLoaded(item.id)}
+        />
+        <button
+          type="button"
+          aria-label={`View ${item.title}`}
+          onClick={() => openMedia(item, { favorite })}
+          className="absolute inset-0 z-[1] cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-inset focus-visible:outline-none"
+        />
+        <MediaCardOverlay item={item} loaded={loaded} favorite={favorite} onFavoriteChange={onFavoriteChange} />
       </div>
     </article>
   );

@@ -1,14 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineSend } from "@/lib/engine/data";
 import { GENERATIONS_PAGE_SIZE } from "./constants";
-import { mediaPath } from "@/lib/media/query";
 import type {
-  EngineAssetPage,
+  DeleteGenerationResult,
+  EngineGenerationPage,
   EngineGenerationView,
   GenerationResponse,
-  GetGeneratedMediaResult,
   GetGenerationResult,
   GetGenerationsResult,
   SubmitGenerationInput,
@@ -16,6 +16,15 @@ import type {
 } from "./types";
 
 const IDEMPOTENCY_HEADER = "Idempotency-Key";
+
+/** Re-render the media lists so a finished generation shows up on the next visit. */
+export async function revalidateUserMedia(): Promise<void> {
+  revalidatePath("/assets");
+  revalidatePath("/favorites");
+  revalidatePath("/create/video");
+  revalidatePath("/create/image");
+  revalidatePath("/create/audio");
+}
 
 /** Create a generation from the studio; the idempotency key makes a retried press safe. */
 export async function submitGeneration(input: SubmitGenerationInput): Promise<SubmitGenerationResult> {
@@ -34,6 +43,19 @@ export async function submitGeneration(input: SubmitGenerationInput): Promise<Su
   if (!result.ok) return { ok: false, status: result.status, message: result.message };
 
   return { ok: true, generation: result.data.generation };
+}
+
+/** Remove one finished generation and its output asset, then refresh the media lists. */
+export async function deleteGeneration(id: string): Promise<DeleteGenerationResult> {
+  const result = await engineSend<undefined>(`${ENGINE_PATHS.generations}/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+
+  if (!result.ok) return { ok: false, status: result.status, message: result.message };
+
+  await revalidateUserMedia();
+
+  return { ok: true };
 }
 
 export async function getGeneration(id: string): Promise<GetGenerationResult> {
@@ -58,21 +80,19 @@ export async function getActiveGenerations(): Promise<GetGenerationsResult> {
   return { ok: true, generations: result.data.generations, nextCursor: null, total: result.data.generations.length };
 }
 
-/** One page of generated video or image media, newest first. */
-export async function getGeneratedMedia(
-  mode: "video" | "image",
-  cursor: string | null,
-): Promise<GetGeneratedMediaResult> {
-  const result = await engineSend<EngineAssetPage>(
-    mediaPath({ origin: "generated", kind: mode, limit: GENERATIONS_PAGE_SIZE, cursor }),
-    {},
-  );
+/** One page of the mode's generation history, newest first. */
+export async function getGenerations(mode: "video" | "image", cursor: string | null): Promise<GetGenerationsResult> {
+  const params = new URLSearchParams({ status: "succeeded", mode, limit: String(GENERATIONS_PAGE_SIZE) });
+  if (cursor) params.set("cursor", cursor);
+
+  const result = await engineSend<EngineGenerationPage>(`${ENGINE_PATHS.generations}?${params.toString()}`, {});
 
   if (!result.ok) return { ok: false, status: result.status, message: result.message };
 
   return {
     ok: true,
-    assets: result.data.assets,
+    generations: result.data.generations,
     nextCursor: result.data.nextCursor,
+    total: result.data.total,
   };
 }

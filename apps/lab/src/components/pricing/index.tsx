@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import { SectionHeader } from "@/components/section-header";
 import { PageShell } from "@/ui/page-shell";
 import { Button } from "@/ui/button";

@@ -40,6 +40,7 @@ export const GENERATION_EVENTS = { finished: "generation.finished" } as const;
 
 export const GENERATION_ERRORS = {
   notFound: "Generation not found.",
+  notFinished: "A generation can be removed once it has finished.",
   missingKey: "Send an Idempotency-Key header so a retried request is never charged twice.",
   invalidKey: `Idempotency-Key must be 1 to ${LIMITS.idempotencyKeyLength} characters.`,
   missingBody: "Send kind, modelId and settings.",

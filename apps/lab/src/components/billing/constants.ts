@@ -1,8 +1,8 @@
 import {
-  DownloadSimple as ArrowDownToLine,
-  Coins,
-  FilmStrip as Film,
-  Image as ImageIcon,
+  DownloadSimpleIcon as ArrowDownToLine,
+  CoinsIcon as Coins,
+  FilmStripIcon as Film,
+  ImageIcon,
 } from "@phosphor-icons/react/ssr";
 import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import type { EngineTransactionType, TransactionDisplay, UsageTransactionKind } from "./types";

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Link } from "@/components/link";
-import { Sidebar as PanelLeft } from "@phosphor-icons/react/ssr";
+import { SidebarIcon as PanelLeft } from "@phosphor-icons/react/ssr";
 import { BrandMark } from "@/components/brand";
 import { cn } from "cn";
 import { NAV_COPY } from "./constants";
@@ -25,6 +25,10 @@ export function TopNav({
   const menus = useMemo(() => hydrateMegaMenus(serialized), [serialized]);
   const menu = useMegaMenu(menus[0]?.key);
   const activeMenu = menus.find((item) => item.key === menu.openMenu) ?? null;
+
+  useEffect(() => {
+    if (activeMenu) window.dispatchEvent(new Event("nav-menu-open"));
+  }, [activeMenu]);
 
   return (
     <>
@@ -58,12 +62,8 @@ export function TopNav({
 
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 lg:flex-none">
             <NavSearch />
-            {sessionSlot ?? (
-              <>
-                <NavBalance balance={balance} />
-                <NavNotifications notifications={notifications} />
-              </>
-            )}
+            {sessionSlot ?? <NavBalance balance={balance} />}
+            <NavNotifications notifications={notifications} />
           </div>
         </div>
 

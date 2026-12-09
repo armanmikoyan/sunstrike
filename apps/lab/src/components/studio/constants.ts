@@ -18,7 +18,7 @@ export const PRICE_UNIT_SUFFIX: Record<PriceUnit, string> = {
 };
 
 export const SKELETON_BAR = "block rounded-full bg-white/6";
-export const SKELETON_SURFACE = "rounded-lg border border-white/7 bg-white/1.5";
+export const SKELETON_SURFACE = "rounded-lg border border-white/8 bg-surface";
 export const DURATION_SPOKEN_UNIT = "seconds";
 export const ZERO_WIDTH_SPACE = "\u200b";
 
@@ -351,7 +351,7 @@ export const STUDIO_COPY = {
     noFavoriteMatches: "No favorites match this search",
     noFavoriteMatchesBody: "Try another search, or like more work in Explore.",
     showAll: "Show all assets",
-    referenceOrder: "Type @ in the prompt to reference an attached asset.",
+    referenceOrder: "Type @ to reference an attached asset.",
     referenceAssets: "@assets",
     noReferences: "No attached assets yet.",
     noMatchingReferences: "No matching references.",
@@ -398,6 +398,8 @@ export const STUDIO_COPY = {
     output: {
       session: "This session",
       prompt: "Prompt",
+      attached: "Attached",
+      assets: "Assets",
       settings: "Settings",
       noPrompt: "No prompt",
       emptyTitle: "Nothing rendered yet",
@@ -409,6 +411,8 @@ export const STUDIO_COPY = {
       openAsset: "Open asset",
       reuse: "Reuse settings",
       remove: "Remove generation",
+      confirmRemove: "Confirm remove",
+      cancel: "Cancel",
       retry: "Try again",
       audioFeature: "Create Audio",
       model: "Model",

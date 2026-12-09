@@ -160,10 +160,18 @@ sees a key.
   with a URL that expires in five minutes. Another user's asset is a 404,
   never a 403. Shared assets reach other modules through
   `media.getSharedAssets`; signing is local, so a batch costs no round trips.
-- **List and favorite through the library.** `GET /api/v1/media` returns the
-  owner's ready assets, newest first, with optional `kind`, `origin` and
-  `favorite` filters plus `limit`/`cursor` paging. A favorite is a boolean on
-  the asset: `PUT /api/v1/media/{id}/favorite`
+- **List the library.** `GET /api/v1/media` returns the owner's ready assets,
+  newest first, with optional `kind`, `origin` and `favorite` filters plus
+  `limit`/`cursor` paging. The `favorite` boolean on an asset remains for the
+  owner's own library, but the app's hearts no longer use it.
+- **Favorites are per-user.** `GET /api/v1/favorites` pages the assets a user
+  has liked, `GET /api/v1/favorites/ids` returns every liked id for painting
+  hearts, and `PUT`/`DELETE /api/v1/favorites/{id}` toggles one. The gate is
+  `media.getVisibleAsset`: a like needs a ready asset that is either shared
+  (no owner) or owned by the caller, so a user can like system media plus
+  their own uploads and generations but never someone else's. Rows live in
+  `favorite_assets(user_id, asset_id)`, so two users liking the same system
+  asset are independent.
 - **Shared files get permanent URLs.** When `R2_STATIC_PUBLIC_URL` is set,
   `publicObjectUrl` gives each `static` object its public URL instead of a
   signature (`urlExpiresAt: null`). A URL that never changes lets the lab's

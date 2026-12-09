@@ -1,7 +1,11 @@
+import type { MediaItem } from "@/components/media-card/types";
+
 export type FavoriteButtonProps = {
   assetId: string;
+  /** The card behind the heart, kept so Favorites can show a fresh like right away. */
+  item?: MediaItem;
   favorite: boolean;
   className?: string;
-  /** Notified on the optimistic change and again if the server rejects it. */
-  onChange?: (favorite: boolean) => void;
+  /** Applied immediately for the optimistic state and reverted if the server rejects it. */
+  onChange: (favorite: boolean) => void;
 };

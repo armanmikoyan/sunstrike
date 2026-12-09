@@ -13,7 +13,7 @@ describe("home media tile", () => {
     fireEvent.load(container.querySelector("img")!);
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/create/video");
-    expect(screen.getByText("Video")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Video" })).toBeInTheDocument();
     expect(screen.getByText(/^\$\d\.\d{2}$/)).toBeInTheDocument();
   });
 
@@ -23,7 +23,7 @@ describe("home media tile", () => {
     fireEvent.load(container.querySelector("img")!);
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/create/image");
-    expect(screen.getByText("Image")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
     expect(screen.queryByText(/^\$\d\.\d{2}$/)).not.toBeInTheDocument();
   });
 
@@ -32,7 +32,7 @@ describe("home media tile", () => {
 
     fireEvent.error(container.querySelector("img")!);
 
-    expect(screen.getByText("Image")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
   });
 
   it("keeps every tile in a section on one forced ratio", () => {

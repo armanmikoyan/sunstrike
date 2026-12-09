@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "@phosphor-icons/react/ssr";
+import { BellIcon as Bell } from "@phosphor-icons/react/ssr";
 import { PaneHeader } from "@/components/pane-header";
 import { NOTIFICATION_TYPE_LABELS } from "@/components/nav/constants";
 import { useNotifications } from "@/components/nav/hooks";

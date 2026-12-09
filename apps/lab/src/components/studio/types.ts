@@ -180,6 +180,8 @@ export type StudioProps = {
   presets?: MediaItem[];
   assets?: MediaItem[];
   favorites?: MediaItem[];
+  initialAssetsCursor?: string | null;
+  initialFavoritesCursor?: string | null;
   balance?: number;
   initialGenerations?: StudioRender[];
   initialGenerationsCursor?: string | null;
@@ -268,7 +270,7 @@ export type EngineGenerationView = EngineGeneration & {
   prompt: string | null;
   modelId: string;
   settings: GenerationSettingInput;
-  inputs: { assetId: string; role: string; url: string | null }[];
+  inputs: { assetId: string; role: string; url: string | null; kind: MediaKind | null }[];
   output: EngineAssetView | null;
 };
 
@@ -284,20 +286,13 @@ export type GetGenerationsResult =
   | { ok: true; generations: EngineGenerationView[]; nextCursor: string | null; total: number }
   | { ok: false; status: number; message: string };
 
+export type DeleteGenerationResult = { ok: true } | { ok: false; status: number; message: string };
+
 export type EngineGenerationPage = {
   generations: EngineGenerationView[];
   nextCursor: string | null;
   total: number;
 };
-
-export type EngineAssetPage = {
-  assets: EngineAssetView[];
-  nextCursor: string | null;
-};
-
-export type GetGeneratedMediaResult =
-  | { ok: true; assets: EngineAssetView[]; nextCursor: string | null }
-  | { ok: false; status: number; message: string };
 
 export type SubmitGenerationInput = {
   idempotencyKey: string;

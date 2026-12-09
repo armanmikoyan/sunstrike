@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "cn";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { CaretRight as ChevronRightIcon } from "@phosphor-icons/react/ssr";
+import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react/ssr";
 
 const TAP_SLOP = 10;
 

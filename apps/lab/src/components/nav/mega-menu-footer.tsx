@@ -1,5 +1,5 @@
 import { Link } from "@/components/link";
-import { ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/ssr";
 import { MEGA_MENU_COPY } from "./constants";
 import type { MegaMenuFooterProps } from "./types";
 

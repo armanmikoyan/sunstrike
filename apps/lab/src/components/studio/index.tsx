@@ -13,6 +13,8 @@ export function Studio({
   presets,
   assets,
   favorites,
+  initialAssetsCursor,
+  initialFavoritesCursor,
   balance,
   initialGenerations,
   initialGenerationsCursor,
@@ -40,6 +42,8 @@ export function Studio({
         presets={presets}
         assets={assets}
         favorites={favorites}
+        initialAssetsCursor={initialAssetsCursor}
+        initialFavoritesCursor={initialFavoritesCursor}
         balance={balance}
         initialGenerations={initialGenerations}
         initialGenerationsCursor={initialGenerationsCursor}

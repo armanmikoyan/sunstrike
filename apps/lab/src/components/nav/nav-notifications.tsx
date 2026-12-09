@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from "@/components/link";
-import { Bell, Check } from "@phosphor-icons/react/ssr";
+import { BellIcon as Bell, CheckIcon as Check } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { NOTIFICATION_TYPE_LABELS, NOTIFICATIONS_COPY } from "@/components/nav/constants";
 import { useNotifications } from "@/components/nav/hooks";

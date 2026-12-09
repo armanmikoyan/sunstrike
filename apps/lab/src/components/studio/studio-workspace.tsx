@@ -14,6 +14,8 @@ export function StudioWorkspace({
   presets,
   assets,
   favorites,
+  initialAssetsCursor,
+  initialFavoritesCursor,
   balance,
   initialGenerations,
   initialGenerationsCursor,
@@ -29,6 +31,8 @@ export function StudioWorkspace({
     balance,
     initialGenerations,
     initialGenerationsCursor,
+    initialAssetsCursor,
+    initialFavoritesCursor,
   );
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "@phosphor-icons/react/ssr";
+import { CheckIcon as Check } from "@phosphor-icons/react/ssr";
 import { Button } from "@/ui/button";
 import { SETTINGS_COPY } from "./constants";
 

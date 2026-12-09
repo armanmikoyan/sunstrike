@@ -5,10 +5,12 @@ const repositoryMock = vi.hoisted(() => ({
   insert: vi.fn(),
   findById: vi.fn(),
   listForOwner: vi.fn(),
+  findOwnedReady: vi.fn(),
   findSharedReady: vi.fn(),
   markCompleted: vi.fn(),
   findAbandoned: vi.fn(),
   deletePending: vi.fn(),
+  deleteOwned: vi.fn(),
   setFavorite: vi.fn(),
 }));
 
@@ -23,6 +25,7 @@ const storageMock = vi.hoisted(() => ({
 
 vi.mock("./repository", () => repositoryMock);
 vi.mock("@/infra/storage", () => storageMock);
+vi.mock("@/infra/logger", () => ({ logger: { warn: vi.fn() } }));
 
 import * as service from "./service";
 
@@ -53,6 +56,7 @@ const ready: MediaAsset = { ...pending, completedAt: "2026-11-26T09:05:00.000Z" 
 describe("media service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    storageMock.deleteObject.mockReset();
     storageMock.presignPutObject.mockResolvedValue("https://storage.test/upload?sig=u");
     storageMock.presignGetObject.mockImplementation(async ({ key }) => `https://storage.test/${key}?sig=d`);
     repositoryMock.insert.mockImplementation(async (asset, completed = false) => ({
@@ -231,6 +235,36 @@ describe("media service", () => {
     });
   });
 
+  describe("deleteOwnedAsset", () => {
+    it("removes the owner's asset row and then its object", async () => {
+      repositoryMock.findById.mockResolvedValue(ready);
+
+      await service.deleteOwnedAsset(OWNER, ASSET_ID);
+
+      expect(repositoryMock.deleteOwned).toHaveBeenCalledWith(ASSET_ID, OWNER);
+      expect(storageMock.deleteObject).toHaveBeenCalledWith({ bucket: "media", key: pending.storageKey });
+    });
+
+    it("ignores an unknown asset or another user's asset", async () => {
+      repositoryMock.findById.mockResolvedValue({ ...ready, ownerUserId: OTHER });
+
+      await service.deleteOwnedAsset(OWNER, ASSET_ID);
+      await service.deleteOwnedAsset(OWNER, "not-a-uuid");
+
+      expect(repositoryMock.deleteOwned).not.toHaveBeenCalled();
+      expect(storageMock.deleteObject).not.toHaveBeenCalled();
+    });
+
+    it("keeps the removal when the stored object cannot be deleted", async () => {
+      repositoryMock.findById.mockResolvedValue(ready);
+      storageMock.deleteObject.mockRejectedValue(new Error("storage down"));
+
+      await expect(service.deleteOwnedAsset(OWNER, ASSET_ID)).resolves.toBeUndefined();
+
+      expect(repositoryMock.deleteOwned).toHaveBeenCalledWith(ASSET_ID, OWNER);
+    });
+  });
+
   describe("getAsset", () => {
     it("signs a short-lived URL for the owner", async () => {
       repositoryMock.findById.mockResolvedValue(ready);
@@ -239,6 +273,27 @@ describe("media service", () => {
 
       expect(asset.url).toBe(`https://storage.test/${pending.storageKey}?sig=d`);
       expect(Date.parse(asset.urlExpiresAt ?? "") - Date.now()).toBeLessThanOrEqual(300_000);
+    });
+
+    it("signs the reference inputs embedded in the asset's generation", async () => {
+      const inputId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+      const input: MediaAsset = { ...ready, id: inputId, kind: "video", contentType: "video/mp4" };
+
+      repositoryMock.findById.mockResolvedValue({
+        ...ready,
+        generation: {
+          id: "gggggggg-gggg-4ggg-8ggg-gggggggggggg",
+          prompt: "Use @Video 1",
+          modelId: "model",
+          inputs: [{ assetId: inputId, role: "reference_video", kind: "video" }],
+        },
+      });
+      repositoryMock.findOwnedReady.mockResolvedValue([input]);
+
+      const asset = await service.getAsset(OWNER, ASSET_ID);
+
+      expect(repositoryMock.findOwnedReady).toHaveBeenCalledWith(OWNER, [inputId]);
+      expect(asset.generation?.inputs[0]?.url).toBe(`https://storage.test/${input.storageKey}?sig=d`);
     });
 
     it("returns 404 for another user's asset without signing", async () => {

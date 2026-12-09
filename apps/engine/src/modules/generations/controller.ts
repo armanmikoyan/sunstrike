@@ -36,6 +36,26 @@ export async function listGenerations(request: Request, response: Response) {
   response.status(200).json(page);
 }
 
+export async function deleteGeneration(request: Request<{ id: string }>, response: Response) {
+  const auth = request.auth;
+
+  if (!auth) throw unauthorized();
+
+  await service.deleteGeneration(auth.userId, request.params.id);
+
+  response.status(204).end();
+}
+
+export async function getGenerationForAsset(request: Request<{ assetId: string }>, response: Response) {
+  const auth = request.auth;
+
+  if (!auth) throw unauthorized();
+
+  const generation = await service.getGenerationForAsset(auth.userId, request.params.assetId);
+
+  response.status(200).json({ generation });
+}
+
 export async function getGeneration(request: Request<{ id: string }>, response: Response) {
   const auth = request.auth;
 

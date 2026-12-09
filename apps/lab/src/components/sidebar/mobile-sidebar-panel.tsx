@@ -1,6 +1,6 @@
 "use client";
 
-import { SidebarSimple as PanelLeftClose } from "@phosphor-icons/react/ssr";
+import { SidebarSimpleIcon as PanelLeftClose } from "@phosphor-icons/react/ssr";
 import { SIDEBAR_COPY } from "./constants";
 import { SidebarBody } from "./sidebar-body";
 import type { MobileSidebarPanelProps } from "./types";

@@ -9,7 +9,6 @@ import {
   formatDuration,
   formatDurationRange,
   formatRate,
-  assetToRender,
   generationToRender,
   mergeRenders,
   modelsForMode,
@@ -192,7 +191,7 @@ const generation = (overrides: Partial<EngineGenerationView> = {}): EngineGenera
     audio: false,
     task: "text_to_video",
   },
-  inputs: [{ assetId: "asset-in", role: "reference_image", url: "https://cdn.test/input" }],
+  inputs: [{ assetId: "asset-in", role: "reference_image", url: "https://cdn.test/input", kind: "image" }],
   priceMicros: 510_000,
   currency: "USD",
   outputAssetId: "asset-out",
@@ -229,24 +228,8 @@ describe("generation history", () => {
       status: "succeeded",
       price: 0.51,
       failureCode: null,
-      output: { src: `/api/media/asset-out`, model: "Chronolab Motion 2" },
+      output: { src: "https://cdn.test/out.mp4", model: "Chronolab Motion 2" },
       inputs: [{ assetId: "asset-in", role: "reference_image" }],
-    });
-  });
-
-  it("maps a generated media asset without a prompt or model snapshot", () => {
-    const output = generation().output;
-    if (!output) throw new Error("fixture output missing");
-
-    expect(assetToRender(output)).toMatchObject({
-      id: output.id,
-      generationId: null,
-      prompt: "",
-      modelId: "",
-      modelName: "Generated",
-      status: "succeeded",
-      settings: { mode: "video", aspectRatio: "16:9", durationSeconds: 5 },
-      output: { src: `/api/media/${output.id}` },
     });
   });
 

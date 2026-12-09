@@ -1,0 +1,261 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { testMediaItems } from "@/test/fixtures";
+
+const removeAssetMock = vi.hoisted(() => vi.fn());
+const getAssetGenerationMock = vi.hoisted(() => vi.fn());
+
+vi.mock("./actions", () => ({ removeAsset: removeAssetMock, getAssetGeneration: getAssetGenerationMock }));
+
+import { MediaViewerProvider, useMediaViewer } from ".";
+import type { MediaItem } from "@/components/media-card/types";
+
+const owned: MediaItem = {
+  ...testMediaItems.find((item) => item.kind === "image")!,
+  assetId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  origin: "generated",
+};
+
+function Trigger({ item }: { item: MediaItem }) {
+  const { openMedia } = useMediaViewer();
+
+  return (
+    <button type="button" onClick={() => openMedia(item, { favorite: true })}>
+      Open viewer
+    </button>
+  );
+}
+
+describe("media viewer", () => {
+  beforeEach(() => {
+    removeAssetMock.mockReset();
+    removeAssetMock.mockResolvedValue({ ok: true });
+    getAssetGenerationMock.mockReset();
+    getAssetGenerationMock.mockResolvedValue(null);
+  });
+
+  it("opens a full-screen dialog with the asset, details and actions", async () => {
+    render(
+      <MediaViewerProvider>
+        <Trigger item={owned} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: owned.title })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute(
+      "href",
+      `/create/${owned.kind}?${new URLSearchParams({ prompt: owned.prompt }).toString()}`,
+    );
+    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", owned.src);
+    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
+    expect(screen.getByText(owned.model)).toBeInTheDocument();
+  });
+
+  it("removes an owned asset after confirmation", async () => {
+    render(
+      <MediaViewerProvider>
+        <Trigger item={owned} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
+
+    expect(removeAssetMock).toHaveBeenCalledWith(owned.assetId);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("closes the viewer from the close control", async () => {
+    render(
+      <MediaViewerProvider>
+        <Trigger item={owned} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Close viewer" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("can cancel a removal", async () => {
+    render(
+      <MediaViewerProvider>
+        <Trigger item={owned} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.getByRole("link", { name: "Recreate" })).toBeInTheDocument();
+    expect(removeAssetMock).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed removal and keeps the viewer open", async () => {
+    removeAssetMock.mockResolvedValue({ ok: false, message: "Asset not found." });
+
+    render(
+      <MediaViewerProvider>
+        <Trigger item={owned} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
+
+    expect(await screen.findByText("Asset not found.")).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("shows uploaded, free and promptless assets without a prompt query", async () => {
+    const uploaded: MediaItem = {
+      ...owned,
+      prompt: "",
+      cost: 0,
+      duration: undefined,
+      origin: "uploaded",
+      title: "",
+    };
+
+    render(
+      <MediaViewerProvider>
+        <Trigger item={uploaded} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    expect(screen.getByRole("heading", { name: "Untitled frame" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Recreate" })).toHaveAttribute("href", `/create/${uploaded.kind}`);
+    expect(screen.getByText("Free")).toBeInTheDocument();
+    expect(screen.getByText("No prompt was saved for this frame.")).toBeInTheDocument();
+  });
+
+  it("shows the generation prompt and referenced assets", async () => {
+    getAssetGenerationMock.mockResolvedValue({
+      id: "gggggggg-gggg-4ggg-8ggg-gggggggggggg",
+      prompt: "Use @Image 1 as the subject",
+      modelId: "mdl_generated",
+      modelName: "Generated Model",
+      inputs: [
+        {
+          assetId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          role: "reference_image",
+          url: "https://cdn.test/reference.png",
+          kind: "image",
+        },
+      ],
+    });
+
+    render(
+      <MediaViewerProvider>
+        <Trigger item={owned} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    expect(await screen.findByText("Generated Model")).toBeInTheDocument();
+    expect(screen.getAllByText("@Image 1")).toHaveLength(1);
+
+    fireEvent.mouseEnter(screen.getByText("@Image 1"));
+
+    expect(screen.getByTestId("prompt-reference-preview")).toBeInTheDocument();
+  });
+
+  it("renders an embedded generation immediately without fetching", async () => {
+    const generation = {
+      id: "gggggggg-gggg-4ggg-8ggg-gggggggggggg",
+      prompt: "Use @Image 1 as the subject",
+      modelId: "mdl_embedded",
+      modelName: "Seedance 1",
+      inputs: [
+        {
+          assetId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          role: "reference_image",
+          kind: "image" as const,
+        },
+      ],
+    };
+
+    render(
+      <MediaViewerProvider>
+        <Trigger item={{ ...owned, generation, prompt: "" }} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    expect(screen.getByText("Seedance 1")).toBeInTheDocument();
+    expect(screen.queryByText("mdl_embedded")).not.toBeInTheDocument();
+    expect(screen.getByText("@Image 1")).toBeInTheDocument();
+    expect(screen.getByTestId("reference-thumb")).toBeInTheDocument();
+    expect(getAssetGenerationMock).not.toHaveBeenCalled();
+  });
+
+  it("plays an attached video in place on hover", async () => {
+    const generation = {
+      id: "gggggggg-gggg-4ggg-8ggg-gggggggggggg",
+      prompt: "Use @Video 1 as the motion",
+      modelId: "mdl_video",
+      inputs: [
+        {
+          assetId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          role: "reference_video",
+          kind: "video" as const,
+        },
+      ],
+    };
+
+    render(
+      <MediaViewerProvider>
+        <Trigger item={{ ...owned, generation, prompt: "" }} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    const thumb = screen.getByTestId("reference-thumb");
+
+    expect(screen.queryByTestId("reference-hover-video")).toBeNull();
+
+    fireEvent.mouseEnter(thumb);
+    expect(screen.getByTestId("reference-hover-video")).toHaveAttribute("autoplay");
+
+    fireEvent.mouseLeave(thumb);
+    expect(screen.queryByTestId("reference-hover-video")).toBeNull();
+  });
+
+  it("hides MIME type prompts", async () => {
+    render(
+      <MediaViewerProvider>
+        <Trigger item={{ ...owned, prompt: "video/mp4" }} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    await waitFor(() => expect(getAssetGenerationMock).toHaveBeenCalled());
+    expect(await screen.findByText("No prompt was saved for this frame.")).toBeInTheDocument();
+  });
+
+  it("does not offer removal for system assets", async () => {
+    render(
+      <MediaViewerProvider>
+        <Trigger item={testMediaItems[1]!} />
+      </MediaViewerProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Open viewer" }));
+
+    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+  });
+});

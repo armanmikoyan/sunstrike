@@ -1,4 +1,4 @@
-import { CloudArrowUp as UploadCloud } from "@phosphor-icons/react/ssr";
+import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/ssr";
 import { ASSETS_COPY } from "./constants";
 
 export function AssetsDropZone() {

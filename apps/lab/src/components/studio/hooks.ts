@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import { useRouter } from "next/navigation";
 import { useStore, type WritableAtom } from "jotai";
 import { useLoginHref, useSessionUser } from "@/components/auth/hooks";
+import { appendUniqueMedia } from "@/components/media-card/utils";
 import type { MediaItem } from "@/components/media-card/types";
+import { loadFavoritePage } from "@/components/favorites/actions";
+import { loadMediaPage } from "@/lib/media/actions";
 import type {
   GenerationInputRef,
   GenerationMode,
@@ -13,7 +16,6 @@ import type {
   Quote,
   QuoteRequest,
   QuoteResponse,
-  StudioPreviewTab,
   StudioRender,
   StudioSubmission,
   StudioTake,
@@ -30,13 +32,20 @@ import {
   STUDIO_TASKS,
   TASK_FIELDS,
 } from "./constants";
-import { getActiveGenerations, getGeneratedMedia, getGeneration, submitGeneration } from "./actions";
+import {
+  deleteGeneration,
+  getActiveGenerations,
+  getGenerations,
+  getGeneration,
+  revalidateUserMedia,
+  submitGeneration,
+} from "./actions";
 import {
   aspectRatiosFor,
-  assetToRender,
   attachmentAsset,
   durationsFor,
   formatDuration,
+  generationToRender,
   inputSlotsForTask,
   mergeRenders,
   microsToUSD,
@@ -54,6 +63,7 @@ import {
   consentAtom,
   durationAtom,
   inputsAtom,
+  previewTabAtom,
   promptAtom,
   resolutionAtom,
   selectedModelAtom,
@@ -199,11 +209,13 @@ export function useStudio(
   selectedModel: ModelOption,
   takes: StudioTake[] = [],
   presets: MediaItem[] = [],
-  assets: MediaItem[] = [],
-  favorites: MediaItem[] = [],
+  initialAssets: MediaItem[] = [],
+  initialFavorites: MediaItem[] = [],
   credits = 0,
   initialGenerations: StudioRender[] = [],
   initialGenerationsCursor: string | null = null,
+  initialAssetsCursor: string | null = null,
+  initialFavoritesCursor: string | null = null,
 ) {
   const router = useRouter();
   const loginHref = useLoginHref();
@@ -226,15 +238,26 @@ export function useStudio(
   });
   const idempotencyKey = useRef<string | null>(null);
   const [activeId, setActiveId] = useState("");
-  const [previewTab, setPreviewTab] = useState<StudioPreviewTab>("guide");
+  const [previewTab, setPreviewTab] = useSharedState(previewTabAtom);
   const [renders, setRenders] = useState<StudioRender[]>(initialGenerations);
   const [activeRenderId, setActiveRenderId] = useState("");
   const [historyCursor, setHistoryCursor] = useState(initialGenerationsCursor);
   const [loadingHistory, setLoadingHistory] = useState(false);
-  const [loadedAssetIds, setLoadedAssetIds] = useState<ReadonlySet<string>>(() => new Set());
   const initialGenerationsRef = useRef(initialGenerations);
+  const rendersRef = useRef(renders);
+  const settledGenerationIds = useRef(new Set<string>());
   const historyCursorRef = useRef(initialGenerationsCursor);
   const loadingHistoryRef = useRef(false);
+  const [assets, setAssets] = useState(initialAssets);
+  const [favorites, setFavorites] = useState(initialFavorites);
+  const [assetsCursor, setAssetsCursor] = useState(initialAssetsCursor);
+  const [favoritesCursor, setFavoritesCursor] = useState(initialFavoritesCursor);
+  const [loadingAssets, setLoadingAssets] = useState(false);
+  const [loadingFavorites, setLoadingFavorites] = useState(false);
+  const assetsCursorRef = useRef(initialAssetsCursor);
+  const favoritesCursorRef = useRef(initialFavoritesCursor);
+  const loadingAssetsRef = useRef(false);
+  const loadingFavoritesRef = useRef(false);
   const storageKey = `${RENDERS_STORAGE_PREFIX}:${initialMode}`;
   const skipPersist = useRef(true);
 
@@ -299,7 +322,7 @@ export function useStudio(
 
       if (model && !supportsModelTask(selectedModel, next)) setModel(model.id);
     },
-    [activeModels, selectedModel, setConsent, setInputs, setModel, setTaskValue],
+    [activeModels, selectedModel, setConsent, setInputs, setModel, setPreviewTab, setTaskValue],
   );
 
   const taskTabs = useMemo(
@@ -393,32 +416,40 @@ export function useStudio(
     setValidation({ prompt: false, consent: false, inputs: [], version: 0 });
   }, []);
 
-  const selectTake = useCallback((id: string) => {
-    setActiveId(id);
-    setActiveRenderId("");
-    setPreviewTab("generations");
-  }, []);
+  const selectTake = useCallback(
+    (id: string) => {
+      setActiveId(id);
+      setActiveRenderId("");
+      setPreviewTab("generations");
+    },
+    [setPreviewTab],
+  );
 
-  const selectRender = useCallback((id: string) => {
-    setActiveRenderId(id);
-    setActiveId("");
-    setPreviewTab("generations");
-  }, []);
+  const selectRender = useCallback(
+    (id: string) => {
+      setActiveRenderId(id);
+      setActiveId("");
+      setPreviewTab("generations");
+    },
+    [setPreviewTab],
+  );
 
-  const removeRender = useCallback((id: string) => {
+  useEffect(() => {
+    rendersRef.current = renders;
+  }, [renders]);
+
+  const removeRender = useCallback(async (id: string) => {
+    const target = rendersRef.current.find((item) => item.id === id);
+    const finished = target?.status === "succeeded" || target?.status === "failed";
+
+    if (target?.generationId && finished) {
+      const result = await deleteGeneration(target.generationId);
+
+      if (!result.ok) return;
+    }
+
     setRenders((current) => current.filter((item) => item.id !== id));
     setActiveRenderId((current) => (current === id ? "" : current));
-  }, []);
-
-  const markAssetLoaded = useCallback((id: string) => {
-    setLoadedAssetIds((current) => {
-      if (current.has(id)) return current;
-
-      const next = new Set(current);
-      next.add(id);
-
-      return next;
-    });
   }, []);
 
   const loadMoreGenerations = useCallback(async () => {
@@ -430,7 +461,7 @@ export function useStudio(
     setLoadingHistory(true);
 
     try {
-      const result = await getGeneratedMedia(initialMode, cursor);
+      const result = await getGenerations(initialMode, cursor);
 
       if (!result.ok) {
         historyCursorRef.current = null;
@@ -438,7 +469,10 @@ export function useStudio(
         return;
       }
 
-      const page = result.assets.map(assetToRender);
+      const modelNames = new Map(activeModels.map((model) => [model.id, model.displayName]));
+      const page = result.generations.map((generation) =>
+        generationToRender(generation, modelNames.get(generation.modelId) ?? "Generated"),
+      );
 
       setRenders((current) => mergeRenders(current, page));
       historyCursorRef.current = result.nextCursor;
@@ -450,7 +484,65 @@ export function useStudio(
       loadingHistoryRef.current = false;
       setLoadingHistory(false);
     }
-  }, [initialMode]);
+  }, [activeModels, initialMode]);
+
+  const loadMoreAssets = useCallback(async () => {
+    const cursor = assetsCursorRef.current;
+
+    if (!cursor || loadingAssetsRef.current) return;
+
+    loadingAssetsRef.current = true;
+    setLoadingAssets(true);
+
+    try {
+      const result = await loadMediaPage({ cursor });
+
+      if (!result.ok) {
+        assetsCursorRef.current = null;
+        setAssetsCursor(null);
+        return;
+      }
+
+      setAssets((current) => appendUniqueMedia(current, result.items));
+      assetsCursorRef.current = result.nextCursor;
+      setAssetsCursor(result.nextCursor);
+    } catch {
+      assetsCursorRef.current = null;
+      setAssetsCursor(null);
+    } finally {
+      loadingAssetsRef.current = false;
+      setLoadingAssets(false);
+    }
+  }, []);
+
+  const loadMoreFavorites = useCallback(async () => {
+    const cursor = favoritesCursorRef.current;
+
+    if (!cursor || loadingFavoritesRef.current) return;
+
+    loadingFavoritesRef.current = true;
+    setLoadingFavorites(true);
+
+    try {
+      const result = await loadFavoritePage(cursor);
+
+      if (!result.ok) {
+        favoritesCursorRef.current = null;
+        setFavoritesCursor(null);
+        return;
+      }
+
+      setFavorites((current) => appendUniqueMedia(current, result.items));
+      favoritesCursorRef.current = result.nextCursor;
+      setFavoritesCursor(result.nextCursor);
+    } catch {
+      favoritesCursorRef.current = null;
+      setFavoritesCursor(null);
+    } finally {
+      loadingFavoritesRef.current = false;
+      setLoadingFavorites(false);
+    }
+  }, []);
 
   const reuseRender = useCallback(
     (render: StudioRender) => {
@@ -467,7 +559,7 @@ export function useStudio(
       setActiveRenderId("");
       setPreviewTab("guide");
     },
-    [setAudio, setAspect, setDuration, setInputs, setModel, setPrompt, setResolution, setTaskValue],
+    [setAudio, setAspect, setDuration, setInputs, setModel, setPreviewTab, setPrompt, setResolution, setTaskValue],
   );
 
   const selectedRender = renders.find((item) => item.id === activeRenderId) ?? null;
@@ -634,6 +726,7 @@ export function useStudio(
     setPrompt,
     setInputs,
     signedInUser,
+    setPreviewTab,
   ]);
 
   useEffect(() => {
@@ -646,6 +739,9 @@ export function useStudio(
     let cancelled = false;
     let inFlight = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const pendingIds = new Set(
+      pending.map((item) => item.generationId).filter((id): id is string => typeof id === "string"),
+    );
 
     function schedule(delay: number) {
       if (!cancelled) timer = setTimeout(() => void poll(), delay);
@@ -676,6 +772,15 @@ export function useStudio(
           if (generations.length === 0) return;
 
           const byId = new Map(generations.map((generation) => [generation.id, generation]));
+          const completed = generations.filter(
+            (generation) =>
+              pendingIds.has(generation.id) &&
+              generation.status === "succeeded" &&
+              generation.output !== null &&
+              !settledGenerationIds.current.has(generation.id),
+          );
+
+          for (const generation of completed) settledGenerationIds.current.add(generation.id);
 
           setRenders((current) => {
             let changed = false;
@@ -707,6 +812,8 @@ export function useStudio(
 
             return changed ? next : current;
           });
+
+          if (!cancelled && completed.length > 0) void revalidateUserMedia();
         }
 
         apply(result.generations);
@@ -766,8 +873,12 @@ export function useStudio(
     inputs,
     assets,
     favorites,
-    loadedAssetIds,
-    markAssetLoaded,
+    hasMoreAssets: Boolean(assetsCursor),
+    loadingAssets,
+    loadMoreAssets,
+    hasMoreFavorites: Boolean(favoritesCursor),
+    loadingFavorites,
+    loadMoreFavorites,
     addInput,
     removeInput,
     consent,

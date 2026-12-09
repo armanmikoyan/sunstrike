@@ -5,6 +5,7 @@ export type ExploreGalleryState = ReturnType<typeof useExploreGallery>;
 
 export type ExploreGalleryProps = {
   gallery: ExploreGalleryState;
+  favoriteIds?: string[];
 };
 
 export type ExploreToolbarProps = {
@@ -17,4 +18,5 @@ export type ExploreToolbarProps = {
 
 export type ExploreGalleryItemsProps = {
   items?: MediaItem[];
+  favoriteIds?: string[];
 };

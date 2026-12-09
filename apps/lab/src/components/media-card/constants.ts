@@ -1,8 +1,6 @@
 import type { MediaCategory, MediaFilter } from "./types";
 
 export const MEDIA_CARD_COPY = {
-  remix: "Remix",
-  details: "Details",
   upload: "upload",
   uploadModel: "Upload",
   generation: "generation",

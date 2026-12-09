@@ -1,4 +1,5 @@
 import { formatUSDRate } from "@/components/pricing/utils";
+import { MEDIA_CARD_COPY } from "@/components/media-card/constants";
 import { assetSource } from "@/components/media-card/utils";
 import type { MediaItem, MediaKind } from "@/components/media-card/types";
 import type {
@@ -115,12 +116,13 @@ export function outputItem(asset: EngineAssetView, prompt: string, modelName: st
 
   return {
     id: asset.id,
-    title: prompt.trim() || "Take",
+    title: `${asset.kind.charAt(0).toUpperCase()}${asset.kind.slice(1)} ${MEDIA_CARD_COPY.generation}`,
     prompt,
     kind: asset.kind,
     category: "Cinematic",
-    src: assetSource(asset.id),
-    poster: asset.kind === "image" ? assetSource(asset.id) : undefined,
+    src: asset.url,
+    poster: asset.kind === "image" ? asset.url : undefined,
+    fallbackSrc: assetSource(asset.id),
     aspect,
     model: modelName,
     cost: 0,
@@ -145,33 +147,6 @@ export function generationToRender(generation: EngineGenerationView, modelName: 
     createdAt: generation.createdAt,
     output: generation.output ? outputItem(generation.output, generation.prompt ?? "", modelName) : null,
     failureCode: generation.failureCode,
-  };
-}
-
-/** A generated media asset as a gallery item; media has no prompt or model snapshot. */
-export function assetToRender(asset: EngineAssetView): StudioRender {
-  const mode = asset.kind === "image" ? "image" : "video";
-
-  return {
-    id: asset.id,
-    generationId: null,
-    prompt: "",
-    modelId: "",
-    modelName: "Generated",
-    settings: {
-      mode,
-      resolution: "",
-      aspectRatio: asset.aspectRatio ?? "",
-      durationSeconds: asset.durationMs === null ? null : asset.durationMs / 1000,
-      audio: false,
-      task: null,
-    },
-    inputs: [],
-    status: "succeeded",
-    price: 0,
-    createdAt: asset.createdAt,
-    output: outputItem(asset, "", "Generated"),
-    failureCode: null,
   };
 }
 

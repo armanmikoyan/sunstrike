@@ -1,6 +1,6 @@
 "use client";
 
-import { SignIn as LogIn, UserCircle as UserRound } from "@phosphor-icons/react/ssr";
+import { SignInIcon as LogIn, UserCircleIcon as UserRound } from "@phosphor-icons/react/ssr";
 import { cn } from "cn";
 import { AVATAR_FRAME_CLASS, AVATAR_PLACEHOLDER_CLASS } from "./constants";
 import type { AccountAvatarProps } from "./types";

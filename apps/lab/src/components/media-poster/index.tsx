@@ -4,14 +4,14 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { MediaSkeleton } from "@/components/media-skeleton";
+import { useMarkMediaLoaded, useMediaLoaded } from "@/components/media-cache";
 import { POSTER_FIRST_FRAME } from "./constants";
 import type { MediaPosterProps } from "./types";
 
 /**
- * Full-resolution PNG exports outrun the image optimizer's upstream fetch
- * budget, so the browser pulls those originals straight from storage. Account
- * media uses a stable app URL that redirects to a fresh signed storage URL;
- * the optimizer cannot carry the session cookie, so skip it there too.
+ * Full-resolution originals outrun the image optimizer's upstream fetch
+ * budget, so the browser pulls account media straight from storage. Signed
+ * URLs expire, so the stable `/api/media` URL is kept as a retry fallback.
  */
 function isDirectOriginal(src: string | undefined): boolean {
   return src !== undefined && (src.startsWith("/api/media/") || /\.png(?:[?#]|$)/i.test(src));
@@ -29,18 +29,32 @@ export function MediaPoster({
   skeleton = true,
 }: MediaPosterProps) {
   const key = item.poster ?? item.src ?? item.kind;
+  const remembered = useMediaLoaded(item.id);
+  const markMediaLoaded = useMarkMediaLoaded();
   const imageRef = useRef<HTMLImageElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const onLoadRef = useRef(onLoad);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [failedKey, setFailedKey] = useState<string | null>(null);
-  const loaded = loadedKey === key;
+  const [fallbackKey, setFallbackKey] = useState<string | null>(null);
+  const usingFallback = fallbackKey === key && item.fallbackSrc !== undefined;
+  const imageSrc = usingFallback ? item.fallbackSrc : item.poster;
+  const videoSrc = usingFallback ? item.fallbackSrc : item.src;
+  const loaded = remembered || loadedKey === key;
   const failed = failedKey === key;
-  const markLoaded = useCallback(() => setLoadedKey(key), [key]);
+  const markLoaded = useCallback(() => {
+    setLoadedKey(key);
+    markMediaLoaded(item.id);
+  }, [key, item.id, markMediaLoaded]);
   const markFailed = useCallback(() => {
+    if (item.fallbackSrc && fallbackKey !== key) {
+      setFallbackKey(key);
+      return;
+    }
+
     setFailedKey(key);
     onError?.();
-  }, [key, onError]);
+  }, [key, item.fallbackSrc, fallbackKey, onError]);
 
   useEffect(() => {
     onLoadRef.current = onLoad;
@@ -54,9 +68,9 @@ export function MediaPoster({
     const image = imageRef.current;
     const video = videoRef.current;
 
-    if (image?.complete && image.naturalWidth > 0) setLoadedKey(key);
-    if (video && video.readyState >= 2) setLoadedKey(key);
-  }, [key]);
+    if (image?.complete && image.naturalWidth > 0) markLoaded();
+    if (video && video.readyState >= 2) markLoaded();
+  }, [markLoaded]);
 
   if (item.poster) {
     return (
@@ -69,12 +83,12 @@ export function MediaPoster({
         >
           <Image
             ref={imageRef}
-            src={item.poster}
+            src={imageSrc!}
             alt={alt ?? (item.kind === "video" ? "" : item.title)}
             fill
             priority={priority}
             sizes={sizes}
-            unoptimized={isDirectOriginal(item.poster)}
+            unoptimized={item.fallbackSrc !== undefined || isDirectOriginal(imageSrc)}
             onLoad={markLoaded}
             onError={markFailed}
             className={cn("object-cover", className)}
@@ -96,9 +110,10 @@ export function MediaPoster({
           )}
         >
           <video
+            key={videoSrc}
             ref={videoRef}
             aria-hidden
-            src={`${item.src}${POSTER_FIRST_FRAME}`}
+            src={`${videoSrc}${POSTER_FIRST_FRAME}`}
             muted
             playsInline
             preload="metadata"

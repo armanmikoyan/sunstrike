@@ -5,4 +5,5 @@ export type PresenceListProps<T extends { id: string }> = {
   children: (item: T) => ReactNode;
   itemClassName?: string;
   itemStyle?: (item: T) => CSSProperties;
+  onExitComplete?: () => void;
 };

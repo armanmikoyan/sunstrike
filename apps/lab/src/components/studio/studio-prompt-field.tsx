@@ -288,7 +288,7 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
-              "relative z-10 min-h-36 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-foreground placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0 dark:aria-invalid:border-transparent",
+              "relative z-10 min-h-36 resize-none rounded-none border-0 bg-transparent dark:bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-foreground placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0 dark:aria-invalid:border-transparent",
               hasReferences ? "pb-10" : "pb-2.5",
             )}
           />
@@ -296,7 +296,7 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
             <button
               type="button"
               onClick={openMentions}
-              className="absolute bottom-2 left-3 z-30 inline-flex h-7 items-center rounded-full border border-white/10 px-2.5 font-mono text-[0.6875rem] text-muted-foreground transition-colors hover:border-white/20 hover:text-foreground"
+              className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full border border-white/10 px-2.5 font-mono text-[0.6875rem] text-muted-foreground transition-colors hover:border-white/20 hover:text-foreground"
             >
               {STUDIO_COPY.controls.referenceAssets}
             </button>
@@ -375,7 +375,7 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
             document.body,
           )
         : null}
-      <StudioReferencePreview hovered={hovered} />
+      <StudioReferencePreview hovered={hovered} layerClassName="z-20" />
     </div>
   );
 }

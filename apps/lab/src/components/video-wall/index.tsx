@@ -60,7 +60,7 @@ export function VideoWall({ columns = [] }: VideoWallProps) {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(19,21,23,0.45)_0%,rgba(19,21,23,0)_14%,rgba(19,21,23,0)_74%,rgba(19,21,23,0.55)_92%,#131517_100%)]" />
+      <div className="pointer-events-none absolute inset-0 video-wall-fade" />
     </div>
   );
 }

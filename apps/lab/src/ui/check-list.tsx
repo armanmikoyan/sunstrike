@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "cn";
-import { Check } from "@phosphor-icons/react/ssr";
+import { CheckIcon as Check } from "@phosphor-icons/react/ssr";
 
 type CheckListProps = Omit<ComponentProps<"div">, "children"> & { items: readonly string[] };
 

@@ -1,4 +1,4 @@
-import { ArrowRight, CreditCard } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon as ArrowRight, CreditCardIcon as CreditCard } from "@phosphor-icons/react/ssr";
 import { IconBox } from "@/ui/icon-box";
 import { BILLING_COPY } from "./constants";
 
@@ -17,7 +17,7 @@ export function BillingPaymentCard() {
         </div>
         <span className="text-xs text-muted-foreground">{BILLING_COPY.payment.network}</span>
       </div>
-      <div className="mt-4 rounded-lg border border-white/6 bg-black/15 p-3">
+      <div className="mt-4 rounded-lg border border-white/6 bg-surface-inset p-3">
         <div className="flex items-center gap-2">
           <span className="flex size-7 items-center justify-center rounded bg-white text-xs font-semibold text-[#1a1f71]">
             {BILLING_COPY.payment.badge}

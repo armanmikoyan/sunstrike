@@ -1,6 +1,10 @@
 "use client";
 
-import { Warning as TriangleAlert } from "@phosphor-icons/react/ssr";
+import {
+  ClockCounterClockwiseIcon as ClockCounterClockwise,
+  QuestionMarkIcon as QuestionMark,
+  WarningIcon as TriangleAlert,
+} from "@phosphor-icons/react/ssr";
 import { SegmentedTabs } from "@/ui/segmented-tabs";
 import { cn } from "cn";
 import { STUDIO_COPY } from "./constants";
@@ -28,21 +32,22 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
   const hasGenerations = renders.length > 0;
 
   return (
-    <section className="relative flex min-h-0 flex-1 flex-col">
-      <div className="flex h-10 shrink-0 items-center border-b border-border px-3 sm:px-4">
-        <SegmentedTabs
-          value={visibleTab}
-          onValueChange={setPreviewTab}
-          ariaLabel={STUDIO_COPY.preview.title}
-          options={(["guide", "generations"] as StudioPreviewTab[]).map((id) => ({
-            value: id,
-            label: TAB_LABELS[id],
-          }))}
-        />
-      </div>
+    <section className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4 sm:px-6 sm:pb-6">
+        <div className="pt-2 sm:pt-3">
+          <SegmentedTabs
+            value={visibleTab}
+            onValueChange={setPreviewTab}
+            ariaLabel={STUDIO_COPY.preview.title}
+            options={(["guide", "generations"] as StudioPreviewTab[]).map((id) => ({
+              value: id,
+              label: TAB_LABELS[id],
+              icon: id === "guide" ? QuestionMark : ClockCounterClockwise,
+            }))}
+          />
+        </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        <div>
+        <div className="pt-2 sm:pt-3">
           {visibleTab === "guide" ? (
             <>
               <StudioPreviewEmpty mode={studio.mode} task={studio.task} taskLabel={studio.taskLabel} />
@@ -50,14 +55,14 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
             </>
           ) : (
             <>
-              <div className={cn("flex flex-col gap-4", activeRender && "xl:relative xl:block xl:pr-[19rem]")}>
-                <div className="min-w-0">
+              <div className={cn("flex min-w-0 flex-col gap-4", activeRender && "xl:relative xl:block xl:pr-[19rem]")}>
+                <div className={cn("min-w-0", activeRender && "xl:h-[34rem]")}>
                   {loading ? (
                     <StudioGenerating studio={studio} />
                   ) : outputItem ? (
                     <StudioPreviewStage studio={studio} />
                   ) : renderFailed ? (
-                    <div className="relative mx-auto flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-secondary px-6 text-center">
+                    <div className="relative mx-auto flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-surface px-6 text-center xl:aspect-auto xl:h-full">
                       <div>
                         <span className="mx-auto grid size-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-muted-foreground">
                           <TriangleAlert weight="bold" className="size-4" />
@@ -79,8 +84,8 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
                 </div>
 
                 {activeRender ? (
-                  <div className="w-full shrink-0 xl:absolute xl:inset-y-0 xl:right-0 xl:w-72">
-                    <div className="h-full overflow-y-auto">
+                  <div className="w-full min-w-0 shrink-0 xl:absolute xl:inset-y-0 xl:right-0 xl:w-72">
+                    <div className="h-full">
                       <StudioPreviewInfo studio={studio} />
                     </div>
                   </div>

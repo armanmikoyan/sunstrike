@@ -5,6 +5,10 @@ import { cleanup, render } from "@testing-library/react";
 import { Provider } from "jotai";
 import { TooltipProvider } from "@/ui/tooltip";
 import { resetSessionCache } from "@/components/auth/hooks";
+import { resetMediaCache } from "@/components/media-cache";
+import { resetFavoriteOverrides } from "@/components/favorites/optimistic";
+import { resetLikeBursts } from "@/components/favorites/like-burst";
+import { resetRemovedAssets } from "@/components/media-viewer/removed";
 import { testQuoteResponse as quoteResponse } from "@/test/fixtures";
 
 type WithChildrenProps = {
@@ -292,6 +296,7 @@ vi.mock("motion/react", async () => {
     AnimatePresence,
     LayoutGroup: ({ children }: WithChildrenProps) => ReactModule.createElement(ReactModule.Fragment, null, children),
     useReducedMotion: () => false,
+    useAnimationControls: () => ({ start: () => Promise.resolve() }),
   };
 });
 
@@ -302,6 +307,10 @@ vi.mock("motion/react", async () => {
 beforeEach(() => {
   resetNavigation();
   resetSessionCache();
+  resetMediaCache();
+  resetFavoriteOverrides();
+  resetRemovedAssets();
+  resetLikeBursts();
   fetchMock.mockReset();
   fetchMock.mockImplementation(defaultFetch);
 });

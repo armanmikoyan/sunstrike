@@ -28,7 +28,8 @@ describe("toMediaItem", () => {
       title: "Video upload",
       prompt: "video/mp4",
       kind: "video",
-      src: "/api/media/ast_1",
+      src: "https://media.test/ast_1.mp4",
+      fallbackSrc: "/api/media/ast_1",
       aspect: "1920 / 1080",
       model: "Upload",
       cost: 0,
@@ -36,10 +37,26 @@ describe("toMediaItem", () => {
     });
   });
 
-  it("uses a stable app URL for the asset and its image poster", () => {
+  it("uses the signed URL and keeps a stable retry URL", () => {
     expect(toMediaItem({ ...asset, kind: "image" })).toMatchObject({
-      src: "/api/media/ast_1",
-      poster: "/api/media/ast_1",
+      src: "https://media.test/ast_1.mp4",
+      poster: "https://media.test/ast_1.mp4",
+      fallbackSrc: "/api/media/ast_1",
+    });
+  });
+
+  it("maps an embedded generation immediately", () => {
+    const generation = {
+      id: "gen_1",
+      prompt: "Use @Image 1 as the subject",
+      modelId: "mdl_test",
+      inputs: [{ assetId: "ast_ref", role: "reference_image", kind: "image" as const }],
+    };
+
+    expect(toMediaItem({ ...asset, generation })).toMatchObject({
+      prompt: generation.prompt,
+      model: "mdl_test",
+      generation,
     });
   });
 

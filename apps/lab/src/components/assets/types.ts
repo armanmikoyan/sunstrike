@@ -20,13 +20,11 @@ export type AssetGroup = {
 export type AssetsGridProps = {
   groups: AssetGroup[];
   favoriteIds: ReadonlySet<string>;
-  loadedIds: ReadonlySet<string>;
-  onAssetLoaded: (id: string) => void;
+  onFavoriteChange: (assetId: string, favorite: boolean) => void;
 };
 
 export type AssetTileProps = {
   asset: MediaItem;
   favorite: boolean;
-  loaded: boolean;
-  onLoaded: () => void;
+  onFavoriteChange: (favorite: boolean) => void;
 };
