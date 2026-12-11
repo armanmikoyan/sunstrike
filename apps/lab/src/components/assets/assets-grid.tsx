@@ -1,30 +1,74 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
 import { PresenceList } from "@/motion/presence-list";
+import { aspectRatioNumber, balanceColumns } from "@/components/site/utils";
 import { AssetTile } from "./asset-tile";
 import type { AssetsGridProps } from "./types";
 
+const COLUMN_QUERIES = [
+  { query: "(min-width: 1280px)", count: 6 },
+  { query: "(min-width: 1024px)", count: 4 },
+  { query: "(min-width: 640px)", count: 3 },
+] as const;
+
+const NARROW_COLUMNS = 2;
+
+function readColumnCount() {
+  if (typeof window.matchMedia !== "function") return NARROW_COLUMNS;
+
+  return COLUMN_QUERIES.find((entry) => window.matchMedia(entry.query).matches)?.count ?? NARROW_COLUMNS;
+}
+
+function subscribeToColumnCount(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+
+  const queries = COLUMN_QUERIES.map((entry) => window.matchMedia(entry.query));
+
+  for (const query of queries) query.addEventListener("change", onChange);
+
+  return () => {
+    for (const query of queries) query.removeEventListener("change", onChange);
+  };
+}
+
+function useColumnCount() {
+  return useSyncExternalStore(subscribeToColumnCount, readColumnCount, () => NARROW_COLUMNS);
+}
+
 export function AssetsGrid({ groups, favoriteIds, onFavoriteChange }: AssetsGridProps) {
+  const columnCount = useColumnCount();
+
   return (
     <div className="mt-3 flex flex-col gap-7">
-      {groups.map((group) => (
-        <section key={group.key} aria-label={group.label}>
-          <h3 className="sticky top-12 z-20 -mx-1 flex items-baseline gap-2 bg-background/90 px-1 py-2 text-xs font-medium text-muted-foreground backdrop-blur">
-            {group.label}
-            <span className="text-[0.6875rem] tabular-nums text-muted-foreground/60">{group.items.length}</span>
-          </h3>
-          {/* Columns keep each tile at the ratio it was generated or uploaded at. */}
-          <div className="relative mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6">
-            <PresenceList items={group.items} itemClassName="mb-2.5 break-inside-avoid">
-              {(asset) => (
-                <AssetTile
-                  asset={asset}
-                  favorite={favoriteIds.has(asset.assetId ?? asset.id)}
-                  onFavoriteChange={(favorite) => onFavoriteChange(asset.assetId ?? asset.id, favorite)}
-                />
-              )}
-            </PresenceList>
-          </div>
-        </section>
-      ))}
+      {groups.map((group) => {
+        /* Deterministic columns keep earlier tiles in place when an older page appends. */
+        const columns = balanceColumns(group.items, columnCount, (asset) => aspectRatioNumber(asset.aspect));
+
+        return (
+          <section key={group.key} aria-label={group.label}>
+            <h3 className="sticky top-12 z-20 -mx-1 flex items-baseline gap-2 bg-background px-1 py-2 text-xs font-medium text-muted-foreground backdrop-blur">
+              {group.label}
+              <span className="text-[0.6875rem] tabular-nums text-muted-foreground/60">{group.items.length}</span>
+            </h3>
+            <div className="mt-2 flex items-start gap-2.5">
+              {columns.map((items, index) => (
+                <div key={index} className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  <PresenceList items={items}>
+                    {(asset) => (
+                      <AssetTile
+                        asset={asset}
+                        favorite={favoriteIds.has(asset.assetId ?? asset.id)}
+                        onFavoriteChange={(favorite) => onFavoriteChange(asset.assetId ?? asset.id, favorite)}
+                      />
+                    )}
+                  </PresenceList>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

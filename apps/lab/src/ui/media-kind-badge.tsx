@@ -29,7 +29,7 @@ export function MediaKindBadge({ kind, className }: MediaKindBadgeProps) {
       aria-label={KIND_LABEL[kind]}
       className={cn("pointer-events-none grid size-8 place-items-center", className)}
     >
-      <span className="grid size-7 place-items-center rounded-full bg-black/40 text-white/90 shadow-[0_1px_4px_rgba(0,0,0,0.35)] backdrop-blur-md">
+      <span className="grid size-7 place-items-center rounded-full bg-background/40 text-foreground/90 shadow-[0_1px_4px_rgba(0,0,0,0.35)] backdrop-blur-md">
         {icon}
       </span>
     </span>

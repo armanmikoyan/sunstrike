@@ -41,7 +41,7 @@ export function SegmentedTabs<T extends string>({
     <TabsList
       aria-label={ariaLabel}
       className={cn(
-        "group-data-horizontal/tabs:h-9 gap-0 rounded-lg border border-white/7 bg-surface p-0.5 lg:group-data-horizontal/tabs:h-8",
+        "group-data-horizontal/tabs:h-9 gap-0 rounded-lg bg-surface-inset p-0.5 lg:group-data-horizontal/tabs:h-8",
         fullWidth && "flex w-full",
         listClassName,
       )}
@@ -56,7 +56,7 @@ export function SegmentedTabs<T extends string>({
             // `aria-controls` would point at a node that never renders.
             aria-controls={undefined}
             className={cn(
-              "flex-none gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium text-muted-foreground group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-white/8 data-active:text-foreground lg:px-2.5 lg:text-[0.8125rem] dark:data-active:border-transparent dark:data-active:bg-white/8 dark:data-active:text-foreground",
+              "flex-none gap-1.5 rounded-md px-2.5 text-[0.8125rem] font-medium group-data-[variant=default]/tabs-list:data-active:shadow-none data-active:bg-surface-hover data-active:text-foreground lg:px-2.5 lg:text-[0.8125rem]",
               fullWidth && "flex-1",
             )}
           >

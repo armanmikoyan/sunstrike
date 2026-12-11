@@ -12,7 +12,7 @@ export function StudioDurationField({ studio }: StudioScopedProps) {
   return (
     <StudioField label={STUDIO_COPY.controls.duration} icon={<Clock weight="bold" className="size-3.5" />}>
       <StudioDurationMenu
-        className="mt-2 w-full border border-white/8 bg-surface font-normal hover:bg-surface-hover"
+        className="mt-2 w-full bg-surface-inset font-normal hover:bg-surface-hover"
         options={studio.durationOptions}
         value={studio.duration}
         onValueChange={studio.setDuration}

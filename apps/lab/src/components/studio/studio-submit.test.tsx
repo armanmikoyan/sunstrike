@@ -729,7 +729,7 @@ describe("studio generation submit", () => {
     expect(prompt).toHaveAttribute("aria-invalid", "true");
     expect(prompt.className).not.toContain("border-destructive");
     expect(prompt.closest(".field-shake")).not.toBeNull();
-    expect(screen.getByText("Required")).toHaveClass("border");
+    expect(screen.getByText("Required")).toHaveClass("text-destructive");
     expect(screen.getByRole("status")).toHaveTextContent("Required fields 0/1");
     expect(screen.getByRole("status")).toHaveClass("field-shake");
     expect(submitGenerationMock).not.toHaveBeenCalled();

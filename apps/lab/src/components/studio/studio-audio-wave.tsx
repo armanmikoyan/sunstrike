@@ -14,7 +14,7 @@ export function StudioAudioWave({ className }: { className?: string }) {
       {Array.from({ length: BAR_COUNT }, (_, index) => (
         <span
           key={index}
-          className="w-[3px] shrink-0 rounded-full bg-white/55"
+          className="w-[3px] shrink-0 rounded-full bg-foreground/55"
           style={{ height: `${barHeight(index)}%` }}
         />
       ))}

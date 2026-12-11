@@ -13,12 +13,8 @@ export function StudioFieldBadge({
   return (
     <span
       className={cn(
-        "rounded border px-1.5 py-0.5 text-[0.6875rem]",
-        missing
-          ? "border-white/12 text-destructive"
-          : required
-            ? "border-white/12 text-foreground/70"
-            : "border-white/7 text-muted-foreground",
+        "rounded-md px-1.5 py-0.5 text-[0.625rem] font-medium uppercase tracking-[0.12em]",
+        missing ? "bg-destructive/15 text-destructive" : "bg-surface-inset text-muted-foreground",
         className,
       )}
     >

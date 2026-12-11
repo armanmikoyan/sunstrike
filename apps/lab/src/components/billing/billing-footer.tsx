@@ -4,7 +4,7 @@ import { BILLING_COPY } from "./constants";
 
 export function BillingFooter() {
   return (
-    <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl border border-white/6 bg-surface px-4 py-3 sm:flex-row sm:items-center">
+    <div className="mt-4 flex flex-col justify-between gap-3 rounded-xl bg-surface px-4 py-3 sm:flex-row sm:items-center">
       <p className="text-xs text-muted-foreground">{BILLING_COPY.footer.note}</p>
       <div className="flex items-center gap-4 text-xs">
         <Link href="/help" className="text-muted-foreground transition-colors hover:text-foreground">

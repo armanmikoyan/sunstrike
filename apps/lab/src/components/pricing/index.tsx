@@ -14,10 +14,10 @@ import type { PricingModelsProps, TopUpPack } from "./types";
 export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPacks?: TopUpPack[] }) {
   return (
     <PageShell className="py-8 sm:py-10">
-      <section className="flex flex-col justify-between gap-8 border-b border-border pb-8 lg:flex-row lg:items-end">
+      <section className="flex flex-col justify-between gap-8 pb-8 lg:flex-row lg:items-end">
         <div className="max-w-192">
           <p className="text-xs text-muted-foreground">{PRICING_COPY.hero.eyebrow}</p>
-          <h1 className="mt-3 text-balance font-grotesk text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-brand sm:text-[2.375rem]">
+          <h1 className="mt-3 text-balance text-[2rem] font-medium leading-[1.02] tracking-[-0.045em] text-brand sm:text-[2.375rem]">
             {PRICING_COPY.hero.titleBefore}
             {PRICING_COPY.hero.titleAccent}
             {PRICING_COPY.hero.titleAfter}
@@ -49,7 +49,7 @@ export function Pricing({ topUpPacks, models }: PricingModelsProps & { topUpPack
         <PricingModelRates models={models} />
       </div>
 
-      <section className="mt-14 border-t border-border pt-10">
+      <section className="mt-14 pt-10">
         <SectionHeader title={PRICING_COPY.faq.title} description={PRICING_COPY.faq.description} />
         <PricingFaq />
       </section>

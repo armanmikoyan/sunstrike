@@ -42,14 +42,13 @@ export function StudioPreviewEmpty({
   const showIcon = mode === "audio";
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-white/9 bg-surface px-5 py-8 text-center sm:px-9 sm:py-10">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(255,255,255,0.05),transparent_60%)]" />
+    <div className="relative overflow-hidden rounded-lg bg-surface px-5 py-8 text-center sm:px-9 sm:py-10">
       {showIcon ? (
-        <div className="relative mx-auto grid size-12 place-items-center rounded-xl border border-white/12 bg-white/4 text-foreground/85">
+        <div className="relative mx-auto grid size-12 place-items-center rounded-lg bg-surface-hover text-foreground/90">
           <Icon weight="bold" className="size-5" strokeWidth={1.6} />
         </div>
       ) : null}
-      <p className={cn("relative text-base font-medium tracking-[-0.02em]", showIcon && "mt-3")}>{title}</p>
+      <p className={cn("relative text-base font-medium tracking-[-0.01em]", showIcon && "mt-3")}>{title}</p>
       <p className="relative mx-auto mt-1 max-w-md text-[0.8125rem] leading-relaxed text-muted-foreground">
         {guide.body}
       </p>
@@ -58,11 +57,8 @@ export function StudioPreviewEmpty({
           const clip = GUIDE_CLIPS[step.clip];
 
           return (
-            <div
-              key={step.title}
-              className="overflow-hidden rounded-lg border border-white/9 bg-white/[0.025] text-left"
-            >
-              <div className="relative aspect-[4/3] overflow-hidden border-b border-white/7 bg-black/40">
+            <div key={step.title} className="overflow-hidden rounded-lg bg-surface-inset text-left">
+              <div className="relative aspect-[4/3] overflow-hidden bg-background/30">
                 <video
                   src={clip.src}
                   poster={clip.poster}
@@ -77,10 +73,10 @@ export function StudioPreviewEmpty({
                 />
               </div>
               <div className="p-2.5">
-                <span className="grid size-4.5 place-items-center rounded-md border border-white/10 bg-white/5 font-mono text-[0.625rem] text-muted-foreground">
+                <span className="grid size-4.5 place-items-center rounded-md bg-surface-hover font-mono text-[0.625rem] text-muted-foreground">
                   {index + 1}
                 </span>
-                <p className="mt-2 text-xs font-medium leading-tight text-foreground/85">{step.title}</p>
+                <p className="mt-2 text-xs font-medium leading-tight text-foreground/90">{step.title}</p>
                 <p className="mt-1 text-[0.6875rem] leading-snug text-muted-foreground">{step.detail}</p>
               </div>
             </div>

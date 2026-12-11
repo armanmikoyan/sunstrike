@@ -4,7 +4,6 @@ export const ASSETS_COPY = {
   eyebrow: "Studio",
   title: "Assets",
   description: "Images, video and audio in your account. Every generation can use them as an input.",
-  upload: "Upload",
   dropTitle: "Drop files here or click to upload",
   dropHint: "Images, video or audio · up to 50 MB per file",
   sourceLabel: "Source",

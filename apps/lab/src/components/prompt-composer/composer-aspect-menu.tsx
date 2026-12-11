@@ -36,7 +36,7 @@ export function ComposerAspectMenu({ composer: { aspect, setAspect, aspectOption
           <DropdownMenuItem
             key={ratio.value}
             onSelect={() => setAspect(ratio.value)}
-            className={cn("gap-2", aspect === ratio.value && "bg-white/8 text-foreground")}
+            className={cn("gap-2", aspect === ratio.value && "bg-surface-hover text-foreground")}
           >
             <span className={cn("rounded-xs border border-current opacity-80", ratio.shape)} />
             <span>{ratio.value}</span>

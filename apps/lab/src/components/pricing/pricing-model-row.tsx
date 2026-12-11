@@ -15,7 +15,7 @@ export function PricingModelRow({ row: { kind, model } }: PricingModelRowProps) 
         <div className="flex flex-wrap items-center gap-2">
           <ModelMark vendor={model.vendor} size="sm" />
           <h3 className="text-[0.9375rem] font-medium tracking-[-0.015em]">{model.displayName}</h3>
-          <span className="rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="rounded-md bg-surface-inset px-1.5 py-0.5 font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
             {isVideo ? PRICING_COPY.rates.videoLabel : PRICING_COPY.rates.imageLabel}
           </span>
         </div>

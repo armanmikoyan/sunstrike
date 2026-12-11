@@ -11,7 +11,7 @@ export function ComposerModeSwitch({ mode, onSwitch }: ComposerModeSwitchProps) 
         options={MODE_OPTIONS}
         ariaLabel={COMPOSER_COPY.modeLabel}
         className="w-fit"
-        listClassName="bg-surface-glass"
+        listClassName="bg-transparent"
       />
     </div>
   );

@@ -123,16 +123,6 @@ describe("assets", () => {
     expect(screen.getByRole("img", { name: "Image" })).toBeInTheDocument();
   });
 
-  it("opens the file picker from the upload control", async () => {
-    const { container } = render(<Assets assets={assetItems} />);
-    const input = container.querySelector('input[type="file"]');
-    const click = vi.spyOn(input as HTMLInputElement, "click");
-
-    await userEvent.click(screen.getByRole("button", { name: "Upload" }));
-
-    expect(click).toHaveBeenCalledTimes(1);
-  });
-
   it("renders a matching loading skeleton", () => {
     const { container } = render(<AssetsSkeleton />);
     const wall = container.querySelector("[data-assets-skeleton]");
@@ -156,7 +146,7 @@ describe("assets", () => {
     expect(screen.getAllByRole("link").filter((link) => link.getAttribute("href")?.includes("prompt="))).toHaveLength(
       3,
     );
-    expect(screen.getByRole("button", { name: "Upload" })).toBeInTheDocument();
+    expect(screen.getByText("Drop files here or click to upload")).toBeInTheDocument();
   });
 
   it("offers a way back when a filter hides every asset", async () => {

@@ -114,7 +114,7 @@ export function ExploreResults({
           action={
             <Button
               variant="outline"
-              className="h-9 border-white/10 lg:h-8"
+              className="h-9 border-transparent lg:h-8"
               onClick={() => {
                 setKind("all");
                 setQuery("");

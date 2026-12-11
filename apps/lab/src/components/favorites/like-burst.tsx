@@ -21,7 +21,7 @@ const PARTICLES = Array.from({ length: PARTICLE_COUNT }, (_, index) => {
     x: Math.cos(angle) * distance,
     y: Math.sin(angle) * distance,
     delay: index * 0.008,
-    color: index % 2 === 0 ? "bg-red-500" : "bg-rose-400",
+    color: index % 2 === 0 ? "bg-heart" : "bg-heart/70",
   };
 });
 
@@ -95,7 +95,7 @@ export function LikeBurstLayer() {
           {PARTICLES.map((particle, index) => (
             <motion.span
               key={index}
-              className={`absolute size-2 rounded-full ${particle.color} shadow-[0_0_8px_rgba(239,68,68,0.95)]`}
+              className={`absolute size-2 rounded-full ${particle.color} shadow-[0_0_8px_var(--heart)]`}
               initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
               animate={{ opacity: 0, x: particle.x, y: particle.y, scale: 0.25 }}
               transition={{ duration: 0.7, ease: "easeOut", delay: particle.delay }}

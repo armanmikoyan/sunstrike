@@ -14,7 +14,7 @@ export function SidebarInlinePane({
   onSignOut,
 }: SidebarInlinePaneProps) {
   return (
-    <div className="absolute inset-x-0 bottom-full z-20 mb-1.5 flex flex-col gap-0.5 rounded-lg border border-white/8 bg-surface-raised p-1.5 shadow-[0_1.25rem_3rem_-0.75rem_rgba(0,0,0,0.85)]">
+    <div className="absolute inset-x-0 bottom-full z-20 mb-1.5 flex flex-col gap-0.5 rounded-lg border border-transparent bg-surface-inset p-1.5 shadow-[0_1.25rem_3rem_-0.75rem_rgba(0,0,0,0.85)]">
       <Link href="/settings/billing" onClick={onNavigate} className={ACCOUNT_PANE_ITEM_CLASS}>
         <Coins className="size-3.5" />
         {ACCOUNT_MENU_COPY.balance}

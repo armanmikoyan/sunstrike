@@ -30,7 +30,7 @@ function PreviewReference({ reference }: { reference: StudioReference }) {
     <div
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      className="relative aspect-square w-14 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-surface-raised"
+      className="relative aspect-square w-14 shrink-0 overflow-hidden rounded-lg bg-surface-raised"
     >
       <MediaPoster item={asset} alt={asset.title} sizes="56px" />
       {asset.kind === "video" && hovered ? <ReferenceHoverVideo asset={asset} /> : null}
@@ -40,7 +40,7 @@ function PreviewReference({ reference }: { reference: StudioReference }) {
             hovered ? "opacity-0" : "opacity-100"
           }`}
         >
-          <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm">
+          <span className="grid size-7 place-items-center rounded-full bg-background/40 text-foreground backdrop-blur-sm">
             <Play weight="fill" className="size-3.5 fill-current" />
           </span>
         </span>
@@ -56,7 +56,7 @@ function OptionRow({ icon, label, value }: { icon: React.ReactNode; label: strin
         {icon}
         {label}
       </span>
-      <span className="truncate text-foreground/80">{value}</span>
+      <span className="truncate text-foreground/90">{value}</span>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
   const canReuse = render.status !== "submitting" && render.status !== "queued" && render.status !== "running";
 
   return (
-    <div className="relative flex min-h-0 flex-col rounded-xl border border-white/9 bg-surface p-4 xl:h-full xl:overflow-hidden">
+    <div className="relative flex min-h-0 flex-col rounded-lg bg-surface p-4 xl:h-full xl:overflow-hidden">
       <div className="flex gap-2">
         {confirming ? (
           <>
@@ -111,7 +111,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
                 variant="subtle"
                 size="icon"
                 aria-label={STUDIO_COPY.preview.download}
-                className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+                className="border-transparent bg-surface-inset hover:bg-surface-hover"
               >
                 <a href={downloadSrc} download>
                   <Download weight="bold" className="size-4" />
@@ -123,7 +123,7 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
               size="icon"
               aria-label={STUDIO_COPY.preview.output.remove}
               onClick={() => setConfirming(true)}
-              className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+              className="border-transparent bg-surface-inset hover:bg-surface-hover"
             >
               <Trash weight="bold" className="size-4" />
             </Button>
@@ -133,10 +133,10 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
 
       <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
         <div className="shrink-0">
-          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">
+          <p className="mb-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             {STUDIO_COPY.preview.output.settings}
           </p>
-          <div className="space-y-2 rounded-xl border border-white/8 bg-surface-raised p-3.5">
+          <div className="space-y-2 rounded-lg bg-surface-inset p-3.5">
             <OptionRow
               icon={<Cpu weight="bold" className="size-3.5" />}
               label={STUDIO_COPY.preview.output.model}
@@ -171,17 +171,17 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
                 <Coins weight="bold" className="size-3.5" />
                 {STUDIO_COPY.preview.output.cost}
               </span>
-              <span className="font-mono text-foreground/80">{price}</span>
+              <span className="font-mono text-foreground/90">{price}</span>
             </div>
           </div>
         </div>
 
         {references.length > 0 ? (
           <div className="shrink-0">
-            <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">
+            <p className="mb-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               {STUDIO_COPY.preview.output.assets}
             </p>
-            <div className="rounded-xl border border-white/8 bg-surface-raised p-3">
+            <div className="rounded-lg bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {references.map((reference) => (
                   <PreviewReference key={`${reference.input.assetId}-${reference.index}`} reference={reference} />
@@ -192,19 +192,19 @@ export function StudioPreviewInfo({ studio }: StudioScopedProps) {
         ) : null}
 
         {render.status === "failed" ? (
-          <div className="shrink-0 rounded-xl border border-white/8 bg-surface-raised p-3.5 text-xs leading-relaxed text-muted-foreground">
+          <div className="shrink-0 rounded-lg bg-surface-inset p-3.5 text-xs leading-relaxed text-muted-foreground">
             {STUDIO_COPY.preview.output.failedBody}
             {render.failureCode ? <span className="ml-1 font-mono text-[0.6875rem]">{render.failureCode}</span> : null}
           </div>
         ) : null}
 
         <div className="flex min-h-20 flex-1 flex-col">
-          <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">
+          <p className="mb-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
             {STUDIO_COPY.preview.output.prompt}
           </p>
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/8 bg-surface-raised p-3.5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-foreground/75">
+              <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-xs leading-relaxed text-foreground/85">
                 {render.prompt
                   ? splitPromptReferences(render.prompt, referenceByLabel).map(({ part, reference }, index) =>
                       reference ? (

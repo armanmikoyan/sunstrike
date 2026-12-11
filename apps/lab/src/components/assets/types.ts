@@ -1,9 +1,4 @@
-import type { RefObject } from "react";
 import type { MediaItem, MediaSourceFilter } from "@/components/media-card/types";
-
-export type AssetsHeaderProps = {
-  fileInputRef: RefObject<HTMLInputElement | null>;
-};
 
 export type AssetsToolbarProps = {
   source: MediaSourceFilter;

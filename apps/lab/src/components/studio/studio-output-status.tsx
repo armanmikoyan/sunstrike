@@ -16,9 +16,9 @@ export function StudioOutputStatus({ studio }: StudioScopedProps) {
   const title = submission.status === "signin" ? STUDIO_COPY.queue.signInTitle : STUDIO_COPY.queue.errorTitle;
 
   return (
-    <div className="mt-4 rounded-xl border border-white/9 bg-surface p-4 sm:p-5">
+    <div className="mt-4 rounded-lg bg-surface-inset p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/12 bg-surface-raised text-muted-foreground">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-hover text-muted-foreground">
           {submission.status === "signin" ? (
             <LogIn weight="bold" className="size-4" />
           ) : (
@@ -34,7 +34,11 @@ export function StudioOutputStatus({ studio }: StudioScopedProps) {
       </div>
 
       <div className="mt-4 flex items-center justify-end gap-2">
-        <Button variant="outline" className="h-8 rounded-lg border-white/10 bg-transparent" onClick={resetSubmission}>
+        <Button
+          variant="outline"
+          className="h-8 rounded-lg border-transparent bg-surface-hover hover:bg-surface-hover"
+          onClick={resetSubmission}
+        >
           {STUDIO_COPY.queue.keepDirecting}
         </Button>
         {submission.status === "signin" ? (

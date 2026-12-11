@@ -59,7 +59,7 @@ describe("favorite button", () => {
 
     expect(setFavoriteMock).toHaveBeenCalledWith(ASSET, true);
     expect(button).toHaveAttribute("aria-pressed", "true");
-    expect(button).toHaveClass("text-red-500");
+    expect(button).toHaveClass("text-heart");
     expect(screen.getByRole("button", { name: "Remove from favorites" })).toBeInTheDocument();
     expect(fireBurstMock).toHaveBeenCalledTimes(1);
   });

@@ -55,8 +55,10 @@ function pickerAnchor(rect: DOMRect) {
   const isMobile = window.innerWidth < 1024;
   const width = isMobile ? window.innerWidth - gap * 2 : Math.min(560, window.innerWidth - rect.right - gap * 2);
   const left = isMobile ? gap : rect.right + gap;
-  const height = Math.min(560, window.innerHeight - gap * 2);
-  const top = isMobile ? gap : Math.max(gap, Math.min(rect.top, window.innerHeight - height - gap));
+  const top = isMobile ? gap : Math.max(gap, rect.top);
+  const height = isMobile
+    ? Math.min(560, window.innerHeight - gap * 2)
+    : Math.min(560, Math.max(240, window.innerHeight - top - gap));
 
   return { left, top, width, height };
 }
@@ -74,11 +76,7 @@ function PickerMessage({
 }) {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-8 text-center">
-      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/10 bg-surface-raised text-muted-foreground">
-        <span
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(255,255,255,0.14),transparent_68%)]"
-        />
+      <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-inset text-muted-foreground">
         <Icon weight="bold" className="relative size-5" />
       </span>
       <p className="mt-4 text-sm font-medium">{title}</p>
@@ -172,7 +170,7 @@ function AssetMedia({
       {asset.kind === "video" && hovered ? <ReferenceHoverVideo asset={asset} /> : null}
       {asset.kind === "video" && ready ? (
         <span className="pointer-events-none absolute inset-0 grid place-items-center">
-          <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0">
+          <span className="grid size-7 place-items-center rounded-full bg-background/40 text-foreground backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-0 group-focus-visible:opacity-0">
             <Play weight="fill" className="size-3.5 fill-current" />
           </span>
         </span>
@@ -190,7 +188,7 @@ function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => voi
 
   return (
     <div
-      className="group relative size-17.5 overflow-hidden rounded-xl border border-white/15 bg-surface-raised"
+      className="group relative size-17.5 overflow-hidden rounded-lg bg-surface-raised"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
@@ -205,7 +203,7 @@ function AssetThumb({ asset, onRemove }: { asset: MediaItem; onRemove: () => voi
       <button
         type="button"
         onClick={onRemove}
-        className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-black/70 text-white/85 transition-colors hover:bg-black/90 hover:text-white"
+        className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-background/55 text-foreground/85 transition-colors hover:bg-background/75 hover:text-foreground"
         aria-label={`${STUDIO_COPY.controls.remove} ${asset.title}`}
       >
         <X weight="bold" className="size-3" />
@@ -243,9 +241,9 @@ function PickerAssetButton({
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       className={cn(
-        "group relative aspect-square overflow-hidden rounded-lg border bg-surface-raised transition-all",
-        selected ? "border-white/45 ring-2 ring-white/25" : "border-white/8 hover:border-white/25",
-        disabled && "cursor-not-allowed opacity-35 hover:border-white/8",
+        "group relative aspect-square overflow-hidden rounded-lg bg-surface-raised transition-all",
+        selected && "ring-2 ring-ring/35",
+        disabled && "cursor-not-allowed opacity-35",
       )}
     >
       <span className={cn("absolute inset-0 transition-opacity duration-200", loaded ? "opacity-100" : "opacity-0")}>
@@ -309,7 +307,7 @@ function InputSlotRow({
     <div key={`${slot.role}-${studio.validation.version}`} className={cn("mt-4 first:mt-3", missing && "field-shake")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-foreground/80">{slotLabel(task, slot.role)}</p>
+          <p className="text-xs font-medium text-foreground/90">{slotLabel(task, slot.role)}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{slotHint(task, slot.role)}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -331,7 +329,7 @@ function InputSlotRow({
           }}
           disabled={full}
           aria-label={`${STUDIO_COPY.controls.addReference}: ${slotLabel(task, slot.role)}`}
-          className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/12 bg-surface text-muted-foreground transition-colors hover:border-white/25 hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-white/12 disabled:hover:bg-surface disabled:hover:text-muted-foreground"
+          className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface-hover disabled:hover:text-muted-foreground"
         >
           <Plus weight="bold" className="size-3.5" />
           <span className="text-xs">{STUDIO_COPY.controls.add}</span>
@@ -352,7 +350,7 @@ function InputSlotRow({
                     width: anchor.width,
                     height: anchor.height,
                   }}
-                  className="z-50 flex flex-col overflow-hidden rounded-xl border border-white/15 bg-popover/80 shadow-[0_1.5rem_4rem_-1rem_rgba(0,0,0,0.95),0_0_0_1px_rgba(0,0,0,0.45)] backdrop-blur-2xl backdrop-saturate-150"
+                  className="z-50 flex flex-col overflow-hidden rounded-lg bg-surface-inset shadow-2xl"
                 >
                   <AssetPickerContent studio={studio} slot={slot} onClose={onClose} />
                 </div>
@@ -459,7 +457,7 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
 
   return (
     <div role="region" aria-label={slotLabel(task, slot.role)} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-start justify-between gap-3 border-b border-white/7 px-4 py-3.5">
+      <div className="flex items-start justify-between gap-3 bg-surface-inset px-4 py-3.5">
         <div>
           <p className="text-sm font-medium">{slotLabel(task, slot.role)}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
@@ -476,7 +474,7 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
         </button>
       </div>
 
-      <div className="border-b border-white/7 px-4 py-3">
+      <div className="bg-surface-inset px-4 py-3">
         <SearchInput
           value={query}
           onValueChange={setQuery}
@@ -514,7 +512,7 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-white/15 bg-surface text-muted-foreground transition-colors hover:border-white/30 hover:bg-surface-hover hover:text-foreground disabled:cursor-wait disabled:opacity-60"
+                className="flex aspect-square flex-col items-center justify-center gap-2 rounded-lg bg-surface-inset text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground disabled:cursor-wait disabled:opacity-60"
               >
                 <CloudArrowUp weight="bold" className="size-5" />
                 <span className="text-xs">
@@ -549,7 +547,7 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
                     key={`loading-${index}`}
                     aria-hidden="true"
                     data-picker-skeleton
-                    className="skeleton-pulse aspect-square rounded-lg border border-white/7 bg-surface-raised"
+                    className="skeleton-pulse aspect-square rounded-lg bg-surface-raised"
                   />
                 ))
               : null}
@@ -604,7 +602,7 @@ function AssetPickerContent({ studio, slot, onClose }: StudioScopedProps & { slo
         }}
       />
 
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/7 bg-surface px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 bg-surface-inset px-4 py-3">
         <span className="text-xs text-muted-foreground">
           {selectedIds.size} {STUDIO_COPY.controls.selected}
         </span>
@@ -639,7 +637,7 @@ export function StudioInputsField({ studio }: StudioScopedProps) {
 
   return (
     <div className="relative mt-5">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
         <Images weight="bold" className="size-3.5" />
         {STUDIO_COPY.controls.library}
       </p>

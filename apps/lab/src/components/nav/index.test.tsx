@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { testMediaItems, testNotifications } from "@/test/fixtures";
 import { TopNav } from ".";
+import { MegaMenuModels } from "./mega-menu-models";
 import { MEGA_MENUS } from "./constants";
 import type { SerializedMegaMenu } from "./types";
 import { TooltipProvider } from "@/ui/tooltip";
-import { markNotificationReadMock, routerMock } from "~/vitest.setup";
+import { markNotificationReadMock } from "~/vitest.setup";
 
 function renderTopNav(onOpenMenu = vi.fn()) {
   const utils = render(
@@ -16,9 +17,6 @@ function renderTopNav(onOpenMenu = vi.fn()) {
   );
   return { ...utils, onOpenMenu };
 }
-
-const search = () => screen.getByRole("searchbox", { name: "Search the studio" });
-const clearButton = () => screen.queryByRole("button", { name: "Clear search" });
 
 describe("top nav", () => {
   it("is the brand entry point", () => {
@@ -58,6 +56,180 @@ describe("top nav", () => {
     expect(screen.getAllByRole("link", { name: /Motion Clip 01/ })).toHaveLength(1);
   });
 
+  it("lists studio features beside the models for that studio", () => {
+    renderTopNav();
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+
+    expect(screen.getAllByText("Models").length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: /Nano Banana 3/ })).toHaveAttribute(
+      "href",
+      "/create/image?model=nano-banana-3",
+    );
+
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Video" }).parentElement as HTMLElement);
+    expect(screen.getByRole("link", { name: /Seedance 2.5/ })).toHaveAttribute(
+      "href",
+      "/create/video?model=seedance-2-5",
+    );
+  });
+
+  it("starts with five models and expands the rest from More", async () => {
+    renderTopNav();
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+
+    expect(screen.queryByRole("link", { name: /Recraft V4.1/ })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "More models" }));
+
+    expect(screen.getByRole("link", { name: /Recraft V4.1/ })).toHaveAttribute(
+      "href",
+      "/create/image?model=recraft-v4-1",
+    );
+    expect(screen.getByRole("button", { name: "Less models" })).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.click(screen.getByRole("button", { name: "Less models" }));
+    expect(screen.queryByRole("link", { name: /Recraft V4.1/ })).not.toBeInTheDocument();
+  });
+
+  it("marks the audio models as coming soon but keeps them in the audio studio", () => {
+    renderTopNav();
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Audio" }).parentElement as HTMLElement);
+
+    expect(screen.getByText("Soon")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Seed Audio 1.0/ })).toHaveAttribute("href", "/create/audio");
+  });
+
+  it("only holds the vertical band open after Less", () => {
+    vi.useFakeTimers();
+    try {
+      renderTopNav();
+      const image = screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement;
+      fireEvent.mouseEnter(image);
+      expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
+
+      const header = screen.getByRole("banner");
+      fireEvent.mouseLeave(header, { clientX: 8 });
+      act(() => vi.advanceTimersByTime(200));
+      expect(screen.queryByRole("link", { name: /Text to image/ })).not.toBeInTheDocument();
+
+      fireEvent.mouseEnter(image);
+      expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "More models" }));
+      fireEvent.click(screen.getByRole("button", { name: "Less models" }));
+
+      fireEvent.mouseLeave(header, { clientX: 8 });
+      act(() => vi.advanceTimersByTime(200));
+      expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
+
+      fireEvent.mouseLeave(header, { clientX: 0 });
+      act(() => vi.advanceTimersByTime(200));
+      expect(screen.queryByRole("link", { name: /Text to image/ })).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("closes when leaving the held band to the left of the header-relative panel", () => {
+    vi.useFakeTimers();
+    try {
+      renderTopNav();
+      const header = screen.getByRole("banner");
+      const image = screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement;
+      const rect = (left: number, width: number): DOMRect => ({
+        x: left,
+        y: 0,
+        width,
+        height: 48,
+        top: 0,
+        right: left + width,
+        bottom: 48,
+        left,
+        toJSON: () => ({}),
+      });
+
+      vi.spyOn(header, "getBoundingClientRect").mockReturnValue(rect(57, 1000));
+      vi.spyOn(image, "getBoundingClientRect").mockReturnValue(rect(137, 60));
+
+      fireEvent.mouseEnter(image);
+      fireEvent.click(screen.getByRole("button", { name: "More models" }));
+      fireEvent.click(screen.getByRole("button", { name: "Less models" }));
+
+      fireEvent.mouseLeave(header, { clientX: 100 });
+      act(() => vi.advanceTimersByTime(200));
+      expect(screen.queryByRole("link", { name: /Text to image/ })).not.toBeInTheDocument();
+
+      fireEvent.mouseEnter(image);
+      fireEvent.click(screen.getByRole("button", { name: "More models" }));
+      fireEvent.click(screen.getByRole("button", { name: "Less models" }));
+      fireEvent.mouseLeave(header, { clientX: 150 });
+      act(() => vi.advanceTimersByTime(200));
+      expect(screen.getByRole("link", { name: /Text to image/ })).toBeInTheDocument();
+    } finally {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    }
+  });
+
+  it("starts with five features and expands the rest from More", async () => {
+    renderTopNav();
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+
+    expect(screen.queryByRole("link", { name: /Upscale/ })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "More features" }));
+
+    expect(screen.getByRole("link", { name: /Upscale/ })).toHaveAttribute("href", "/create/image");
+    expect(screen.getByRole("button", { name: "Less features" })).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.click(screen.getByRole("button", { name: "Less features" }));
+    await waitFor(() => expect(screen.queryByRole("link", { name: /Upscale/ })).not.toBeInTheDocument());
+  });
+
+  it("keeps a short model list compact without a More control", () => {
+    const menus: SerializedMegaMenu[] = [
+      {
+        ...MEGA_MENUS[0],
+        features: MEGA_MENUS[0].features.map(({ name, description, href }) => ({
+          name,
+          description,
+          href,
+          icon: "image",
+        })),
+        models: [{ name: "Solo Model", slug: "solo-model" }],
+        previews: [],
+      },
+    ];
+
+    render(
+      <TooltipProvider>
+        <TopNav onOpenMenu={vi.fn()} menus={menus} />
+      </TooltipProvider>,
+    );
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+
+    expect(screen.queryByRole("button", { name: "More models" })).not.toBeInTheDocument();
+    const link = screen.getByRole("link", { name: /Solo Model/ });
+    expect(link).toHaveAttribute("href", "/create/image?model=solo-model");
+
+    fireEvent.pointerEnter(link);
+    expect(screen.getAllByText("Solo Model")).toHaveLength(2);
+  });
+
+  it("shows model details in a flyout when a model is hovered", () => {
+    renderTopNav();
+    fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
+
+    fireEvent.pointerEnter(screen.getByRole("link", { name: /Nano Banana 3/ }));
+
+    expect(screen.getByText("Google's flagship image model for detailed edits and text.")).toBeInTheDocument();
+  });
+
+  it("skips the model column when there are no models", () => {
+    const { container } = render(<MegaMenuModels mode="image" models={[]} onClose={vi.fn()} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("cross-fades to the next menu in place, one menu at a time", () => {
     renderTopNav();
     fireEvent.mouseEnter(screen.getByRole("link", { name: "Image" }).parentElement as HTMLElement);
@@ -80,69 +252,6 @@ describe("top nav", () => {
     const pill = screen.getByRole("link", { name: /balance/i });
     expect(pill).toHaveAttribute("href", "/settings/billing");
     expect(pill).toHaveTextContent("$10.54");
-  });
-});
-
-describe("nav search", () => {
-  it("shows the hotkey hint while empty", () => {
-    renderTopNav();
-    expect(screen.getByText("Ctrl K")).toBeInTheDocument();
-    expect(clearButton()).not.toBeInTheDocument();
-  });
-
-  it("swaps the hotkey hint for a clear button once there is text", async () => {
-    renderTopNav();
-    await userEvent.type(search(), "neon");
-
-    expect(screen.queryByText("Ctrl K")).not.toBeInTheDocument();
-    expect(clearButton()).toBeInTheDocument();
-  });
-
-  it("clears the field and keeps focus", async () => {
-    renderTopNav();
-    await userEvent.type(search(), "neon alley");
-    await userEvent.click(clearButton()!);
-
-    expect(search()).toHaveValue("");
-    expect(search()).toHaveFocus();
-    expect(screen.getByText("Ctrl K")).toBeInTheDocument();
-  });
-
-  it("clears on escape", async () => {
-    renderTopNav();
-    await userEvent.type(search(), "neon");
-    await userEvent.keyboard("{Escape}");
-
-    expect(search()).toHaveValue("");
-    expect(search()).not.toHaveFocus();
-  });
-
-  it("submits the query to the explore page", async () => {
-    renderTopNav();
-    await userEvent.type(search(), "  neon alley  ");
-    await userEvent.keyboard("{Enter}");
-
-    expect(routerMock.push).toHaveBeenCalledWith("/explore?q=neon%20alley");
-  });
-
-  it("goes to explore when submitted empty", async () => {
-    renderTopNav();
-    await userEvent.click(search());
-    await userEvent.keyboard("{Enter}");
-
-    expect(routerMock.push).toHaveBeenCalledWith("/explore");
-  });
-
-  it("focuses the field from the keyboard shortcut", () => {
-    renderTopNav();
-    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    expect(search()).toHaveFocus();
-  });
-
-  it("reacts to cmd+k as well", () => {
-    renderTopNav();
-    fireEvent.keyDown(window, { key: "K", metaKey: true });
-    expect(search()).toHaveFocus();
   });
 });
 

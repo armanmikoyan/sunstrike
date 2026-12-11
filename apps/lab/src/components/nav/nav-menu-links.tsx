@@ -22,7 +22,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
         <span
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-0 rounded-xl bg-surface-raised shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)] transition-opacity duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+            "pointer-events-none absolute inset-0 rounded-xl bg-surface-inset transition-opacity duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
             menu.openMenu ? "opacity-100" : "opacity-0",
           )}
         />
@@ -36,7 +36,7 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
             y: "-50%",
           }}
           transition={reduceMotion ? INSTANT_TRANSITION : { x: move, width: move, opacity: { duration: 0.2 } }}
-          className="pointer-events-none absolute top-1/2 left-0 h-8 rounded-lg bg-white/5"
+          className="pointer-events-none absolute top-1/2 left-0 h-8 rounded-lg bg-foreground/8"
         />
         {menus.map((item) => {
           const open = menu.openMenu === item.key;
@@ -65,8 +65,8 @@ export function NavMenuLinks({ menus, menu }: NavMenuLinksProps) {
                 aria-current={selected ? "page" : undefined}
                 data-active={selected || undefined}
                 className={cn(
-                  "relative flex h-8 items-center rounded-lg px-2.5 text-[0.8125rem] leading-[1.125rem] font-semibold transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-white motion-reduce:transition-none",
-                  selected || open ? "text-white" : "text-white/50",
+                  "relative flex h-8 items-center rounded-lg px-2.5 text-[0.8125rem] leading-[1.125rem] font-semibold transition-colors duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] hover:text-foreground motion-reduce:transition-none",
+                  selected || open ? "text-foreground" : "text-foreground/50",
                 )}
               >
                 {item.label}

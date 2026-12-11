@@ -68,7 +68,7 @@ export function ReferencePreview({
         ),
         left: Math.max(12, Math.min(hovered.rect.left, window.innerWidth - 172)),
       }}
-      className={`pointer-events-none relative aspect-video w-40 overflow-hidden rounded-xl border border-white/10 bg-surface-inset ${layerClassName}`}
+      className={`pointer-events-none relative aspect-video w-40 overflow-hidden rounded-xl bg-surface-inset ${layerClassName}`}
     >
       {asset.kind === "video" ? (
         <ReferenceHoverVideo asset={asset} />

@@ -38,13 +38,13 @@ export function MegaMenuAudioPreviews({ features, onClose }: { features: MenuFea
   if (cards.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-4 gap-2 p-3">
+    <div className="grid grid-cols-4 gap-2 p-4">
       {cards.map((feature, cardIndex) => {
         const Icon = feature.icon;
 
         return (
           <Link key={feature.name} href={feature.href} onClick={onClose} className="group block">
-            <div className="flex aspect-[16/10] items-center gap-2 rounded-xl border border-white/6 bg-surface-raised p-3 transition-[scale,background-color,border-color] duration-300 ease-out group-hover:scale-[1.03] hover:border-white/10 hover:bg-surface-hover">
+            <div className="flex aspect-[16/10] items-center gap-2 rounded-xl bg-surface-raised p-3 transition-[scale,background-color,border-color] duration-300 ease-out group-hover:scale-[1.03] hover:bg-surface-hover">
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-secondary text-background transition-[scale] duration-200 group-hover:scale-105">
                 <Icon weight="bold" className="size-4" strokeWidth={2} />
               </span>

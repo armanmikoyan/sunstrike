@@ -52,7 +52,7 @@ function ReferenceThumb({ reference }: { reference: ViewerReference }) {
       aria-label={reference.role.replaceAll("_", " ")}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-surface-raised sm:w-24"
+      className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-lg border border-transparent bg-surface-raised sm:w-24"
     >
       <MediaPoster item={reference.asset} alt={reference.label} sizes="96px" />
       {reference.asset.kind === "video" && hovered ? <ReferenceHoverVideo asset={reference.asset} /> : null}
@@ -60,7 +60,7 @@ function ReferenceThumb({ reference }: { reference: ViewerReference }) {
         <span
           className={`pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-200 motion-reduce:transition-none ${hovered ? "opacity-0" : "opacity-100"}`}
         >
-          <span className="grid size-7 place-items-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-sm">
+          <span className="grid size-7 place-items-center rounded-full border border-transparent bg-background/45 text-foreground backdrop-blur-sm">
             <Play weight="fill" className="size-3.5 fill-current" />
           </span>
         </span>
@@ -220,7 +220,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
             size="icon"
             aria-label={MEDIA_VIEWER_COPY.close}
             onClick={onClose}
-            className="rounded-full border border-white/10 bg-white/[0.06] text-muted-foreground backdrop-blur-xl hover:bg-white/[0.1] hover:text-foreground"
+            className="rounded-full border border-transparent bg-surface-inset text-muted-foreground backdrop-blur-xl hover:bg-surface-hover hover:text-foreground"
           >
             <X weight="bold" className="size-4" />
           </Button>
@@ -254,14 +254,14 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
               item={item}
               favorite={favorite}
               onChange={onFavoriteChange}
-              className="rounded-lg border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+              className="rounded-lg border-transparent bg-surface-inset hover:bg-surface-hover"
             />
             <Button
               asChild
               variant="subtle"
               size="icon"
               aria-label={MEDIA_VIEWER_COPY.download}
-              className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+              className="border-transparent bg-surface-inset hover:bg-surface-hover"
             >
               <a href={item.src} download target="_blank" rel="noreferrer">
                 <Download weight="bold" className="size-4" />
@@ -273,7 +273,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
                 size="icon"
                 aria-label={MEDIA_VIEWER_COPY.remove}
                 onClick={() => setConfirming(true)}
-                className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+                className="border-transparent bg-surface-inset hover:bg-surface-hover"
               >
                 <Trash weight="bold" className="size-4" />
               </Button>
@@ -285,7 +285,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pb-5 [scrollbar-width:none] sm:px-6 lg:overflow-hidden [&::-webkit-scrollbar]:hidden">
         <div className="shrink-0">
           <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.settings}</p>
-          <div className="space-y-2 rounded-xl border border-white/8 bg-surface-raised p-3.5">
+          <div className="space-y-2 rounded-xl bg-surface-inset p-3.5">
             <Detail
               icon={<Cpu weight="bold" className="size-3.5" />}
               label={MEDIA_VIEWER_COPY.model}
@@ -319,7 +319,7 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
         {references.length > 0 ? (
           <div className="shrink-0">
             <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.assets}</p>
-            <div className="rounded-xl border border-white/8 bg-surface-raised p-3">
+            <div className="rounded-xl bg-surface-inset p-3">
               <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {references.map((reference) => (
                   <ReferenceThumb key={`${reference.asset.id}-${reference.label}`} reference={reference} />
@@ -331,12 +331,12 @@ export function MediaInfo({ item, favorite, onFavoriteChange, onClose }: MediaIn
 
         <div className="flex min-h-32 flex-1 flex-col">
           <p className="mb-1.5 text-[0.6875rem] font-medium text-muted-foreground">{MEDIA_VIEWER_COPY.prompt}</p>
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/8 bg-surface-raised p-3.5">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl bg-surface-inset p-3.5">
             <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {generationLoading ? (
                 <div aria-hidden="true" className="space-y-2">
-                  <span className="block h-2.5 w-4/5 animate-pulse rounded-full bg-white/10" />
-                  <span className="block h-2.5 w-3/5 animate-pulse rounded-full bg-white/10" />
+                  <span className="block h-2.5 w-4/5 animate-pulse rounded-full bg-surface-hover" />
+                  <span className="block h-2.5 w-3/5 animate-pulse rounded-full bg-surface-hover" />
                 </div>
               ) : (
                 <p className="text-xs leading-relaxed text-foreground/70 whitespace-pre-wrap break-words [overflow-wrap:anywhere]">

@@ -15,7 +15,7 @@ import { resolveMediaItems, sitePath } from "@/components/site/utils";
 import { microsToUSD } from "@/components/studio/utils";
 import { ENGINE_PATHS } from "@/lib/engine/constants";
 import { engineCached, engineGet } from "@/lib/engine/data";
-import { INSTRUMENT_SERIF, INTER, SPACE_GROTESK, SPACE_MONO } from "@/app/fonts";
+import { INTER, SPACE_MONO } from "@/app/fonts";
 import "./globals.css";
 
 const SITE_URL = process.env.SITE_URL ?? "https://wildscape.ai";
@@ -79,7 +79,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`dark scroll-smooth motion-reduce:scroll-auto ${INTER.variable} ${SPACE_GROTESK.variable} ${SPACE_MONO.variable} ${INSTRUMENT_SERIF.variable}`}
+      className={`dark scroll-smooth motion-reduce:scroll-auto ${INTER.variable} ${SPACE_MONO.variable}`}
     >
       <body>
         <Providers>
@@ -92,7 +92,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               </Suspense>
             }
             sidebarBalance={
-              <Suspense fallback={<span className="inline-block h-3.5 w-11 skeleton-pulse rounded bg-white/8" />}>
+              <Suspense
+                fallback={<span className="inline-block h-3.5 w-11 skeleton-pulse rounded bg-surface-raised" />}
+              >
                 <SidebarBalance />
               </Suspense>
             }

@@ -24,7 +24,7 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
             <section
               key={section.id}
               id={section.id}
-              className="scroll-mt-20 border-b border-white/6 py-6 first:pt-0 last:border-b-0 last:pb-0"
+              className="scroll-mt-20 border-b border-border py-6 first:pt-0 last:border-b-0 last:pb-0"
             >
               <h2 className="text-base font-medium tracking-[-0.035em]">{section.title}</h2>
               <div className="mt-3 flex flex-col gap-3">
@@ -35,7 +35,7 @@ export function LegalDocumentView({ document }: LegalDocumentViewProps) {
                 ))}
               </div>
               {section.bullets ? (
-                <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-white/25">
+                <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-foreground/25">
                   {section.bullets.map((bullet) => (
                     <li key={bullet}>{bullet}</li>
                   ))}

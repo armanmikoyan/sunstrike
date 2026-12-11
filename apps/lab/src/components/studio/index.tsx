@@ -24,7 +24,7 @@ export function Studio({
   if (!selectedModel) {
     return (
       <>
-        <StudioPromptPrefill />
+        <StudioPromptPrefill models={models} />
         <StudioUnavailable initialMode={initialMode} balance={balance} />
       </>
     );
@@ -32,7 +32,7 @@ export function Studio({
 
   return (
     <>
-      <StudioPromptPrefill />
+      <StudioPromptPrefill models={models} />
       <StudioWorkspace
         key={initialMode}
         initialMode={initialMode}

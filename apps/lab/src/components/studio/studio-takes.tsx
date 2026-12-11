@@ -41,7 +41,7 @@ function RenderThumb({ render, onLoad }: { render: StudioRender; onLoad: () => v
   }
 
   return (
-    <span className="grid size-full place-items-center bg-[radial-gradient(circle_at_50%_20%,rgba(255,255,255,0.08),transparent_60%)] text-muted-foreground">
+    <span className="grid size-full place-items-center bg-surface-raised text-muted-foreground">
       <LoaderCircle weight="bold" className="size-5 animate-spin motion-reduce:animate-none" />
     </span>
   );
@@ -60,14 +60,14 @@ function StudioTake({ render, active, onSelect }: { render: StudioRender; active
       aria-label={renderTitle(render)}
       aria-pressed={active}
       className={cn(
-        "group relative aspect-3/4 overflow-hidden rounded-lg border text-left transition-colors",
-        active ? "border-white/30 ring-1 ring-white/15" : "border-white/7 hover:border-white/20",
+        "group relative aspect-3/4 overflow-hidden rounded-lg bg-surface-raised text-left transition-[opacity,transform] duration-200 motion-reduce:transition-none",
+        active && "ring-2 ring-ring/20",
       )}
     >
       <RenderThumb render={render} onLoad={() => markLoaded(outputId)} />
       {loaded ? (
         <>
-          <div className="absolute inset-0 bg-linear-to-t from-black/75 via-transparent to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/85 via-background/25 to-transparent" />
           {active ? (
             <span className="absolute right-1.5 top-1.5 grid size-4 place-items-center rounded-full bg-foreground text-background">
               <Check weight="bold" className="size-2.5" />
@@ -92,10 +92,12 @@ export function StudioTakes({
   return (
     <div className="mt-7">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">{STUDIO_COPY.takes.title}</span>
+        <span className="text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+          {STUDIO_COPY.takes.title}
+        </span>
         <Link
           href="/assets"
-          className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          className="flex items-center gap-1 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
         >
           {STUDIO_COPY.takes.viewAll}
           <ArrowUpRight weight="bold" className="size-2.5" />
@@ -116,7 +118,7 @@ export function StudioTakes({
                 key={`loading-${index}`}
                 aria-hidden="true"
                 data-generation-skeleton
-                className="skeleton-pulse aspect-3/4 rounded-lg border border-white/7 bg-surface-raised"
+                className="skeleton-pulse aspect-3/4 rounded-lg bg-surface-raised"
               />
             ))
           : null}

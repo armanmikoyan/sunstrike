@@ -17,7 +17,7 @@ export function CookieConsent() {
       role="region"
       aria-label={COOKIE_CONSENT_COPY.regionLabel}
       className={cn(
-        "fixed inset-x-3 bottom-3 z-60 overflow-hidden rounded-2xl border border-white/10 glass-menu shadow-[0_1.5rem_3rem_-1.5rem_rgba(0,0,0,0.75)] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-104",
+        "fixed inset-x-3 bottom-3 z-60 overflow-hidden rounded-2xl border border-transparent bg-surface-inset shadow-2xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-104",
         "duration-200 ease-out motion-reduce:animate-none",
         leaving ? "animate-out fade-out-0 slide-out-to-bottom-2" : "animate-in fade-in-0 slide-in-from-bottom-3",
       )}
@@ -25,7 +25,7 @@ export function CookieConsent() {
       <div className="flex items-start gap-3 p-4">
         <span
           aria-hidden
-          className="grid size-9 shrink-0 place-items-center rounded-xl border border-white/8 bg-surface-raised text-foreground/70"
+          className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface-inset text-foreground/70"
         >
           <Cookie weight="bold" className="size-4" />
         </span>
@@ -44,7 +44,7 @@ export function CookieConsent() {
         </Button>
       </div>
 
-      <div className="mt-4 border-t border-white/6 bg-surface-raised px-4 py-2.5">
+      <div className="mt-4 border-t border-border bg-surface-inset px-4 py-2.5">
         <Link
           href="/privacy#cookies"
           className="text-xs text-foreground/80 underline-offset-4 transition-colors hover:text-foreground hover:underline"

@@ -11,7 +11,6 @@ export function ExploreHeader() {
       eyebrow={EXPLORE_COPY.eyebrow}
       title={EXPLORE_COPY.title}
       description={EXPLORE_COPY.description}
-      divider={false}
       action={
         <Button asChild size="cta">
           <Link href="/create/video">

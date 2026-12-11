@@ -98,7 +98,7 @@ export function StudioDurationSlider({ options, value, onValueChange, label, cla
         className={cn(
           "flex h-6 touch-none items-center justify-between rounded-md px-0.5 select-none [-webkit-tap-highlight-color:transparent]",
           multiple
-            ? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/30"
+            ? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring/50"
             : "opacity-50",
           multiple && (dragging ? "cursor-grabbing" : "cursor-grab"),
         )}
@@ -110,7 +110,7 @@ export function StudioDurationSlider({ options, value, onValueChange, label, cla
             <span key={seconds} className="flex h-6 w-2 items-center justify-center">
               <span
                 aria-hidden
-                className={cn("h-3 w-0.5 rounded-full", selected ? "bg-brand-secondary" : "bg-white/20")}
+                className={cn("h-3 w-0.5 rounded-full", selected ? "bg-brand-secondary" : "bg-foreground/20")}
               />
             </span>
           );

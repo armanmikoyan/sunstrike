@@ -53,11 +53,11 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative grow overflow-hidden rounded-full bg-white/10 data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
+        className="relative grow overflow-hidden rounded-full bg-surface-hover data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+          className="absolute bg-foreground select-none data-horizontal:h-full data-vertical:w-full"
         />
       </SliderPrimitive.Track>
       {Array.from({ length: markCount }, (_, index) => (
@@ -65,7 +65,7 @@ function Slider({
           key={index}
           aria-hidden
           data-slot="slider-mark"
-          className="pointer-events-none absolute top-1/2 size-1 -translate-1/2 rounded-full bg-white/35"
+          className="pointer-events-none absolute top-1/2 size-1 -translate-1/2 rounded-full bg-muted-foreground/50"
           style={{ left: markOffset((index / (markCount - 1)) * 100) }}
         />
       ))}
@@ -76,7 +76,7 @@ function Slider({
           aria-labelledby={ariaLabelledBy}
           aria-valuetext={valueText}
           key={index}
-          className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
+          className="relative block size-3 shrink-0 rounded-full bg-foreground ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

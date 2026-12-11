@@ -32,6 +32,15 @@ export interface SiteNavFeatureSeed {
   icon: string;
 }
 
+export interface SiteNavModelSeed {
+  name: string;
+  slug: string;
+  badge?: string;
+  vendor?: string;
+  logo?: string;
+  description?: string;
+}
+
 export interface SiteMegaMenuSeed {
   key: "image" | "video" | "audio";
   label: string;
@@ -41,6 +50,7 @@ export interface SiteMegaMenuSeed {
   href: string;
   cta: string;
   features: SiteNavFeatureSeed[];
+  models: SiteNavModelSeed[];
   previews: SiteMediaSeed[];
 }
 

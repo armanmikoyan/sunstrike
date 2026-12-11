@@ -3,12 +3,10 @@
 import type { CSSProperties } from "react";
 import { useNavigationProgress } from "./hooks";
 
-/* Kept inline so the bar can never go invisible if a stylesheet chunk is stale.
-   The gradient's bright end sits at the leading edge of the scaleX fill. */
+/* Kept inline so the bar can never go invisible if a stylesheet chunk is stale. */
 const FILL: CSSProperties = {
-  backgroundImage: "linear-gradient(90deg, var(--brand-secondary) 0%, var(--brand) 55%, var(--brand-tertiary) 100%)",
-  boxShadow:
-    "0 0 10px color-mix(in oklab, var(--brand) 65%, transparent), 0 0 2px color-mix(in oklab, var(--brand-tertiary) 85%, transparent)",
+  backgroundColor: "var(--brand)",
+  boxShadow: "0 0 10px color-mix(in oklab, var(--brand) 65%, transparent)",
 };
 
 export function NavigationProgress() {

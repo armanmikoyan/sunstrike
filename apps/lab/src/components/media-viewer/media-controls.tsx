@@ -10,7 +10,7 @@ import {
 import { cn } from "cn";
 
 const ICON_BUTTON =
-  "grid size-8 shrink-0 place-items-center rounded-lg text-white/65 transition-colors hover:bg-white/[0.07] hover:text-brand hover:backdrop-blur-xl";
+  "grid size-8 shrink-0 place-items-center rounded-lg text-foreground/65 transition-colors hover:bg-surface-hover hover:text-brand hover:backdrop-blur-xl";
 
 function formatClock(seconds: number) {
   const total = Math.max(0, Math.floor(seconds || 0));
@@ -33,16 +33,16 @@ function FlatRange({ value, max, label, onChange, className }: FlatRangeProps) {
 
   return (
     <div className={cn("relative flex h-4 select-none items-center", className)}>
-      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/12">
+      <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-surface-hover">
         <div
-          className="h-full rounded-full bg-brand shadow-[0_0_12px_rgba(0,250,250,0.5)]"
+          className="h-full rounded-full bg-brand shadow-[0_0_12px_var(--brand)]"
           style={{ width: `${progress}%` }}
         />
       </div>
       {progress > 0 ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-[1px] bg-brand-tertiary shadow-[0_0_8px_rgba(0,250,250,0.7)]"
+          className="pointer-events-none absolute top-1/2 h-3 w-0.5 -translate-y-1/2 rounded-[1px] bg-brand-tertiary shadow-[0_0_8px_var(--brand-tertiary)]"
           style={{ left: `calc(${progress}% - 1px)` }}
         />
       ) : null}
@@ -91,13 +91,13 @@ export function MediaControls({
   onFullscreen,
 }: MediaControlsProps) {
   return (
-    <div className="rounded-xl border border-white/12 bg-white/[0.06] px-3 py-1.5 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_1rem_3rem_-1rem_rgba(0,0,0,0.7)] backdrop-blur-2xl">
+    <div className="rounded-xl bg-surface-inset px-3 py-1.5 text-foreground shadow-[0_1rem_3rem_-1rem_rgba(0,0,0,0.7)] backdrop-blur-2xl">
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={onTogglePlay}
           aria-label={playing ? "Pause" : "Play"}
-          className="grid size-9 shrink-0 place-items-center rounded-full text-brand transition-[background-color,backdrop-filter,transform] hover:bg-white/[0.08] hover:backdrop-blur-xl active:scale-95"
+          className="grid size-9 shrink-0 place-items-center rounded-full text-brand transition-[background-color,backdrop-filter,transform] hover:bg-surface-hover hover:backdrop-blur-xl active:scale-95"
         >
           {playing ? <Pause weight="fill" className="size-5" /> : <Play weight="fill" className="size-5" />}
         </button>
@@ -127,13 +127,13 @@ export function MediaControls({
           </div>
         ) : null}
 
-        <span className="hidden w-9 shrink-0 text-right font-mono text-[0.6875rem] text-white/55 sm:inline">
+        <span className="hidden w-9 shrink-0 text-right font-mono text-[0.6875rem] text-foreground/55 sm:inline">
           {formatClock(currentTime)}
         </span>
 
         <FlatRange value={currentTime} max={duration} label="Seek" onChange={onSeek} className="min-w-0 flex-1" />
 
-        <span className="shrink-0 font-mono text-[0.6875rem] text-white/55">
+        <span className="shrink-0 font-mono text-[0.6875rem] text-foreground/55">
           {duration > 0 ? formatClock(duration) : durationLabel}
         </span>
 

@@ -18,7 +18,7 @@ export function StudioControls({ studio }: StudioScopedProps) {
   const pairedShape = taskFields.aspect && taskFields.resolution;
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-b border-border bg-background lg:w-90 lg:border-b-0 lg:border-r">
+    <aside className="flex w-full shrink-0 flex-col bg-surface lg:my-3 lg:ml-3 lg:w-90 lg:overflow-hidden lg:rounded-lg">
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {promptAtBottom ? null : prompt}
         <StudioInputsField studio={studio} />

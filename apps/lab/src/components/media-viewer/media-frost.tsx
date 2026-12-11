@@ -9,12 +9,10 @@ import type { MediaItem } from "@/components/media-card/types";
  * from the poster (or the video's first frame) with no fade so the backdrop is
  * already there the moment the viewer opens.
  */
-export function MediaFrost({ item, subtle = false }: { item: MediaItem; subtle?: boolean }) {
+export function MediaFrost({ item }: { item: MediaItem }) {
   if (item.kind === "audio") return null;
 
-  const mediaClass = `absolute inset-0 size-full scale-110 object-cover blur-3xl saturate-150 ${
-    subtle ? "opacity-40" : "opacity-45"
-  }`;
+  const mediaClass = "absolute inset-0 size-full scale-110 object-cover blur-3xl saturate-150 opacity-45";
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -38,10 +36,7 @@ export function MediaFrost({ item, subtle = false }: { item: MediaItem; subtle?:
           className={mediaClass}
         />
       ) : null}
-      <div className={`absolute inset-0 ${subtle ? "bg-surface/70" : "bg-background/60"}`} />
-      {subtle ? null : (
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.25),transparent_35%,rgba(0,0,0,0.65))]" />
-      )}
+      <div className="absolute inset-0 bg-background/60" />
     </div>
   );
 }

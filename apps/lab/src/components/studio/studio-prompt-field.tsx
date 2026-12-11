@@ -220,12 +220,15 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
   return (
     <div key={`prompt-${studio.validation.version}`} className={cn(invalid && "field-shake")}>
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor="studio-prompt" className="text-xs font-medium text-muted-foreground">
+        <label
+          htmlFor="studio-prompt"
+          className="text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground"
+        >
           {STUDIO_COPY.controls.prompt}
         </label>
         <StudioFieldBadge required={studio.inputs.length === 0} missing={invalid} />
       </div>
-      <div className="mt-2 overflow-hidden rounded-lg border border-white/8 bg-surface">
+      <div className="mt-2 overflow-hidden rounded-lg bg-surface-inset">
         <div className="relative">
           <div
             aria-hidden
@@ -288,7 +291,7 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
             aria-expanded={open}
             aria-controls={open ? "studio-prompt-references" : undefined}
             className={cn(
-              "relative z-10 min-h-36 resize-none rounded-none border-0 bg-transparent dark:bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-foreground placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0 dark:aria-invalid:border-transparent",
+              "relative z-10 min-h-36 resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 leading-relaxed text-transparent caret-foreground placeholder:text-muted-foreground/80 focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-transparent aria-invalid:ring-0",
               hasReferences ? "pb-10" : "pb-2.5",
             )}
           />
@@ -296,7 +299,7 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
             <button
               type="button"
               onClick={openMentions}
-              className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full border border-white/10 px-2.5 font-mono text-[0.6875rem] text-muted-foreground transition-colors hover:border-white/20 hover:text-foreground"
+              className="absolute bottom-2 left-3 z-20 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 font-mono text-[0.6875rem] text-muted-foreground transition-colors hover:bg-foreground/15 hover:text-foreground"
             >
               {STUDIO_COPY.controls.referenceAssets}
             </button>
@@ -314,10 +317,10 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
                 width: menuRect.width,
                 maxHeight: menuRect.maxHeight,
               }}
-              className="z-50 flex flex-col overflow-hidden rounded-xl border border-white/10 bg-surface shadow-2xl"
+              className="bg-surface-inset shadow-2xl z-50 flex flex-col overflow-hidden rounded-lg"
             >
-              <div className="flex items-center justify-between border-b border-white/7 px-2.5 py-2">
-                <span className="text-[0.625rem] font-medium uppercase tracking-wider text-muted-foreground">
+              <div className="flex items-center justify-between px-2.5 py-2">
+                <span className="text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   Attached references
                 </span>
                 <span className="font-mono text-[0.625rem] text-muted-foreground">{options.length}</span>
@@ -340,16 +343,16 @@ export function StudioPromptField({ studio }: StudioScopedProps) {
                       className={cn(
                         "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors",
                         index === activeIndex
-                          ? "bg-white/8 text-foreground"
-                          : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+                          ? "bg-surface-hover text-foreground"
+                          : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
                       )}
                     >
-                      <span className="relative size-8 shrink-0 overflow-hidden rounded-md border border-white/10 bg-surface-raised">
+                      <span className="relative size-8 shrink-0 overflow-hidden rounded-md bg-surface-raised">
                         <MediaPoster item={reference.asset} alt="" sizes="32px" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
-                          <span className="shrink-0 font-mono text-[0.625rem] text-foreground/80">
+                          <span className="shrink-0 font-mono text-[0.625rem] text-foreground/90">
                             {reference.label}
                           </span>
                           <span className="truncate text-[0.625rem] text-muted-foreground">

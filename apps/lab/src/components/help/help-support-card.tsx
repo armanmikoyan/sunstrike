@@ -5,7 +5,7 @@ import { HELP_COPY, SUPPORT_EMAIL } from "./constants";
 
 export function HelpSupportCard() {
   return (
-    <div className="h-fit rounded-xl border border-white/8 glass-card p-4">
+    <div className="h-fit rounded-xl bg-surface-inset p-4">
       <h3 className="text-sm font-medium tracking-[-0.02em]">{HELP_COPY.stuckTitle}</h3>
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{HELP_COPY.stuckDescription}</p>
       <Button asChild size="cta-sm" className="mt-3.5 w-full">
@@ -14,7 +14,7 @@ export function HelpSupportCard() {
           {SUPPORT_EMAIL}
         </Link>
       </Button>
-      <div className="mt-3.5 flex items-center justify-between border-t border-white/6 pt-3 text-xs text-muted-foreground">
+      <div className="mt-3.5 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
         <span>{HELP_COPY.hours}</span>
         <span>{HELP_COPY.status}</span>
       </div>

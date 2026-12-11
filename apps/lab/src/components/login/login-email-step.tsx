@@ -41,7 +41,7 @@ export function LoginEmailStep({
         onChange={onEmailChange}
         required
         disabled={pending !== null}
-        className="mt-1.5 h-11 w-full rounded-lg border-white/8 bg-surface-raised text-sm placeholder:text-muted-foreground lg:text-[0.8125rem]"
+        className="mt-1.5 h-11 w-full rounded-lg border-transparent bg-surface-inset text-sm placeholder:text-muted-foreground lg:text-[0.8125rem]"
       />
       <Button
         type="submit"

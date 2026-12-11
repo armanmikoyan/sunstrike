@@ -62,9 +62,9 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
                   ) : outputItem ? (
                     <StudioPreviewStage studio={studio} />
                   ) : renderFailed ? (
-                    <div className="relative mx-auto flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-surface px-6 text-center xl:aspect-auto xl:h-full">
+                    <div className="relative mx-auto flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg bg-surface px-6 text-center xl:aspect-auto xl:h-full">
                       <div>
-                        <span className="mx-auto grid size-10 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-muted-foreground">
+                        <span className="mx-auto grid size-10 place-items-center rounded-full bg-surface-hover text-muted-foreground">
                           <TriangleAlert weight="bold" className="size-4" />
                         </span>
                         <p className="mt-3 text-sm font-medium">{STUDIO_COPY.preview.output.failedTitle}</p>
@@ -74,7 +74,7 @@ export function StudioPreview({ studio, children }: StudioPreviewProps) {
                       </div>
                     </div>
                   ) : !hasGenerations ? (
-                    <div className="rounded-xl border border-white/9 bg-surface px-5 py-12 text-center">
+                    <div className="rounded-lg bg-surface px-5 py-12 text-center">
                       <p className="text-xs font-medium">{STUDIO_COPY.preview.output.emptyTitle}</p>
                       <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted-foreground">
                         {STUDIO_COPY.preview.output.emptyBody}

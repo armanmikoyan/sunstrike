@@ -9,7 +9,7 @@ export function LoginFeedback({ error, step, pending, resending, cooldown, limit
     <div className="mt-4">
       <div aria-live="polite" className="min-h-5 text-xs leading-relaxed">
         {error ? (
-          <p role="alert" className="text-red-400">
+          <p role="alert" className="text-danger">
             {error}
           </p>
         ) : showCooldown ? (

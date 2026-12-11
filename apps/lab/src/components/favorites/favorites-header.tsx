@@ -11,7 +11,7 @@ export function FavoritesHeader() {
       title={FAVORITES_COPY.title}
       description={FAVORITES_COPY.description}
       action={
-        <Button asChild variant="subtle" size="cta-sm">
+        <Button asChild size="cta-sm">
           <Link href="/create/video">{FAVORITES_COPY.openInStudio}</Link>
         </Button>
       }

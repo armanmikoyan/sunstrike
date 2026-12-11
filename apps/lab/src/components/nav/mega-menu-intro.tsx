@@ -5,7 +5,7 @@ import type { MegaMenuIntroProps } from "./types";
 
 export function MegaMenuIntro({ menu, onClose }: MegaMenuIntroProps) {
   return (
-    <div className="flex flex-col border-b border-white/7 p-5">
+    <div className="flex flex-col border-b border-border p-5">
       <div>
         <div className="mb-3 text-xs text-muted-foreground">{menu.eyebrow}</div>
         <h2 className="text-[1.375rem] font-medium leading-[1.15] tracking-[-0.03em]">{menu.title}</h2>
@@ -14,7 +14,7 @@ export function MegaMenuIntro({ menu, onClose }: MegaMenuIntroProps) {
       <Button
         asChild
         variant="outline"
-        className="mt-4 w-fit rounded-lg border-white/10 bg-surface-raised hover:border-white/20 hover:bg-surface-hover hover:text-foreground"
+        className="mt-4 w-fit rounded-lg border-transparent bg-surface-inset hover:bg-surface-hover hover:text-foreground"
       >
         <Link href={menu.href} onClick={onClose}>
           {menu.cta}

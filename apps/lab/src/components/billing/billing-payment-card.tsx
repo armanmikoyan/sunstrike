@@ -4,7 +4,7 @@ import { BILLING_COPY } from "./constants";
 
 export function BillingPaymentCard() {
   return (
-    <div className="rounded-xl border border-white/8 bg-surface p-4">
+    <div className="rounded-xl bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <IconBox>
@@ -17,9 +17,9 @@ export function BillingPaymentCard() {
         </div>
         <span className="text-xs text-muted-foreground">{BILLING_COPY.payment.network}</span>
       </div>
-      <div className="mt-4 rounded-lg border border-white/6 bg-surface-inset p-3">
+      <div className="mt-4 rounded-lg border border-transparent bg-surface-inset p-3">
         <div className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded bg-white text-xs font-semibold text-[#1a1f71]">
+          <span className="flex size-7 items-center justify-center rounded bg-foreground text-xs font-semibold text-background">
             {BILLING_COPY.payment.badge}
           </span>
           <div>

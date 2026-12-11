@@ -16,7 +16,7 @@ export function AssetTile({ asset, favorite, onFavoriteChange }: AssetTileProps)
   const loaded = asset.kind === "audio" || remembered || failed;
 
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-white/7">
+    <div className="group relative overflow-hidden rounded-lg border border-transparent">
       <div className="relative w-full" style={{ aspectRatio: asset.aspect }}>
         <MediaPoster
           item={asset}
@@ -31,11 +31,10 @@ export function AssetTile({ asset, favorite, onFavoriteChange }: AssetTileProps)
           type="button"
           aria-label={`View ${asset.title}`}
           onClick={() => openMedia(asset, { favorite })}
-          className="absolute inset-0 z-[1] cursor-zoom-in rounded-lg focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-inset focus-visible:outline-none"
+          className="absolute inset-0 z-[1] cursor-zoom-in rounded-lg focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset focus-visible:outline-none"
         />
         {loaded ? (
           <>
-            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/5" />
             <MediaKindBadge kind={asset.kind} className="absolute left-2 top-2" />
             <div
               className={`pointer-events-auto absolute right-2 top-2 z-10 transition-opacity duration-200 ${

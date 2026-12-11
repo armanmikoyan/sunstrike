@@ -14,6 +14,7 @@ type SearchInputProps = {
   inputRef?: RefObject<HTMLInputElement | null>;
   onFocus?: ComponentProps<"input">["onFocus"];
   className?: string;
+  inputClassName?: string;
 };
 
 export function SearchInput({
@@ -26,6 +27,7 @@ export function SearchInput({
   inputRef,
   onFocus,
   className,
+  inputClassName,
 }: SearchInputProps) {
   const internalRef = useRef<HTMLInputElement>(null);
   const fieldRef = inputRef ?? internalRef;
@@ -58,8 +60,9 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         className={cn(
-          "h-9 w-full min-w-0 appearance-none rounded-lg border border-white/8 bg-surface-raised pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:border-white/15 focus-visible:border-white/8 focus-visible:bg-white/5 focus-visible:ring-0 lg:h-8 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+          "h-9 w-full min-w-0 appearance-none rounded-lg bg-surface-inset pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:ring-0 lg:h-8 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
           value ? "pr-9" : showHint ? "pr-2.5 lg:pr-11" : "pr-2.5",
+          inputClassName,
         )}
       />
 
@@ -70,14 +73,14 @@ export function SearchInput({
               type="button"
               onClick={clear}
               aria-label={clearLabel}
-              className="grid size-3.5 shrink-0 appearance-none place-items-center rounded-full bg-white/20 p-0 leading-none text-background transition-colors hover:bg-white/35"
+              className="grid size-3.5 shrink-0 appearance-none place-items-center rounded-full bg-foreground/20 p-0 leading-none text-background transition-colors hover:bg-foreground/35"
             >
               <X weight="bold" className="block size-3 shrink-0" strokeWidth={2.5} />
             </button>
           ) : (
             <kbd
               aria-hidden
-              className="pointer-events-none hidden min-w-12 items-center justify-center rounded border border-white/8 bg-white/5 px-1.5 py-0.5 font-mono text-xs leading-none text-muted-foreground lg:flex"
+              className="pointer-events-none hidden min-w-12 items-center justify-center rounded bg-surface-inset px-1.5 py-0.5 font-mono text-xs leading-none text-muted-foreground lg:flex"
             >
               {hint}
             </kbd>

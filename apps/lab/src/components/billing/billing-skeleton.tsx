@@ -40,7 +40,7 @@ export function UsageSkeleton() {
         title={BILLING_COPY.usage.title}
         description={BILLING_COPY.usage.description}
         action={
-          <Button variant="quiet" className="shrink-0 border-white/8">
+          <Button variant="quiet" className="shrink-0 border-transparent">
             <Download weight="bold" className="size-3" />
             {BILLING_COPY.receipts.download}
           </Button>
@@ -48,25 +48,25 @@ export function UsageSkeleton() {
       />
 
       <div className="p-5">
-        <div className="min-w-0 rounded-xl border border-white/8 bg-surface">
-          <div aria-hidden="true" className="skeleton-pulse divide-y divide-white/5.5">
+        <div className="min-w-0 overflow-hidden rounded-xl bg-surface-inset">
+          <div aria-hidden="true" className="skeleton-pulse divide-y divide-border ">
             {ROW_SLOTS.map((slot) => (
               <div key={slot} className="flex items-center gap-3 px-4 py-3">
-                <span className="size-7 shrink-0 rounded-lg border border-white/8 bg-surface-raised" />
+                <span className="size-7 shrink-0 rounded-lg border border-transparent bg-surface-inset" />
                 <div className="min-w-0 flex-1 space-y-1.5">
-                  <span className="block h-3.5 w-36 rounded bg-white/6" />
-                  <span className="block h-3 w-48 rounded bg-surface-raised" />
+                  <span className="block h-3.5 w-36 rounded bg-surface-inset" />
+                  <span className="block h-3 w-48 rounded bg-surface-inset" />
                 </div>
                 <div className="hidden w-24 shrink-0 sm:block">
-                  <span className="ml-auto block h-3 w-14 rounded bg-surface-raised" />
+                  <span className="ml-auto block h-3 w-14 rounded bg-surface-inset" />
                 </div>
                 <div className="w-16 shrink-0">
-                  <span className="ml-auto block h-3 w-10 rounded bg-white/6" />
+                  <span className="ml-auto block h-3 w-10 rounded bg-surface-inset" />
                 </div>
               </div>
             ))}
           </div>
-          <div className="border-t border-white/6 p-3 text-center">
+          <div className="border-t border-border p-3 text-center">
             <Link href="/help" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
               {BILLING_COPY.receipts.history}
             </Link>

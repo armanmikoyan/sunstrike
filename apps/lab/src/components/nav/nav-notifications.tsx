@@ -45,7 +45,7 @@ export function NavNotifications({ notifications: initial = [] }: { notification
               <Link href="/assets" className="items-start gap-2.5">
                 <span
                   className={cn(
-                    "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-white/5",
+                    "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-surface-inset",
                     item.readAt ? "text-muted-foreground" : "text-foreground",
                   )}
                 >

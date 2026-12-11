@@ -16,6 +16,6 @@ export const MODEL_MARK_LOGO_CLASSES = {
 export const MODEL_LOGO_CLASSES = "size-4 shrink-0 rounded-sm object-contain";
 
 export const MODEL_LOGO_FALLBACK_CLASSES =
-  "flex size-4 shrink-0 items-center justify-center rounded-sm bg-white/8 text-[0.5625rem] font-medium uppercase text-muted-foreground";
+  "flex size-4 shrink-0 items-center justify-center rounded-sm bg-surface-inset text-[0.5625rem] font-medium uppercase text-muted-foreground";
 
 export const MODEL_LOGO_GLYPH_CLASSES = "size-2.5";

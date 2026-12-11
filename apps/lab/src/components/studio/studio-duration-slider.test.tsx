@@ -30,7 +30,7 @@ describe("studio duration slider", () => {
 
     expect(ticks).toHaveLength(3);
     expect(ticks[1]).toHaveClass("bg-brand-secondary");
-    expect(ticks[0]).toHaveClass("bg-white/20");
+    expect(ticks[0]).toHaveClass("bg-foreground/20");
   });
 
   it("steps through the allowed durations only", () => {

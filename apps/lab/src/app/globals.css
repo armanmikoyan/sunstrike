@@ -6,79 +6,57 @@
 
 :root {
   color-scheme: dark;
-  --background: #0f1113;
+  --background: #15171b;
   --foreground: #ffffff;
-  --card: #0f1113;
-  --card-foreground: #ffffff;
-  --popover: #23262a;
-  --popover-foreground: #ffffff;
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-inset);
+  --popover-foreground: var(--foreground);
   --primary: #ffffff;
   --primary-foreground: #0f1113;
-  --secondary: #1e1f22;
-  --secondary-foreground: #ffffff;
-  --muted: #18191c;
-  --muted-foreground: #a8a8a8;
-  --accent: #2a2d32;
-  --accent-foreground: #ffffff;
+  --secondary: var(--surface-inset);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface);
+  --muted-foreground: #b6b7b9;
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--foreground);
   --destructive: var(--danger);
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.12);
   --ring: #ffffff;
-  --chart-1: #ffffff;
-  --chart-2: #c3c7cc;
-  --chart-3: #a8a8a8;
-  --chart-4: #62676e;
-  --chart-5: #3b3f45;
   --radius: 0.5rem;
   --sidebar: var(--background);
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0f1113;
-  --sidebar-accent: #1c1e20;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.09);
-  --sidebar-ring: #ffffff;
+  --sidebar-foreground: var(--foreground);
   --brand: #00fafa;
   --brand-foreground: #001414;
   --brand-hover: #00d4d4;
   --brand-secondary: #66fcfc;
   --brand-tertiary: #b3fefe;
   --danger: #f6a091;
-  --surface: #15171a;
-  --surface-raised: #1a1d21;
-  --surface-inset: #0d0f11;
-  --surface-hover: #20242a;
-  --surface-glass: rgba(255, 255, 255, 0.06);
-  --chrome: var(--sidebar);
+  --heart: #ff3b5c;
+  --surface: #15171b;
+  --surface-raised: #2c3139;
+  --surface-inset: #1e2125;
+  --surface-hover: #292e35;
+  --border: rgba(255, 255, 255, 0.05);
 }
 
 .dark {
   --background: #0f1113;
   --foreground: #ffffff;
-  --card: #0f1113;
-  --card-foreground: #ffffff;
-  --popover: #23262a;
-  --popover-foreground: #ffffff;
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-inset);
+  --popover-foreground: var(--foreground);
   --primary: #ffffff;
   --primary-foreground: #0f1113;
-  --secondary: #1e1f22;
-  --secondary-foreground: #ffffff;
-  --muted: #18191c;
+  --secondary: var(--surface-inset);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface);
   --muted-foreground: #a8a8a8;
-  --accent: #2a2d32;
-  --accent-foreground: #ffffff;
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--foreground);
   --destructive: var(--danger);
-  --border: rgba(255, 255, 255, 0.1);
-  --input: rgba(255, 255, 255, 0.12);
   --ring: #ffffff;
-  --sidebar: var(--background);
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0f1113;
-  --sidebar-accent: #1c1e20;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.09);
-  --sidebar-ring: #ffffff;
+  --sidebar-foreground: var(--foreground);
 }
 
 @theme inline {
@@ -97,37 +75,23 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
+  --color-danger: var(--danger);
+  --color-heart: var(--heart);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-hover: var(--brand-hover);
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-tertiary: var(--brand-tertiary);
   --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
   --color-surface-inset: var(--surface-inset);
+  --color-surface-raised: var(--surface-raised);
   --color-surface-hover: var(--surface-hover);
-  --color-surface-glass: var(--surface-glass);
+  --color-border: var(--border);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-space-mono);
-  --font-grotesk: var(--font-space-grotesk), sans-serif;
-  --font-serif: var(--font-instrument-serif), "Times New Roman", serif;
-  --font-display: var(--font-instrument-serif);
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.125rem;
   --radius-sm: calc(var(--radius) * 0.5);
@@ -141,12 +105,12 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply outline-ring/50;
   }
 
   html {
     @apply font-sans;
-    scrollbar-color: #3a3f45 transparent;
+    scrollbar-color: var(--surface-hover) transparent;
     scrollbar-width: thin;
   }
 
@@ -173,7 +137,7 @@
 
   /* Neutral selection: the brand cyan was too loud against body text. */
   ::selection {
-    background: rgba(255, 255, 255, 0.22);
+    background: color-mix(in srgb, var(--foreground) 22%, transparent);
     color: inherit;
   }
 }
@@ -190,70 +154,6 @@
 
   .text-balance {
     text-wrap: balance;
-  }
-
-  /* Structural nav bars match the library summary surface: a solid lift above
-     the page so labels always have contrast, with no see-through backdrop. */
-  .chrome-bar {
-    background-color: var(--chrome);
-    background-image: none;
-    box-shadow: none;
-  }
-
-  /* Content panels and cards share one surface fill so no card reads lighter
-     than another. Borders, not a second background shade, define the edge. */
-  .glass-panel,
-  .glass-card {
-    background-color: var(--surface);
-  }
-
-  .glass-card {
-    box-shadow: 0 1.5rem 3rem -2rem rgba(0, 0, 0, 0.55);
-  }
-
-  /* Portalled menus, select content and dialogs float over video and images.
-     The backdrop is strongly blurred and darkened, then lightly tinted, so the
-     media reads as frosted glass without hurting text contrast. */
-  .glass-menu {
-    background-color: color-mix(in srgb, var(--surface) 82%, transparent);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.008));
-    -webkit-backdrop-filter: blur(2.5rem) saturate(140%) brightness(0.5);
-    backdrop-filter: blur(2.5rem) saturate(140%) brightness(0.5);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 1.5rem 4rem -1rem rgba(0, 0, 0, 0.6);
-  }
-
-  /* The mega menu meets the navbar directly, so its top edge must not draw a
-     second hairline below the header's own border. */
-  .glass-menu.mega-menu-panel {
-    box-shadow: 0 1.5rem 4rem -1rem rgba(0, 0, 0, 0.6);
-  }
-
-  /* Bottom fade on the explore wall; derived from theme tokens. */
-  .video-wall-fade {
-    background-image: linear-gradient(
-      to bottom,
-      transparent 74%,
-      color-mix(in srgb, var(--surface) 55%, transparent) 92%,
-      var(--background) 100%
-    );
-  }
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-menu {
-    background-color: var(--surface);
-    background-image: none;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass-menu {
-    background-color: var(--surface);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 
@@ -316,18 +216,20 @@
 @keyframes skeleton-pulse {
   0%,
   100% {
-    background-color: rgba(255, 255, 255, 0.06);
+    opacity: 1;
   }
   50% {
-    background-color: rgba(255, 255, 255, 0.12);
+    opacity: 0.55;
   }
 }
 
 /* 1.5s is the calm end of the usual 1.2–1.8s loading-pulse range: clearly
-   alive, but it breathes rather than flickers. Only the fill animates. */
+   alive, but it breathes rather than flickers. Every skeleton fill uses the
+   raised surface so loading states read the same across the product. */
 .skeleton-pulse {
+  background-color: var(--surface-raised);
   animation: skeleton-pulse 1500ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  will-change: background-color;
+  will-change: opacity;
 }
 
 @keyframes field-shake {

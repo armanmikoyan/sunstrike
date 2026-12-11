@@ -7,6 +7,9 @@ import {
   VinylRecordIcon as Disc3,
   FilmStripIcon as Film,
   ImageIcon,
+  PencilSimpleIcon as PencilSimple,
+  ArrowsOutIcon as ArrowsOut,
+  SlidersHorizontalIcon as Sliders,
   CornersOutIcon as Maximize2,
   MicrophoneIcon as Mic,
   MusicNoteIcon as Music,
@@ -27,9 +30,12 @@ export const NAV_FEATURE_ICONS: Record<string, LucideIcon> = {
   film: Film,
   image: ImageIcon,
   "maximize-2": Maximize2,
+  "arrows-out": ArrowsOut,
   mic: Mic,
   music: Music,
+  pencil: PencilSimple,
   shapes: Shapes,
+  sliders: Sliders,
   "wand-sparkles": WandSparkles,
   waves: Waves,
 };
@@ -80,6 +86,90 @@ export const MEGA_MENUS: MegaMenu[] = [
         href: "/create/image",
         icon: Maximize2,
       },
+      {
+        name: "Inpaint",
+        description: "Replace a region and keep the rest intact.",
+        href: "/create/image",
+        icon: PencilSimple,
+      },
+    ],
+    models: [
+      {
+        name: "Nano Banana 3",
+        slug: "nano-banana-3",
+        description: "Google's flagship image model for detailed edits and text.",
+        badge: "New",
+        vendor: "Google",
+      },
+      {
+        name: "Seedream 5.5",
+        slug: "seedream-5-5",
+        description: "ByteDance stills with rich detail and reference control.",
+        badge: "Top",
+        vendor: "ByteDance",
+      },
+      {
+        name: "GPT Image 2.6 Sunburst",
+        slug: "gpt-image-2-6-sunburst",
+        description: "OpenAI images with strong typography and layout.",
+        vendor: "OpenAI",
+      },
+      {
+        name: "FLUX 3.1 Image",
+        slug: "flux-3-1-image",
+        description: "High-fidelity stills and edits from Black Forest Labs.",
+        vendor: "Black Forest Labs",
+      },
+      {
+        name: "Ideogram 4.6",
+        slug: "ideogram-4-6",
+        description: "Type-led images and precise, clean edits.",
+        vendor: "Ideogram",
+      },
+      {
+        name: "Kling Image 4.0",
+        slug: "kling-image-4-0",
+        description: "Editorial and product stills with 8K detail.",
+        vendor: "Kling AI",
+      },
+      {
+        name: "Nano Banana 2.1",
+        slug: "nano-banana-2-1",
+        description: "Fast everyday images with consistent references.",
+        vendor: "Google",
+      },
+      {
+        name: "Seedream 5.0 Pro",
+        slug: "seedream-5-0-pro",
+        description: "High-detail stills with reliable prompt following.",
+        badge: "New",
+        vendor: "ByteDance",
+      },
+      {
+        name: "FLUX 2 Pro",
+        slug: "flux-2-pro",
+        description: "Precise images and edits with strong realism.",
+        vendor: "Black Forest Labs",
+      },
+      {
+        name: "Recraft V4.1",
+        slug: "recraft-v4-1",
+        description: "Design-led art, vectors and brand assets.",
+        badge: "New",
+        vendor: "Recraft",
+      },
+      {
+        name: "Qwen Image 3.0",
+        slug: "qwen-image-3-0",
+        description: "Affordable stills with sharp prompt adherence.",
+        vendor: "Alibaba",
+      },
+      {
+        name: "Grok Imagine Image 2.0",
+        slug: "grok-imagine-image-2-0",
+        description: "Fast, expressive images from xAI.",
+        vendor: "xAI",
+      },
     ],
     previews: [],
   },
@@ -127,6 +217,98 @@ export const MEGA_MENUS: MegaMenu[] = [
         description: "Clean detail and extend to 4K.",
         href: "/create/video",
         icon: Maximize2,
+      },
+      {
+        name: "Extend",
+        description: "Continue a shot for a longer cut.",
+        href: "/create/video",
+        icon: ArrowsOut,
+      },
+    ],
+    models: [
+      {
+        name: "Seedance 2.5",
+        slug: "seedance-2-5",
+        description: "Long multimodal takes with native audio and precise edits.",
+        badge: "Top",
+        vendor: "ByteDance",
+      },
+      {
+        name: "Kling 4.0",
+        slug: "kling-4-0",
+        description: "Cinematic motion with native audio and 4K output.",
+        badge: "Top",
+        vendor: "Kling AI",
+      },
+      {
+        name: "Wan 3.0",
+        slug: "wan-3-0",
+        description: "Multi-shot video with sound, references and extension.",
+        vendor: "Alibaba",
+      },
+      {
+        name: "Veo 3.1",
+        slug: "veo-3-1",
+        description: "Google video with native audio and film-grade detail.",
+        vendor: "Google",
+      },
+      {
+        name: "MiniMax H3",
+        slug: "minimax-h3",
+        description: "Fast, reference-driven video with native sound.",
+        badge: "New",
+        vendor: "MiniMax",
+      },
+      {
+        name: "HappyWan",
+        slug: "happywan",
+        description: "Playful motion and expressive character video.",
+        badge: "New",
+        vendor: "Alibaba",
+      },
+      {
+        name: "Grok Imagine Video 1.5",
+        slug: "grok-video-1-5",
+        description: "Quick ideation video with audio and image starts.",
+        vendor: "xAI",
+      },
+      {
+        name: "LTX 2.5 Fast",
+        slug: "ltx-2-5-fast",
+        description: "Low-cost drafts with audio and high frame rates.",
+        vendor: "Lightricks",
+      },
+      {
+        name: "Seedance 2.0",
+        slug: "seedance-2-0",
+        description: "Proven multimodal video with native audio.",
+        vendor: "ByteDance",
+      },
+      {
+        name: "Kling 4.0 Flash",
+        slug: "kling-4-0-flash",
+        description: "Fast 720p motion for quick iteration.",
+        vendor: "Kling AI",
+      },
+      {
+        name: "Wan 3.0 Prime",
+        slug: "wan-3-0-prime",
+        description: "Reference-led video with multi-shot control.",
+        vendor: "Alibaba",
+      },
+      {
+        name: "Vidu Q3",
+        slug: "vidu-q3",
+        description: "Character-consistent video with start and end frames.",
+        badge: "New",
+        vendor: "Vidu",
+      },
+      {
+        name: "PixVerse V6",
+        slug: "pixverse-v6",
+        description: "Stylised motion with audio at low cost.",
+        badge: "New",
+        vendor: "PixVerse",
       },
     ],
     previews: [],
@@ -176,6 +358,79 @@ export const MEGA_MENUS: MegaMenu[] = [
         href: "/create/audio",
         icon: WandSparkles,
       },
+      {
+        name: "Stem split",
+        description: "Separate dialogue, music and effects.",
+        href: "/create/audio",
+        icon: Sliders,
+      },
+    ],
+    models: [
+      {
+        name: "Seed Audio 1.0",
+        slug: "seed-audio-1-0",
+        description: "ByteDance audio with natural speech and effects.",
+        vendor: "ByteDance",
+      },
+      {
+        name: "MiniMax Speech 2.8 HD",
+        slug: "minimax-speech-2-8",
+        description: "Expressive speech with voice cloning.",
+        vendor: "MiniMax",
+      },
+      {
+        name: "MiniMax Music 2.6",
+        slug: "minimax-music-2-6",
+        description: "Prompt-to-music with song structure control.",
+        vendor: "MiniMax",
+      },
+      {
+        name: "Lyria 3 Pro",
+        slug: "lyria-3-pro",
+        description: "Google music generation for score and ambience.",
+        vendor: "Google",
+      },
+      {
+        name: "Qwen3-TTS 1.7B",
+        slug: "qwen3-tts-1-7b-customvoice",
+        description: "Multilingual speech with custom voices.",
+        vendor: "Alibaba",
+      },
+      {
+        name: "Inworld TTS 2",
+        slug: "inworld-tts-2",
+        description: "Low-latency speech with emotional range.",
+        vendor: "Inworld AI",
+      },
+      {
+        name: "Fish Audio S2.1 Pro",
+        slug: "fish-audio-s2-1-pro",
+        description: "Fast voice cloning and multilingual speech.",
+        vendor: "Fish Audio",
+      },
+      {
+        name: "HeyGen Voice 1.0",
+        slug: "heygen-voice-1-0",
+        description: "Studio voiceovers matched to avatars.",
+        vendor: "HeyGen",
+      },
+      {
+        name: "Gemini 3.8 Flash TTS",
+        slug: "gemini-3-8-flash-tts",
+        description: "Fast, natural speech from Google.",
+        vendor: "Google",
+      },
+      {
+        name: "Mirelo SFX 1.5",
+        slug: "mirelo-sfx-1-5",
+        description: "Prompt-driven sound effects and foley.",
+        vendor: "Mirelo",
+      },
+      {
+        name: "ACE-Step 1.5 Turbo",
+        slug: "ace-step-1-5-turbo",
+        description: "Open music generation with quick takes.",
+      },
     ],
     previews: [],
   },
@@ -186,19 +441,10 @@ export const NOTIFICATIONS_COPY = {
   empty: "You're all caught up.",
 };
 
-export const MEGA_MENU_COPY = {
-  priceNote: "Every generation shows its price before you start.",
-  recentGenerations: "Recent generations",
-  payg: "Pay as you go",
-};
-
 export const NAV_COPY = {
   home: "Wildscape.ai home",
   openNavigation: "Open navigation",
   tools: "Studio tools",
-  search: "Search the studio",
-  compactSearch: "Search",
-  clearSearch: "Clear search",
 };
 
 export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
@@ -206,8 +452,6 @@ export const NOTIFICATION_TYPE_LABELS: Record<string, string> = {
   generation_failed: "Generation failed",
 };
 
-export const NARROW_QUERY = "(max-width: 767px)";
-
-export const PANEL_MAX_WIDTH = 712;
+export const PANEL_MAX_WIDTH = 760;
 export const PANEL_GUTTER = 8;
 export const MENU_CLOSE_DELAY_MS = 110;

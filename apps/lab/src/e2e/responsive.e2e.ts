@@ -9,7 +9,6 @@ for (const width of widths) {
     await openApp(page, "/assets");
 
     await expectNoHorizontalOverflow(page);
-    await expect(page.getByRole("searchbox", { name: "Search the studio" })).toBeVisible();
 
     const hamburger = page.getByRole("button", { name: "Open navigation" });
     const toolNav = page.locator('nav[aria-label="Studio tools"]');

@@ -50,20 +50,20 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
         className="mt-5 w-full"
       />
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-white/8">
-        <div className="hidden grid-cols-[1fr_14rem] border-b border-white/6 bg-surface px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground md:grid">
+      <div className="mt-4 overflow-hidden rounded-2xl bg-surface">
+        <div className="hidden grid-cols-[1fr_14rem] bg-surface px-5 py-3 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground md:grid">
           <span>Model</span>
           <span className="text-right">Rate</span>
         </div>
 
         {models.length === 0 ? (
-          <p role="status" className="bg-card px-5 py-6 text-xs text-muted-foreground">
+          <p role="status" className="bg-surface px-5 py-6 text-xs text-muted-foreground">
             {PRICING_COPY.rates.unavailable}
           </p>
         ) : null}
 
         <AnimatedHeight>
-          <div className="relative divide-y divide-white/5.5">
+          <div className="relative">
             <AnimatePresence initial={false} mode="popLayout">
               {visible.map((row) => (
                 <motion.div
@@ -76,7 +76,7 @@ export function PricingModelRates({ models = [] }: PricingModelsProps) {
                     transition: reduceMotion ? INSTANT_TRANSITION : { duration: 0.1 },
                   }}
                   transition={reduceMotion ? INSTANT_TRANSITION : LAYOUT_SPRING}
-                  className="grid gap-3 bg-card px-5 py-4 md:grid-cols-[1fr_14rem] md:items-start md:gap-6"
+                  className="relative grid gap-3 bg-surface px-5 py-4 after:absolute after:inset-x-5 after:bottom-0 after:h-px after:bg-border after:content-[''] last:after:hidden md:grid-cols-[1fr_14rem] md:items-start md:gap-6"
                 >
                   <PricingModelRow row={row} />
                 </motion.div>

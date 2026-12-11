@@ -23,7 +23,7 @@ export function MediaCard({
   const loaded = item.kind === "audio" || remembered;
 
   return (
-    <article className={cn("group relative overflow-hidden rounded-xl bg-card", className)}>
+    <article className={cn("group relative overflow-hidden rounded-xl bg-surface", className)}>
       <div
         className={cn("relative w-full overflow-hidden", fill ? "h-full" : "aspect-3/4")}
         style={!fill && aspect ? { aspectRatio: aspect } : undefined}
@@ -39,7 +39,7 @@ export function MediaCard({
           type="button"
           aria-label={`View ${item.title}`}
           onClick={() => openMedia(item, { favorite })}
-          className="absolute inset-0 z-[1] cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-inset focus-visible:outline-none"
+          className="absolute inset-0 z-[1] cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset focus-visible:outline-none"
         />
         <MediaCardOverlay item={item} loaded={loaded} favorite={favorite} onFavoriteChange={onFavoriteChange} />
       </div>

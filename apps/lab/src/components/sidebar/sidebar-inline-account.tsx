@@ -31,7 +31,7 @@ export function SidebarInlineAccount({
     return (
       <div aria-hidden className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2">
         <AccountAvatar variant="loading" />
-        <span className="h-2 w-20 skeleton-pulse rounded-full bg-secondary" />
+        <span className="h-2 w-20 skeleton-pulse rounded-full bg-surface-raised" />
       </div>
     );
   }
@@ -42,7 +42,7 @@ export function SidebarInlineAccount({
         href={loginHref}
         onClick={onNavigate}
         aria-label={ACCOUNT_MENU_COPY.login}
-        className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground"
+        className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-muted-foreground outline-none transition-colors hover:bg-surface-hover hover:text-foreground"
       >
         <AccountAvatar variant="login" />
         <AccountRowLabel>{ACCOUNT_MENU_COPY.login}</AccountRowLabel>

@@ -25,7 +25,7 @@ export function QuantitySlider({ value, min, max, onValueChange, ariaLabel, clas
       onLostPointerCapture={clearDrag}
       style={{ perspective: `${PERSPECTIVE}px` }}
       className={cn(
-        "group relative flex h-8 w-full cursor-grab touch-none select-none items-center overflow-hidden active:cursor-grabbing mask-[linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]",
+        "group relative flex h-8 w-full cursor-grab touch-none select-none items-center overflow-hidden active:cursor-grabbing",
         className,
       )}
     >
@@ -48,7 +48,7 @@ export function QuantitySlider({ value, min, max, onValueChange, ariaLabel, clas
               }}
               className={cn(
                 "absolute left-1/2 top-1/2 -ml-px w-px rounded-full",
-                major ? "-mt-2 h-4 bg-white/35" : "-mt-1.25 h-2.5 bg-white/20",
+                major ? "-mt-2 h-4 bg-foreground/35" : "-mt-1.25 h-2.5 bg-foreground/20",
               )}
             />
           );

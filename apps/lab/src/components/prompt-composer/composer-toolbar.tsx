@@ -15,20 +15,20 @@ export function ComposerToolbar({ composer }: ComposerProps) {
         <ComposerAttachMenu composer={composer} />
       </div>
 
-      <span className="hidden h-3.5 w-px shrink-0 bg-white/8 sm:block" />
+      <span className="hidden h-3.5 w-px shrink-0 bg-surface-hover sm:block" />
 
       <div className="order-1 flex w-full min-w-0 items-center gap-1 sm:order-none sm:contents">
         <ComposerModelMenu composer={composer} />
       </div>
 
-      <span className="order-3 h-3.5 w-px shrink-0 bg-white/8 sm:order-none" />
+      <span className="order-3 h-3.5 w-px shrink-0 bg-surface-hover sm:order-none" />
 
       <div className="order-4 flex min-w-0 items-center gap-1 sm:order-none sm:contents">
         {composer.mode === "audio" ? null : (
           <>
             <ComposerAspectMenu composer={composer} />
             {composer.durationOptions.length > 0 ? (
-              <span aria-hidden className="h-3.5 w-px shrink-0 bg-white/8" />
+              <span aria-hidden className="h-3.5 w-px shrink-0 bg-surface-hover" />
             ) : null}
           </>
         )}

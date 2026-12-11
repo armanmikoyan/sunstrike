@@ -22,7 +22,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
         {notifications.length === 0 ? (
           <p className="text-xs text-muted-foreground">{SETTINGS_COPY.notifications.empty}</p>
         ) : (
-          <div className="divide-y divide-white/6 rounded-xl border border-white/7">
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
             {notifications.map((notification) => (
               <button
                 key={notification.id}
@@ -32,7 +32,7 @@ export function SettingsNotificationsPane({ notifications: initial = [] }: { not
               >
                 <span
                   className={cn(
-                    "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-white/5",
+                    "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-surface-inset",
                     notification.readAt ? "text-muted-foreground" : "text-foreground",
                   )}
                 >

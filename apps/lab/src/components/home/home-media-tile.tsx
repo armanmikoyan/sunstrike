@@ -45,8 +45,8 @@ export function HomeMediaTile({
       {showBadges && loaded ? <MediaKindBadge kind={item.kind} className="absolute left-2.5 top-2.5" /> : null}
 
       {showCost && loaded ? (
-        <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-md border border-white/25 bg-black/75 px-2.5 py-2 text-sm font-normal leading-none text-white shadow-[0_0.125rem_0.625rem_rgba(0,0,0,0.5)] backdrop-blur-md transition-opacity duration-200 group-hover:opacity-0">
-          <Coins weight="bold" className="size-3.5 text-white/70" aria-hidden />
+        <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 rounded-md border border-transparent bg-background/75 px-2.5 py-2 text-sm font-normal leading-none text-foreground shadow-[0_0.125rem_0.625rem_rgba(0,0,0,0.5)] backdrop-blur-md transition-opacity duration-200 group-hover:opacity-0">
+          <Coins weight="bold" className="size-3.5 text-foreground/70" aria-hidden />
           <span className="tabular-nums font-normal">{formatUSD(item.cost)}</span>
           <span className="sr-only"> to generate {item.title}</span>
         </span>

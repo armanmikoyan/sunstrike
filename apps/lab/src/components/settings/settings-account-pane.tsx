@@ -25,24 +25,24 @@ export function SettingsAccountPane({ user = null }: { user?: User | null }) {
             id="account-email"
             type="email"
             defaultValue={user?.email ?? ""}
-            className="mt-1.5 h-9 rounded-lg border-white/8 bg-surface"
+            className="mt-1.5 h-9 rounded-lg bg-surface-inset"
           />
         </SettingsField>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsField label={SETTINGS_COPY.account.userId}>
-            <div className="mt-1.5 flex h-9 items-center rounded-lg border border-white/8 bg-surface px-3 font-mono text-muted-foreground">
+            <div className="mt-1.5 flex h-9 items-center rounded-lg bg-surface-inset px-3 font-mono text-muted-foreground">
               {user?.id ?? "—"}
             </div>
           </SettingsField>
           <SettingsField label={SETTINGS_COPY.account.createdAt}>
-            <div className="mt-1.5 flex h-9 items-center rounded-lg border border-white/8 bg-surface px-3 text-muted-foreground">
+            <div className="mt-1.5 flex h-9 items-center rounded-lg bg-surface-inset px-3 text-muted-foreground">
               {created}
             </div>
           </SettingsField>
         </div>
 
-        <div className="flex justify-end border-t border-white/6 pt-4">
+        <div className="flex justify-end border-t border-border pt-4">
           <SettingsSaveButton />
         </div>
       </div>

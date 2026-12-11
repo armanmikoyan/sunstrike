@@ -9,5 +9,4 @@ export type HeadingProps = {
 
 export type PageHeaderProps = HeadingProps & {
   eyebrow?: string;
-  divider?: boolean;
 };

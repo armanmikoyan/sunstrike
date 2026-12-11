@@ -60,7 +60,7 @@ export function MediaAudio({ item, durationLabel }: MediaAudioProps) {
   return (
     <div className="relative z-10 flex size-full min-h-0 flex-col">
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-8 px-6">
-        <span className="grid size-12 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 backdrop-blur-xl">
+        <span className="grid size-12 place-items-center rounded-full border border-transparent bg-surface-inset text-foreground/70 backdrop-blur-xl">
           <Waveform weight="bold" className="size-5" />
         </span>
         <StudioAudioWave className="w-full max-w-2xl opacity-80" />

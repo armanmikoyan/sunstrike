@@ -16,27 +16,23 @@ export const CODE_BOX_HIDDEN = { opacity: 0, y: 16, scale: 0.84 };
 export const CODE_BOX_SHOWN = { opacity: 1, y: 0, scale: 1 };
 
 export const CODE_EMPTY_TONE = {
-  borderColor: "rgba(102, 252, 252, 0.22)",
-  backgroundColor: "rgba(0, 250, 250, 0.04)",
-  boxShadow: "0 0 0 rgba(0, 250, 250, 0)",
+  borderColor: "var(--border)",
+  boxShadow: "0 0 0 transparent",
 };
 
 export const CODE_FILLED_TONE = {
-  borderColor: "rgba(0, 250, 250, 0.55)",
-  backgroundColor: "rgba(0, 250, 250, 0.1)",
-  boxShadow: "0 0 18px rgba(0, 250, 250, 0.14)",
+  borderColor: "color-mix(in srgb, var(--brand) 55%, transparent)",
+  boxShadow: "0 0 18px color-mix(in srgb, var(--brand) 14%, transparent)",
 };
 
 export const CODE_FOCUSED_TONE = {
-  borderColor: "rgba(179, 254, 254, 0.85)",
-  backgroundColor: "rgba(0, 250, 250, 0.09)",
-  boxShadow: "0 0 0 3px rgba(0, 250, 250, 0.16)",
+  borderColor: "color-mix(in srgb, var(--brand-tertiary) 85%, transparent)",
+  boxShadow: "0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent)",
 };
 
 export const CODE_BUSY_TONE = {
-  borderColor: "rgba(102, 252, 252, 0.85)",
-  backgroundColor: "rgba(0, 250, 250, 0.16)",
-  boxShadow: "0 0 22px rgba(0, 250, 250, 0.24)",
+  borderColor: "color-mix(in srgb, var(--brand-secondary) 85%, transparent)",
+  boxShadow: "0 0 22px color-mix(in srgb, var(--brand) 24%, transparent)",
 };
 
 export const loginErrors: LoginErrors = {

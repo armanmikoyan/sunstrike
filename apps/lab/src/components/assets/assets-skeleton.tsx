@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import { cn } from "cn";
 import { PageShell } from "@/ui/page-shell";
 import { AssetsDropZone } from "./assets-drop-zone";
@@ -15,11 +14,9 @@ const SKELETON_GROUPS = 1;
  * square tiles because an account's real aspect ratios are unknown here.
  */
 export function AssetsSkeleton() {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   return (
     <PageShell>
-      <AssetsHeader fileInputRef={fileInputRef} />
+      <AssetsHeader />
       <AssetsDropZone />
 
       <div aria-hidden="true" data-assets-skeleton>
@@ -36,7 +33,7 @@ export function AssetsSkeleton() {
                 )}
               >
                 {option.label}
-                <span className="h-2.5 w-2 rounded-sm bg-white/8" />
+                <span className="h-2.5 w-2 rounded-sm bg-surface-hover" />
                 {index === 0 ? <span className="absolute inset-x-0 -bottom-1 h-px bg-foreground/40" /> : null}
               </span>
             ))}
@@ -46,16 +43,16 @@ export function AssetsSkeleton() {
         <div className="mt-3 flex flex-col gap-7">
           {Array.from({ length: SKELETON_GROUPS }, (_, group) => (
             <section key={group}>
-              <div className="sticky top-12 z-20 -mx-1 flex h-8 items-center gap-2 bg-background/90 px-1 backdrop-blur">
-                <span className="h-3 w-12 rounded bg-white/5" />
-                <span className="h-2.5 w-3 rounded bg-white/5" />
+              <div className="sticky top-12 z-20 -mx-1 flex h-8 items-center gap-2 bg-background px-1 backdrop-blur">
+                <span className="h-3 w-12 rounded bg-surface-inset" />
+                <span className="h-2.5 w-3 rounded bg-surface-inset" />
               </div>
 
               <div className="relative mt-2 columns-2 gap-2.5 sm:columns-3 lg:columns-4 xl:columns-6">
                 {Array.from({ length: 12 }, (_value, index) => (
                   <div
                     key={index}
-                    className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-white/7 bg-surface-raised"
+                    className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-transparent bg-surface-raised"
                   />
                 ))}
               </div>

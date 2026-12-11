@@ -27,7 +27,7 @@ function StudioPreviewMedia({ studio, item }: StudioPreviewMediaProps) {
 
   if (!item) {
     return (
-      <div className="relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-surface shadow-[0_1.875rem_6.25rem_-2.5rem_rgba(0,0,0,0.9)] xl:aspect-auto xl:h-full">
+      <div className="relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface shadow-[0_1.875rem_6.25rem_-2.5rem_rgba(0,0,0,0.9)] xl:aspect-auto xl:h-full">
         <StudioPreviewEmpty mode={studio.mode} task={studio.task} taskLabel={studio.taskLabel} />
       </div>
     );
@@ -35,7 +35,7 @@ function StudioPreviewMedia({ studio, item }: StudioPreviewMediaProps) {
 
   if (isAudio && !media) {
     return (
-      <div className="relative mx-auto flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-surface px-8 shadow-[0_1.875rem_6.25rem_-2.5rem_rgba(0,0,0,0.9)] sm:px-12 xl:aspect-auto xl:h-full">
+      <div className="relative mx-auto flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg bg-surface px-8 shadow-[0_1.875rem_6.25rem_-2.5rem_rgba(0,0,0,0.9)] sm:px-12 xl:aspect-auto xl:h-full">
         <StudioAudioWave className="w-full max-w-140 opacity-80" />
       </div>
     );
@@ -44,7 +44,7 @@ function StudioPreviewMedia({ studio, item }: StudioPreviewMediaProps) {
   return (
     <div
       className={cn(
-        "relative mx-auto flex aspect-[4/3] w-full min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-surface shadow-[0_1.875rem_6.25rem_-2.5rem_rgba(0,0,0,0.9)] xl:aspect-auto xl:h-full",
+        "relative mx-auto flex aspect-[4/3] w-full min-w-0 flex-col overflow-hidden rounded-lg bg-surface shadow-[0_1.875rem_6.25rem_-2.5rem_rgba(0,0,0,0.9)] xl:aspect-auto xl:h-full",
       )}
     >
       {media && media.kind !== "video" ? (

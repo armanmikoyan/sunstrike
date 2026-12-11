@@ -21,6 +21,7 @@ import { cn } from "cn";
 import {
   DEFAULT_TASK,
   SKELETON_BAR,
+  SKELETON_DETAIL,
   SKELETON_SURFACE,
   STUDIO_COPY,
   STUDIO_LABELS,
@@ -43,12 +44,12 @@ function modeFromPath(pathname: string): GenerationMode {
 function SelectSkeleton({ label, width, icon }: { label: string; width: string; icon?: React.ReactNode }) {
   return (
     <div className="mt-5">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
         {icon}
         {label}
       </p>
       <div className={cn(SKELETON_SURFACE, "mt-2 flex h-9 items-center justify-between px-3 skeleton-pulse")}>
-        <span className={cn(SKELETON_BAR, width)} />
+        <span className={cn(SKELETON_DETAIL, width)} />
         <ChevronDown weight="bold" className="size-3.5 text-muted-foreground/80" />
       </div>
     </div>
@@ -83,21 +84,22 @@ export function StudioSkeleton() {
 
   return (
     <div className="flex min-h-[calc(100vh-3rem)] flex-col lg:h-[calc(100vh-3rem)] lg:min-h-180 lg:overflow-hidden">
-      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-border px-3 sm:px-4">
+      <div className="flex h-12 shrink-0 items-center gap-3 bg-background px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="grid size-7 place-items-center rounded-lg text-muted-foreground">
             <ArrowLeft weight="bold" className="size-3.5" />
           </span>
-          <span className="hidden h-4 w-px bg-border sm:inline" />
-          <span className="hidden shrink-0 whitespace-nowrap text-xs font-medium sm:inline">{STUDIO_LABELS[mode]}</span>
+          <span className="hidden shrink-0 whitespace-nowrap text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground sm:inline">
+            {STUDIO_LABELS[mode]}
+          </span>
           {taskTabs.length > 0 ? (
-            <div className="ml-0.5 flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg border border-white/6 bg-surface-raised p-0.5 sm:ml-1">
+            <div className="ml-0.5 flex min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg bg-surface-inset p-0.5 sm:ml-1">
               {taskTabs.map((tab) => (
                 <span
                   key={tab.task}
                   className={cn(
                     "flex h-6 shrink-0 items-center rounded-md px-1.5 text-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground sm:px-2.5 sm:text-xs",
-                    activeTask === tab.task && "bg-white/8 text-foreground",
+                    activeTask === tab.task && "bg-surface-hover text-foreground",
                   )}
                 >
                   {tab.label}
@@ -109,11 +111,11 @@ export function StudioSkeleton() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="flex w-full shrink-0 flex-col border-b border-border bg-background lg:w-90 lg:border-b-0 lg:border-r">
+        <div className="flex w-full shrink-0 flex-col bg-surface lg:my-3 lg:ml-3 lg:w-90 lg:overflow-hidden lg:rounded-lg">
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {fields.inputs && slots.length > 0 ? (
               <div className="mt-5">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <p className="flex items-center gap-1.5 text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                   <Images weight="bold" className="size-3.5" />
                   {STUDIO_COPY.controls.library}
                 </p>
@@ -134,7 +136,7 @@ export function StudioSkeleton() {
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <span className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/12 bg-surface text-muted-foreground">
+                      <span className="flex size-17.5 flex-col items-center justify-center gap-1.5 rounded-lg bg-surface-inset text-muted-foreground">
                         <Plus weight="bold" className="size-3.5" />
                         <span className="text-xs">{STUDIO_COPY.controls.add}</span>
                       </span>
@@ -178,10 +180,12 @@ export function StudioSkeleton() {
             {fields.prompt ? (
               <div className="mt-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.prompt}</span>
+                  <span className="text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                    {STUDIO_COPY.controls.prompt}
+                  </span>
                   <StudioFieldBadge required />
                 </div>
-                <div className="mt-2 overflow-hidden rounded-lg border border-white/8 bg-surface">
+                <div className="mt-2 overflow-hidden rounded-lg bg-surface-inset">
                   <div className="relative">
                     <div
                       className={cn(
@@ -194,7 +198,7 @@ export function StudioSkeleton() {
                         : STUDIO_COPY.controls.placeholders[mode]}
                     </div>
                     {hasReferences ? (
-                      <span className="absolute bottom-2 left-3 inline-flex h-7 items-center rounded-full border border-white/10 px-2.5 font-mono text-[0.6875rem] text-muted-foreground">
+                      <span className="absolute bottom-2 left-3 inline-flex h-7 items-center rounded-full bg-foreground/10 px-2.5 font-mono text-[0.6875rem] text-muted-foreground">
                         {STUDIO_COPY.controls.referenceAssets}
                       </span>
                     ) : null}
@@ -204,14 +208,14 @@ export function StudioSkeleton() {
             ) : null}
           </div>
 
-          <div className="border-t border-border bg-surface p-4">
+          <div className="bg-surface p-4">
             <Button type="button" size="cta" tabIndex={-1} aria-hidden className="w-full whitespace-nowrap">
               {STUDIO_COPY.controls.generate[mode]}
               <span aria-hidden className="opacity-60">
                 ·
               </span>
               <span className="inline-flex w-9 shrink-0 justify-center">
-                <span className={cn(SKELETON_BAR, "h-3 w-8 skeleton-pulse bg-brand-foreground/25")} />
+                <span className={cn(SKELETON_BAR, "h-3 w-8 skeleton-pulse")} />
               </span>
             </Button>
           </div>
@@ -242,23 +246,22 @@ export function StudioSkeleton() {
                 <>
                   <div className="flex min-w-0 flex-col gap-4 xl:relative xl:block xl:pr-[19rem]">
                     <div className="min-w-0 xl:h-[34rem]">
-                      <div className="skeleton-pulse relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-surface xl:aspect-auto xl:h-full" />
+                      <div className="skeleton-pulse relative mx-auto aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-raised xl:aspect-auto xl:h-full" />
                     </div>
                     <div className="w-full min-w-0 shrink-0 xl:absolute xl:inset-y-0 xl:right-0 xl:w-72">
-                      <div className="skeleton-pulse h-full rounded-xl border border-white/9 bg-surface xl:h-[34rem]" />
+                      <div className="skeleton-pulse h-full rounded-lg bg-surface-raised xl:h-[34rem]" />
                     </div>
                   </div>
                   <div className="mt-7">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-muted-foreground">{STUDIO_COPY.takes.title}</span>
-                      <span className="skeleton-pulse h-3 w-14 rounded bg-white/8" />
+                      <span className="text-[0.625rem] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                        {STUDIO_COPY.takes.title}
+                      </span>
+                      <span className="skeleton-pulse h-3 w-14 rounded bg-surface-raised" />
                     </div>
                     <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">
                       {Array.from({ length: 6 }, (_, index) => (
-                        <div
-                          key={index}
-                          className="skeleton-pulse aspect-3/4 rounded-lg border border-white/7 bg-surface-raised"
-                        />
+                        <div key={index} className="skeleton-pulse aspect-3/4 rounded-lg bg-surface-raised" />
                       ))}
                     </div>
                   </div>

@@ -11,7 +11,6 @@ import { MegaMenuPanel } from "./mega-menu-panel";
 import { NavBalance } from "./nav-balance";
 import { NavMenuLinks } from "./nav-menu-links";
 import { NavNotifications } from "./nav-notifications";
-import { NavSearch } from "./nav-search";
 import type { TopNavProps } from "./types";
 
 export function TopNav({
@@ -35,11 +34,14 @@ export function TopNav({
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none fixed inset-0 z-30 bg-[linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.9))] transition-opacity duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
+          "pointer-events-none fixed inset-0 z-30 bg-background/80 transition-opacity duration-400 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
           activeMenu ? "opacity-100" : "opacity-0",
         )}
       />
-      <header className="chrome-bar sticky top-0 z-40 h-12 border-b border-border" onMouseLeave={menu.scheduleClose}>
+      <header
+        className="sticky top-0 z-40 h-12 border-b border-border bg-background"
+        onMouseLeave={(event) => menu.leave(event.clientX)}
+      >
         <div className="flex h-full w-full items-center gap-2 pl-3 pr-2 sm:pl-5 lg:pl-8">
           <button
             type="button"
@@ -53,7 +55,7 @@ export function TopNav({
           <Link
             href="/"
             aria-label={NAV_COPY.home}
-            className="-ml-3 shrink-0 rounded-lg py-1 pr-1.5 pl-2.5 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-white/30"
+            className="-ml-3 shrink-0 rounded-lg py-1 pr-1.5 pl-2.5 outline-none transition-colors hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-ring/30"
           >
             <BrandMark className="size-7 sm:size-8" />
           </Link>
@@ -61,20 +63,24 @@ export function TopNav({
           <NavMenuLinks menus={menus} menu={menu} />
 
           <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5 lg:flex-none">
-            <NavSearch />
             {sessionSlot ?? <NavBalance balance={balance} />}
             <NavNotifications notifications={notifications} />
           </div>
         </div>
 
         {activeMenu ? (
-          <div onMouseEnter={menu.cancelClose} onMouseLeave={menu.scheduleClose} className="hidden lg:block">
+          <div
+            onMouseEnter={menu.cancelClose}
+            onMouseLeave={(event) => menu.leave(event.clientX)}
+            className="hidden lg:block"
+          >
             <MegaMenuPanel
               menus={menus}
               menu={activeMenu}
               onClose={menu.close}
               left={menu.panelLeft}
               width={menu.panelWidth}
+              onHold={menu.hold}
             />
           </div>
         ) : null}

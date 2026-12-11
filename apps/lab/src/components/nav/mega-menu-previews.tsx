@@ -14,7 +14,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
   if (previews.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-4 gap-2 p-3">
+    <div className="grid grid-cols-4 gap-2 p-4">
       {previews.map((item, index) => {
         const feature = features[index];
         const label = index === 0 ? ACTION_LABEL[item.kind] : (feature?.name ?? ACTION_LABEL[item.kind]);
@@ -36,7 +36,7 @@ export function MegaMenuPreviews({ previews, features, active, onClose }: MegaMe
               {active && item.kind === "video" ? (
                 <VideoPlayer src={item.wallSrc ?? item.src} className="absolute inset-0 size-full object-cover" />
               ) : null}
-              <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/0 to-transparent opacity-70" />
+              <div className="absolute inset-0 bg-background/40 opacity-70" />
             </div>
             <p className="mt-2 truncate px-0.5 text-center text-[0.8125rem] font-medium text-foreground">{label}</p>
           </Link>

@@ -85,7 +85,7 @@ export function CodeInput({
                     : CODE_EMPTY_TONE),
             }}
             transition={reduceMotion ? { duration: 0 } : CODE_DIGIT}
-            className="aspect-square w-full min-w-0 rounded-lg border text-center text-base font-normal text-foreground caret-transparent tabular-nums outline-none disabled:pointer-events-none disabled:opacity-50 lg:text-base"
+            className="aspect-square w-full min-w-0 rounded-lg border bg-surface-inset text-center text-base font-normal text-foreground caret-transparent tabular-nums outline-none disabled:pointer-events-none disabled:opacity-50 lg:text-base"
           />
           {active && !reduceMotion ? (
             <motion.span

@@ -26,8 +26,6 @@ export function MediaCardMedia({ item, priority, skeleton, loaded, onLoad }: Med
 
       {loaded ? (
         <>
-          <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/0 to-black/15 opacity-80" />
-
           <div className="absolute left-2.5 top-2.5">
             <MediaKindBadge kind={item.kind} />
           </div>

@@ -59,8 +59,6 @@ export function VideoWall({ columns = [] }: VideoWallProps) {
           ))}
         </div>
       </div>
-
-      <div className="pointer-events-none absolute inset-0 video-wall-fade" />
     </div>
   );
 }

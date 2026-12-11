@@ -24,7 +24,7 @@ export function StudioSelectField({ label, icon, value, options, onChange, conte
             type="button"
             variant="ghost"
             size="lg"
-            className="mt-2 w-full justify-between border border-white/8 bg-surface font-normal hover:bg-surface-hover"
+            className="mt-2 w-full justify-between bg-surface-inset font-normal hover:bg-surface-hover"
           >
             <span className="flex min-w-0 items-center gap-2">
               {selected?.icon}
@@ -39,7 +39,7 @@ export function StudioSelectField({ label, icon, value, options, onChange, conte
               <DropdownMenuRadioItem
                 key={option.value}
                 value={option.value}
-                className="group/model gap-2 rounded-xl px-2.5 py-2"
+                className="group/model gap-2 rounded-lg px-2.5 py-2"
               >
                 {option.row ?? (
                   <span className="flex min-w-0 flex-1 items-center gap-2">

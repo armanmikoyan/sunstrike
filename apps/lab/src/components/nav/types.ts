@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import type { Icon as LucideIcon } from "@phosphor-icons/react";
 import type { MediaItem } from "@/components/media-card/types";
-import type { SiteNavFeatureSeed } from "@/components/site/types";
+import type { SiteNavFeatureSeed, SiteNavModelSeed } from "@/components/site/types";
 import type { useMegaMenu } from "./hooks";
 
 export type OnCloseProps = {
@@ -23,6 +23,15 @@ export type MenuFeature = {
   icon: LucideIcon;
 };
 
+export type MenuModel = {
+  name: string;
+  slug: string;
+  badge?: string;
+  vendor?: string;
+  logo?: string;
+  description?: string;
+};
+
 export type SerializedMegaMenu = {
   key: string;
   label: string;
@@ -32,6 +41,7 @@ export type SerializedMegaMenu = {
   href: string;
   cta: string;
   features: SiteNavFeatureSeed[];
+  models?: SiteNavModelSeed[];
   previews: MediaItem[];
 };
 
@@ -44,6 +54,7 @@ export type MegaMenu = {
   href: string;
   cta: string;
   features: MenuFeature[];
+  models: MenuModel[];
   previews: MediaItem[];
 };
 
@@ -56,6 +67,7 @@ export type MegaMenuPanelProps = MegaMenuCloseProps & {
   menus: MegaMenu[];
   left: number;
   width: number;
+  onHold: () => void;
 };
 
 export type TopNavProps = {
@@ -69,9 +81,23 @@ export type TopNavProps = {
 
 export type MegaMenuIntroProps = MegaMenuCloseProps;
 
-export type MegaMenuFeaturesProps = OnCloseProps & {
-  features: MenuFeature[];
+export type MegaMenuExpandedProps = {
+  expanded?: boolean;
+  onToggle?: () => void;
+  onHold?: () => void;
 };
+
+export type MegaMenuFeaturesProps = OnCloseProps &
+  MegaMenuExpandedProps & {
+    features: MenuFeature[];
+  };
+
+export type MegaMenuModelsProps = OnCloseProps &
+  MegaMenuExpandedProps & {
+    mode: string;
+    models: MenuModel[];
+    onModelHover?: (model: MenuModel | null, element?: HTMLElement | null) => void;
+  };
 
 export type MegaMenuPreviewsProps = OnCloseProps & {
   previews: MediaItem[];
@@ -79,8 +105,6 @@ export type MegaMenuPreviewsProps = OnCloseProps & {
   /** Only the visible menu plays clips; the stacked hidden menus stay on posters. */
   active: boolean;
 };
-
-export type MegaMenuFooterProps = OnCloseProps;
 
 export type MegaMenuControls = ReturnType<typeof useMegaMenu>;
 

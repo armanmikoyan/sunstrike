@@ -8,7 +8,7 @@ export function HomeVideos({ items = [] }: HomeSectionProps) {
   const cells = items.slice(0, VIDEO_GRID_CELLS.length);
 
   return (
-    <section className="border-t border-border/70">
+    <section>
       <div className="w-full px-5 pt-16">
         <SectionHeader
           title={

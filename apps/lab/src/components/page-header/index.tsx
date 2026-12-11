@@ -1,12 +1,11 @@
 import { cn } from "cn";
 import type { PageHeaderProps } from "./types";
 
-export function PageHeader({ eyebrow, title, description, action, className, divider = true }: PageHeaderProps) {
+export function PageHeader({ eyebrow, title, description, action, className }: PageHeaderProps) {
   return (
     <div
       className={cn(
-        "flex flex-col justify-between gap-5 pb-6 sm:flex-row sm:items-end",
-        divider && "border-b border-border",
+        "flex flex-col justify-between gap-5 border-b border-border pb-6 sm:flex-row sm:items-end",
         className,
       )}
     >

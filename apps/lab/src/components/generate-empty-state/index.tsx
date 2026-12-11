@@ -32,7 +32,7 @@ function TrendingMedia({ item }: { item: MediaItem }) {
       />
       {loaded ? (
         <>
-          <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/0 to-transparent opacity-70" />
+          <div className="absolute inset-0 bg-background/40 opacity-70" />
           <MediaKindBadge kind={item.kind} className="absolute right-1.5 top-1.5" />
         </>
       ) : null}
@@ -44,7 +44,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
   const copy = GENERATE_EMPTY_COPY[kind];
 
   return (
-    <div className={cn("rounded-xl border border-white/8 bg-surface px-5 py-8 sm:px-6", className)}>
+    <div className={cn("rounded-xl bg-surface px-5 py-8 sm:px-6", className)}>
       <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
         <p className="text-sm font-medium">{copy.title}</p>
         <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
@@ -88,7 +88,7 @@ export function GenerateEmptyState({ kind, trending = [], className }: GenerateE
                 <Link
                   key={item.id}
                   href={`/create/video?prompt=${encodeURIComponent(item.prompt)}`}
-                  className="group overflow-hidden rounded-xl border border-white/6 bg-surface-raised p-1.5 transition-colors hover:border-white/10 hover:bg-surface-hover"
+                  className="group overflow-hidden rounded-xl bg-surface-raised p-1.5 transition-colors hover:bg-surface-hover"
                 >
                   <TrendingMedia item={item} />
                   <p className="mt-2 truncate px-0.5 text-[0.8125rem] font-medium text-foreground">{item.title}</p>

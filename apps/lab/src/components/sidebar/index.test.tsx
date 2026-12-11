@@ -88,14 +88,14 @@ describe("sidebar rail", () => {
   it("marks the current section", () => {
     setPathname("/assets");
     renderSidebar(true);
-    expect(screen.getByRole("link", { name: "Assets" })).toHaveClass("bg-secondary");
-    expect(screen.getByRole("link", { name: "Explore" })).not.toHaveClass("bg-secondary");
+    expect(screen.getByRole("link", { name: "Assets" })).toHaveClass("bg-surface-inset");
+    expect(screen.getByRole("link", { name: "Explore" })).not.toHaveClass("bg-surface-inset");
   });
 
   it("treats every create route as the create destination", () => {
     setPathname("/create/image");
     renderSidebar(true);
-    expect(screen.getByRole("link", { name: "Create" })).toHaveClass("bg-secondary");
+    expect(screen.getByRole("link", { name: "Create" })).toHaveClass("bg-surface-inset");
   });
 
   it("hands the expand control back to the shell", async () => {
@@ -159,7 +159,7 @@ describe("sidebar profile menu", () => {
 
     fireEvent.pointerEnter(trigger);
     expect(await screen.findByRole("menu")).toBeInTheDocument();
-    expect(trigger).not.toHaveClass("hover:bg-secondary");
+    expect(trigger).not.toHaveClass("hover:bg-surface-inset");
   });
 
   it("links to login without a session", async () => {

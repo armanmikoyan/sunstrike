@@ -14,10 +14,7 @@ export function MediaGridSkeleton({ className, tiles = SKELETON_TILES }: { class
       className={cn("columns-1 gap-3 sm:columns-2 lg:columns-3 xl:columns-4", className)}
     >
       {Array.from({ length: tiles }, (_, index) => (
-        <div
-          key={index}
-          className="skeleton-pulse mb-3 aspect-3/4 break-inside-avoid rounded-xl border border-white/6 bg-surface-raised"
-        />
+        <div key={index} className="skeleton-pulse mb-3 aspect-3/4 break-inside-avoid rounded-xl bg-surface-raised" />
       ))}
     </div>
   );

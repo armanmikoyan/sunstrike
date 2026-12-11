@@ -12,7 +12,7 @@ export function HomePricing({ items = [], pricingPoints = PRICING_POINTS }: Home
   const cells = items.slice(0, PRICING_GRID_CELLS.length);
 
   return (
-    <section className="border-t border-border/70">
+    <section>
       <div className="w-full px-5 pt-16">
         <SectionHeader
           title={

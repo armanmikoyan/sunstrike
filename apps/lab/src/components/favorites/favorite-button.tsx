@@ -88,8 +88,8 @@ export function FavoriteButton({ assetId, item, favorite, className, onChange }:
         void flush();
       }}
       className={cn(
-        "relative grid size-8 place-items-center overflow-visible rounded-full border border-transparent text-white/80 transition-colors hover:bg-black/45 hover:text-white",
-        liked && "text-red-500 hover:text-red-400",
+        "relative grid size-8 place-items-center overflow-visible rounded-full border border-transparent text-foreground/80 transition-colors hover:bg-background/45 hover:text-foreground",
+        liked && "text-heart hover:text-heart/80",
         className,
       )}
     >

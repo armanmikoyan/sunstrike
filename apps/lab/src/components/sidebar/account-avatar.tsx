@@ -36,7 +36,7 @@ export function AccountAvatar({ avatarUrl, variant = "user" }: AccountAvatarProp
   }
 
   return (
-    <span className={cn(AVATAR_FRAME_CLASS, "grid place-items-center bg-white/8 text-foreground/70")}>
+    <span className={cn(AVATAR_FRAME_CLASS, "grid place-items-center bg-surface-hover text-foreground/70")}>
       <UserRound className="size-3.5" strokeWidth={2} data-avatar-placeholder />
     </span>
   );

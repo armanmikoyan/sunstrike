@@ -1,19 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ImageIcon } from "@phosphor-icons/react/ssr";
 import { useDelayedClose } from "@/hooks/use-delayed-close";
 import { MEGA_MENUS, MENU_CLOSE_DELAY_MS, NAV_FEATURE_ICONS, PANEL_GUTTER, PANEL_MAX_WIDTH } from "./constants";
 import { markNotificationRead } from "./actions";
 import type { MegaMenu, Notification, SerializedMegaMenu } from "./types";
-import {
-  getNarrow,
-  getNarrowOnServer,
-  getShortcut,
-  getShortcutOnServer,
-  subscribeNarrow,
-  subscribeNothing,
-} from "./utils";
 
 /** Notifications marked read on the spot, while the engine records it in the background. */
 export function useNotifications(initial: Notification[]) {
@@ -28,19 +20,12 @@ export function useNotifications(initial: Notification[]) {
   return { notifications, unread: notifications.filter((item) => item.readAt === null), markRead };
 }
 
-export function useShortcutLabel() {
-  return useSyncExternalStore(subscribeNothing, getShortcut, getShortcutOnServer);
-}
-
-export function useCompactNav() {
-  return useSyncExternalStore(subscribeNarrow, getNarrow, getNarrowOnServer);
-}
-
 export function hydrateMegaMenus(menus?: SerializedMegaMenu[]): MegaMenu[] {
   if (!menus?.length) return MEGA_MENUS;
 
   return menus.map((menu) => ({
     ...menu,
+    models: menu.models ?? MEGA_MENUS.find((item) => item.key === menu.key)?.models ?? [],
     features: menu.features.map((feature) => ({
       name: feature.name,
       description: feature.description,
@@ -55,12 +40,60 @@ export function useMegaMenu(firstKey = MEGA_MENUS[0].key) {
   const [panelLeft, setPanelLeft] = useState(PANEL_GUTTER);
   const [panelWidth, setPanelWidth] = useState(PANEL_MAX_WIDTH);
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const close = useCallback(() => setOpenMenu(null), []);
-  const { schedule: scheduleClose, cancel: cancelClose } = useDelayedClose(close, MENU_CLOSE_DELAY_MS);
+  const holdBandRef = useRef(false);
+  const close = useCallback(() => {
+    holdBandRef.current = false;
+    setOpenMenu(null);
+  }, []);
+  const { schedule, cancel } = useDelayedClose(close, MENU_CLOSE_DELAY_MS);
+  const cancelClose = cancel;
+  const scheduleClose = schedule;
+
+  const inPanelBand = useCallback(
+    (clientX: number) => {
+      const anchor = itemRefs.current[firstKey];
+      const headerLeft = anchor?.closest("header")?.getBoundingClientRect().left ?? 0;
+      return clientX >= headerLeft + panelLeft - 4 && clientX <= headerLeft + panelLeft + panelWidth + 4;
+    },
+    [firstKey, panelLeft, panelWidth],
+  );
+
+  const leave = useCallback(
+    (clientX: number) => {
+      if (holdBandRef.current && inPanelBand(clientX)) {
+        cancel();
+        return;
+      }
+      schedule();
+    },
+    [inPanelBand, cancel, schedule],
+  );
+
+  useEffect(() => {
+    if (!openMenu) return;
+
+    function handlePointerMove(event: PointerEvent) {
+      if (!holdBandRef.current) return;
+      if (inPanelBand(event.clientX)) {
+        cancel();
+      } else {
+        schedule();
+      }
+    }
+
+    window.addEventListener("pointermove", handlePointerMove);
+    return () => window.removeEventListener("pointermove", handlePointerMove);
+  }, [openMenu, inPanelBand, cancel, schedule]);
+
+  const hold = useCallback(() => {
+    holdBandRef.current = true;
+    cancel();
+  }, [cancel]);
 
   const open = useCallback(
     (key: string) => {
-      cancelClose();
+      holdBandRef.current = false;
+      cancel();
 
       const anchor = itemRefs.current[firstKey];
       const header = anchor?.closest("header");
@@ -75,7 +108,7 @@ export function useMegaMenu(firstKey = MEGA_MENUS[0].key) {
 
       setOpenMenu(key);
     },
-    [cancelClose, firstKey],
+    [cancel, firstKey],
   );
 
   useEffect(() => {
@@ -101,6 +134,8 @@ export function useMegaMenu(firstKey = MEGA_MENUS[0].key) {
     close,
     scheduleClose,
     cancelClose,
+    leave,
+    hold,
     registerTrigger,
   };
 }

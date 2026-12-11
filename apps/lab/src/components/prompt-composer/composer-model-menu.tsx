@@ -49,7 +49,7 @@ export function ComposerModelMenu({
               <DropdownMenuItem
                 key={item.id}
                 onSelect={() => setModel(item.id)}
-                className={cn("gap-2 rounded-xl px-2.5 py-2", selected && "bg-white/8 text-foreground")}
+                className={cn("gap-2 rounded-xl px-2.5 py-2", selected && "bg-surface-hover text-foreground")}
               >
                 <ModelOption vendor={item.vendor} name={item.displayName} price={formatRate(item)} markSize="lg" />
                 <Check

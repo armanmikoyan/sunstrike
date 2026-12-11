@@ -45,6 +45,8 @@ export function useHoverIndicator() {
     setIndicator((current) => (current.visible ? { ...current, visible: false } : current));
   }, []);
 
+  const reset = useCallback(() => setIndicator(IDLE), []);
+
   const handleBlur = useCallback(
     (event: FocusEvent<HTMLElement>) => {
       if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
@@ -54,5 +56,5 @@ export function useHoverIndicator() {
     [hide],
   );
 
-  return { containerRef, indicator, show, hide, handleBlur };
+  return { containerRef, indicator, show, hide, handleBlur, reset };
 }

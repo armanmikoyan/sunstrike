@@ -28,16 +28,16 @@ export function StudioCostFooter({ studio }: StudioScopedProps) {
   const atLimit = studio.activeRenderCount >= studio.maxRenders;
 
   return (
-    <div className="border-t border-border bg-surface p-4">
+    <div className="bg-surface p-4">
       {atLimit ? (
         <p className="mb-2 text-xs font-medium text-muted-foreground">{STUDIO_COPY.controls.renderLimit}</p>
       ) : showFunds ? (
-        <div className="mb-2 rounded-lg border border-destructive/25 bg-destructive/5 px-2.5 py-2">
+        <div className="mb-2 rounded-lg bg-destructive/10 px-2.5 py-2">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-medium text-destructive">{STUDIO_COPY.queue.fundsTitle}</p>
             <Link
               href="/pricing"
-              className="shrink-0 rounded-full border border-white/12 bg-surface-raised px-2 py-0.5 text-[0.6875rem] font-medium text-foreground transition-colors hover:bg-surface-hover"
+              className="shrink-0 rounded-full bg-surface-hover px-2 py-0.5 text-[0.6875rem] font-medium text-foreground transition-colors hover:bg-surface-hover"
             >
               {STUDIO_COPY.queue.addCredits}
             </Link>

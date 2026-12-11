@@ -4,9 +4,13 @@ import { HELP_GUIDES } from "./constants";
 
 export function HelpGuides() {
   return (
-    <div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-3">
+    <div className="mt-5 grid gap-3 sm:grid-cols-3">
       {HELP_GUIDES.map((guide) => (
-        <Link key={guide.title} href={guide.href} className="group block">
+        <Link
+          key={guide.title}
+          href={guide.href}
+          className="group block rounded-lg bg-surface p-4 transition-colors hover:bg-surface-hover"
+        >
           <p className="flex items-center gap-1.5 text-sm font-medium tracking-[-0.01em]">
             {guide.title}
             <ArrowUpRight

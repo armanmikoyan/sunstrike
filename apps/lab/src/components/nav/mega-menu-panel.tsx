@@ -1,13 +1,36 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cn } from "cn";
+import { INSTANT_TRANSITION } from "@/motion/constants";
 import { MegaMenuAudioPreviews } from "./mega-menu-audio-previews";
 import { MegaMenuFeatures } from "./mega-menu-features";
-import { MegaMenuFooter } from "./mega-menu-footer";
+import { MegaMenuModelCard, MegaMenuModels } from "./mega-menu-models";
 import { MegaMenuPreviews } from "./mega-menu-previews";
-import type { MegaMenu, MegaMenuPanelProps } from "./types";
+import type { MegaMenu, MegaMenuPanelProps, MenuModel } from "./types";
 
-function MegaMenuContent({ menu, active, onClose }: { menu: MegaMenu; active: boolean; onClose: () => void }) {
+const CARD_HEIGHT = 264;
+
+type HoveredModel = {
+  menu: string;
+  model: MenuModel;
+  top: number;
+};
+
+function MegaMenuContent({
+  menu,
+  active,
+  onClose,
+  onModelHover,
+  onHold,
+}: {
+  menu: MegaMenu;
+  active: boolean;
+  onClose: () => void;
+  onModelHover: (model: MenuModel | null, element?: HTMLElement | null) => void;
+  onHold: () => void;
+}) {
   return (
     <>
       {menu.key === "audio" ? (
@@ -15,8 +38,17 @@ function MegaMenuContent({ menu, active, onClose }: { menu: MegaMenu; active: bo
       ) : (
         <MegaMenuPreviews previews={menu.previews} features={menu.features} active={active} onClose={onClose} />
       )}
-      <MegaMenuFeatures features={menu.features} onClose={onClose} />
-      <MegaMenuFooter onClose={onClose} />
+      <div className="mx-4 h-px bg-border" />
+      <div className="grid grid-cols-2">
+        <MegaMenuFeatures features={menu.features} onClose={onClose} onHold={onHold} />
+        <MegaMenuModels
+          mode={menu.key}
+          models={menu.models}
+          onClose={onClose}
+          onModelHover={onModelHover}
+          onHold={onHold}
+        />
+      </div>
     </>
   );
 }
@@ -27,10 +59,72 @@ function MegaMenuContent({ menu, active, onClose }: { menu: MegaMenu; active: bo
    layers as they cross-fade left two offset copies of the same layout visible
    at once, which read as jitter. Transitions, not keyframes, let a switch that
    lands mid-fade retarget from the current opacity instead of restarting. */
-export function MegaMenuPanel({ menus, menu, onClose, left, width }: MegaMenuPanelProps) {
+export function MegaMenuPanel({ menus, menu, onClose, left, width, onHold }: MegaMenuPanelProps) {
+  const reduceMotion = useReducedMotion();
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const scrollFrameRef = useRef<number | null>(null);
+  const [hovered, setHovered] = useState<HoveredModel | null>(null);
+  const activeHovered = hovered?.menu === menu.key ? hovered : null;
+
+  useEffect(() => {
+    return () => {
+      if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+    };
+  }, []);
+
+  function handleLess() {
+    onHold();
+    const panel = panelRef.current;
+    if (!panel || panel.scrollTop === 0) return;
+
+    if (scrollFrameRef.current !== null) cancelAnimationFrame(scrollFrameRef.current);
+
+    if (reduceMotion) {
+      panel.scrollTop = 0;
+      return;
+    }
+
+    const node = panel;
+    const start = node.scrollTop;
+    const startedAt = performance.now();
+    const duration = 280;
+
+    function step(now: number) {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - (1 - progress) ** 3;
+      const max = node.scrollHeight - node.clientHeight;
+      node.scrollTop = Math.max(0, Math.min(start * (1 - eased), max));
+
+      scrollFrameRef.current = progress < 1 ? requestAnimationFrame(step) : null;
+    }
+
+    scrollFrameRef.current = requestAnimationFrame(step);
+  }
+
+  function handleModelHover(model: MenuModel | null, element?: HTMLElement | null) {
+    if (!model || !element || !wrapperRef.current || !panelRef.current) {
+      setHovered(null);
+      return;
+    }
+
+    const wrapper = wrapperRef.current.getBoundingClientRect();
+    const panel = panelRef.current.getBoundingClientRect();
+    const row = element.getBoundingClientRect();
+    const rowCenter = row.top - wrapper.top + row.height / 2;
+    const minTop = panel.top - wrapper.top + 8;
+    const maxTop = panel.bottom - wrapper.top - CARD_HEIGHT - 8;
+    const top = Math.min(Math.max(rowCenter - CARD_HEIGHT / 2, minTop), Math.max(minTop, maxTop));
+
+    setHovered({ menu: menu.key, model, top });
+  }
+
   return (
-    <div className="absolute top-12 z-50 pt-2" style={{ left, width }}>
-      <div className="glass-menu mega-menu-panel menu-enter relative overflow-hidden rounded-3xl border border-white/10 shadow-[0_1rem_2.5rem_rgba(0,0,0,0.4),inset_0_0_0_0.0625rem_rgba(255,255,255,0.05)]">
+    <div ref={wrapperRef} className="absolute top-12 z-50 pt-1" style={{ left, width }}>
+      <div
+        ref={panelRef}
+        className="menu-enter relative max-h-[calc(100dvh-4.5rem)] bg-surface-inset shadow-2xl overflow-x-hidden overflow-y-auto overscroll-contain rounded-3xl border border-transparent [scrollbar-gutter:stable]"
+      >
         {menus.map((item) => {
           const active = item.key === menu.key;
 
@@ -44,11 +138,32 @@ export function MegaMenuPanel({ menus, menu, onClose, left, width }: MegaMenuPan
                 active ? "relative opacity-100" : "pointer-events-none absolute inset-0 opacity-0",
               )}
             >
-              <MegaMenuContent menu={item} active={active} onClose={onClose} />
+              <MegaMenuContent
+                menu={item}
+                active={active}
+                onClose={onClose}
+                onModelHover={handleModelHover}
+                onHold={handleLess}
+              />
             </div>
           );
         })}
       </div>
+      <AnimatePresence initial={false}>
+        {activeHovered ? (
+          <motion.aside
+            key="model-info"
+            initial={{ opacity: 0, x: 6, scale: 0.98, top: activeHovered.top }}
+            animate={{ opacity: 1, x: 0, scale: 1, top: activeHovered.top }}
+            exit={{ opacity: 0, x: 4, scale: 0.98 }}
+            transition={reduceMotion ? INSTANT_TRANSITION : { duration: 0.18, ease: [0.32, 0.72, 0, 1] }}
+            style={{ height: CARD_HEIGHT }}
+            className="pointer-events-none absolute left-full z-20 ml-1 w-[17rem] bg-surface-inset shadow-2xl overflow-hidden rounded-2xl p-4"
+          >
+            <MegaMenuModelCard model={activeHovered.model} mode={menu.key} />
+          </motion.aside>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

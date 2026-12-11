@@ -15,4 +15,25 @@ work.
   this version differs from older releases.
 - Before calling work done: `npm run check` and `npm run build`.
 
+## Design system
+
+The visual system lives in `apps/lab/src/app/globals.css` and is the only
+source of truth for colour, type and radius. Never invent a one-off style.
+
+- Use the tokens only: `background`, `surface`, `surface-inset`,
+  `surface-raised`, `surface-hover`, `popover`, `border`, `muted`, `brand`,
+  `danger` and `heart`. Content panels are `bg-surface`, chrome (nav/sidebar)
+  is `bg-background`, fields and inset wells (dropdowns, prompt wells, tab
+  rails, nested info cards) are `bg-surface-inset`, media thumbs and media
+  skeletons are `bg-surface-raised`, hover is `bg-surface-hover`, and floating
+  menus are `bg-surface-inset` with `shadow-2xl`. Never hardcode a hex, `bg-white/*`, `bg-black/*` or a new CSS
+  variable in a component.
+- Fonts are Inter (`font-sans`) and Space Mono (`font-mono`) only.
+- No decorative gradients or borders. Functional media scrims may fade to
+  transparent, and separators are allowed where surface tone and spacing are
+  not enough (nav/sidebar edges, table rows, settings, help, dropzones, focus
+  and selection). Use `border-border` and `ring-ring` for those.
+- If a component needs a new value, add it to `globals.css` once and reuse it.
+  Never patch the design system locally.
+
 Skills live in [`.agents/skills`](./.agents/skills).

@@ -39,7 +39,6 @@ export function Assets({
   const [loading, setLoading] = useState(false);
   const cursorRef = useRef(initialCursor);
   const loadingRef = useRef(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const items = useMemo(
     () => appendUniqueMedia(assets, more).filter((item) => !removed.has(item.assetId ?? item.id)),
@@ -103,7 +102,7 @@ export function Assets({
 
   return (
     <PageShell>
-      <AssetsHeader fileInputRef={fileInputRef} />
+      <AssetsHeader />
       <AssetsDropZone />
       <AssetsToolbar source={source} counts={counts} onSourceChange={setSource} />
 
@@ -134,7 +133,7 @@ export function Assets({
           {Array.from({ length: LOADING_TILES }, (_, index) => (
             <div
               key={index}
-              className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-white/7 bg-surface-raised"
+              className="skeleton-pulse mb-2.5 aspect-square break-inside-avoid rounded-lg border border-transparent bg-surface-raised"
             />
           ))}
         </div>

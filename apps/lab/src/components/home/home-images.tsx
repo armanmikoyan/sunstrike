@@ -8,7 +8,7 @@ export function HomeImages({ items = [] }: HomeSectionProps) {
   const cells = items.slice(0, IMAGE_GRID_CELLS.length);
 
   return (
-    <section className="border-t border-border/70">
+    <section>
       <div className="w-full px-5 pt-16">
         <SectionHeader
           title={

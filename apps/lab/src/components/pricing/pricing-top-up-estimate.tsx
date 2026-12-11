@@ -25,7 +25,7 @@ export function PricingTopUpEstimate({ videoModels, imageModels, amount }: Prici
   });
 
   return (
-    <div className="flex flex-col gap-4 border-t border-white/7 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+    <div className="flex flex-col gap-4 border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
       <div>
         <p className="text-sm font-medium">{PRICING_COPY.topUps.custom.calculatorTitle}</p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -33,7 +33,7 @@ export function PricingTopUpEstimate({ videoModels, imageModels, amount }: Prici
         </p>
       </div>
 
-      <div className="rounded-lg border border-white/8 bg-surface-raised p-3">
+      <div className="rounded-lg bg-surface p-3">
         <SegmentedTabs
           value={mode}
           onValueChange={setMode}
@@ -49,7 +49,7 @@ export function PricingTopUpEstimate({ videoModels, imageModels, amount }: Prici
         <Select value={selectedModel?.slug ?? ""} onValueChange={setSelectedSlug}>
           <SelectTrigger
             id="custom-top-up-model"
-            className="mt-1.5 w-full border-white/10 bg-surface-raised text-foreground hover:border-white/20 focus-visible:border-white/20 focus-visible:ring-0 dark:bg-surface-raised dark:hover:bg-surface-hover"
+            className="mt-1.5 w-full border-border text-foreground hover:bg-surface-hover focus-visible:ring-0"
           >
             <SelectValue>
               {selectedModel ? (
@@ -69,7 +69,7 @@ export function PricingTopUpEstimate({ videoModels, imageModels, amount }: Prici
           </SelectContent>
         </Select>
 
-        <div className="mt-3 border-t border-white/7 pt-3">
+        <div className="mt-3 border-t border-border pt-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-xs text-muted-foreground">{PRICING_COPY.topUps.custom.estimateLabel}</p>
             <p className="text-[0.9375rem] font-medium leading-none tracking-[-0.02em] tabular-nums">

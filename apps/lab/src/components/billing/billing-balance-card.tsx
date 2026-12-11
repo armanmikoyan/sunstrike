@@ -5,17 +5,17 @@ import { BILLING_COPY } from "./constants";
 export function BillingBalanceCard({ balance = 0, loading = false }: { balance?: number; loading?: boolean }) {
   if (loading) {
     return (
-      <div aria-hidden="true" className="skeleton-pulse rounded-xl border border-white/10 bg-surface p-4">
+      <div aria-hidden="true" className="skeleton-pulse rounded-xl bg-surface-raised p-4">
         <div className="flex items-center justify-between">
-          <span className="block h-3 w-24 rounded bg-surface-raised" />
-          <span className="block h-3 w-10 rounded bg-surface-raised" />
+          <span className="block h-3 w-24 rounded bg-surface-inset" />
+          <span className="block h-3 w-10 rounded bg-surface-inset" />
         </div>
-        <span className="mt-4 block h-8 w-28 rounded bg-white/6" />
+        <span className="mt-4 block h-8 w-28 rounded bg-surface-inset" />
         <div className="mt-3 flex items-center justify-between">
-          <span className="block h-3 w-8 rounded bg-surface-raised" />
-          <span className="block h-3 w-16 rounded bg-surface-raised" />
+          <span className="block h-3 w-8 rounded bg-surface-inset" />
+          <span className="block h-3 w-16 rounded bg-surface-inset" />
         </div>
-        <div className="mt-4 h-1 overflow-hidden rounded-full bg-black/30">
+        <div className="mt-4 h-1 overflow-hidden rounded-full bg-background/30">
           <div className="h-full w-[37%] rounded-full bg-foreground/20" />
         </div>
       </div>
@@ -23,7 +23,7 @@ export function BillingBalanceCard({ balance = 0, loading = false }: { balance?:
   }
 
   return (
-    <div className="rounded-xl border border-white/10 bg-surface p-4">
+    <div className="rounded-xl bg-surface p-4">
       <div>
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -39,7 +39,7 @@ export function BillingBalanceCard({ balance = 0, loading = false }: { balance?:
           <span className="text-muted-foreground">{BILLING_COPY.balance.currency}</span>
           <span className="text-muted-foreground">{BILLING_COPY.balance.note}</span>
         </div>
-        <div className="mt-4 h-1 overflow-hidden rounded-full bg-black/30">
+        <div className="mt-4 h-1 overflow-hidden rounded-full bg-background/30">
           <div className="h-full w-[37%] rounded-full bg-foreground/80" />
         </div>
       </div>

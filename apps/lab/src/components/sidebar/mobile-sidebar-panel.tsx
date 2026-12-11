@@ -21,7 +21,7 @@ export function MobileSidebarPanel({
         aria-hidden="true"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 size-full cursor-default bg-black/55 backdrop-blur-sm"
+        className="absolute inset-0 size-full cursor-default bg-background/55 backdrop-blur-sm"
       />
 
       <div
@@ -30,14 +30,14 @@ export function MobileSidebarPanel({
         aria-modal="true"
         aria-label={SIDEBAR_COPY.navigation}
         tabIndex={-1}
-        className="glass-menu absolute inset-y-0 left-0 flex w-4/5 max-w-110 transform-gpu flex-col rounded-r-2xl border-r border-white/10 outline-none will-change-transform"
+        className="bg-background shadow-2xl absolute inset-y-0 left-0 flex w-4/5 max-w-110 transform-gpu flex-col rounded-r-2xl border-r border-border outline-none will-change-transform"
         style={{ height: "100dvh" }}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={SIDEBAR_COPY.closeNavigation}
-          className="absolute right-3 top-4 z-10 grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="absolute right-3 top-4 z-10 grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground"
         >
           <PanelLeftClose className="size-4.5" strokeWidth={1.8} />
         </button>

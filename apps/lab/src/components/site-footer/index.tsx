@@ -8,7 +8,7 @@ export function SiteFooter({ footer }: { footer?: SiteFooterEntry | null }) {
   const copy = footer?.copy ?? FOOTER_COPY;
 
   return (
-    <footer id="site-footer" className="border-t border-border px-5 py-10">
+    <footer id="site-footer" className="px-5 py-10">
       <div className="flex w-full flex-col gap-10">
         <div className="flex flex-col justify-between gap-8 md:flex-row">
           <div>
@@ -35,7 +35,7 @@ export function SiteFooter({ footer }: { footer?: SiteFooterEntry | null }) {
             ))}
           </div>
         </div>
-        <div className="flex flex-col justify-between gap-3 border-t border-white/6 pt-5 text-xs text-muted-foreground sm:flex-row">
+        <div className="flex flex-col justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row">
           <p>{copy.copyright}</p>
           <div className="flex items-center gap-5">
             <Link href="/terms" className="transition-colors hover:text-foreground">
